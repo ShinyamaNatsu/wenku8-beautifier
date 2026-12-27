@@ -50,14 +50,14 @@
 - PASS 阅读字体切换为楷体
 - PASS 字号/行高/版心滑块即时生效 — 22px/48.4px/820px
 - PASS 段落间距滑块生效 — 17.6px
-- PASS 滑块数值标签同步 — [["fontSize","22 px"],["lineHeight","2.20"],["width","820 px"],["paragraphGap","0.80 em"]]
+- PASS 滑块数值标签同步 — [["fontSize","22 px"],["lineHeight","2.20"],["letterSpacing","0.01 em"],["width","820 px"],["paragraphGap","0.80 em"],["indentSize","2.00 em"]]
 - PASS 首行缩进与两端对齐开关生效
-- PASS 阅读器设置写入 chrome.storage — {"align":"left","font":"kai","fontSize":22,"indent":false,"lineHeight":2.2,"paragraphGap":0.8,"theme":"sepia","width":820}
+- PASS 阅读器设置写入 chrome.storage — {"align":"left","autoHideBars":true,"font":"kai","fontSize":22,"fontWeight":400,"indent":false,"indentSize":2,"letterSpacing":0.01,"lineHeight":2.2,"pageMode":"scroll","pageTurn":"slide","paragraphGap":0.8,"theme":"sepia","width":820}
 - PASS 设置面板打开时方向键不翻页
 - PASS Escape 关闭设置并归还焦点/滚动
-- PASS 滚动后保存阅读位置 — {"i":16,"off":0.6511,"at":1798375954297}
+- PASS 滚动后保存阅读位置 — {"i":16,"off":0.6511,"at":1798377991994,"ratio":0.2609}
 - PASS 刷新后阅读设置与位置恢复 — {"y":1400,"fsize":"22px","theme":"sepia","font":"kai"}
-- PASS 恢复默认重置全部阅读参数 — {"theme":"paper","font":"serif","fsize":"19px","indent":"true","align":"justify","ranges":[["fontSize","19"],["lineHeight","2"],["width","760"],["paragraphGap","0.55"]]}
+- PASS 恢复默认重置全部阅读参数 — {"theme":"paper","font":"serif","fsize":"19px","indent":"true","align":"justify","ranges":[["fontSize","19"],["lineHeight","2"],["letterSpacing","0.01"],["width","760"],["paragraphGap","0.55"],["indentSize","2"]]}
 - PASS 键盘 ArrowLeft 导航到 /novel/3/3057/179980.htm — https://www.wenku8.net/novel/3/3057/179980.htm
 - PASS 上一章仍使用阅读器渲染
 - PASS 键盘 ArrowRight 导航到 /novel/3/3057/125417.htm — https://www.wenku8.net/novel/3/3057/125417.htm

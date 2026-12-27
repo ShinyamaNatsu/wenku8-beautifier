@@ -35,6 +35,16 @@
     return `wk8.last.${bookId}`;
   }
 
+  function progressKey(bookId) {
+    return `wk8.progress.${bookId}`;
+  }
+
+  function clampRatio(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return 0;
+    return Math.min(1, Math.max(0, n));
+  }
+
   function readLastRead(bookId) {
     if (!bookId) return null;
     try {
@@ -44,15 +54,51 @@
       if (!parsed || typeof parsed.url !== 'string') return null;
       const url = WK.dom.safeHref(parsed.url, '');
       if (!url) return null;
+      const ratio = clampRatio(parsed.ratio);
+      const percentRaw = Number(parsed.percent);
       return {
         url,
         chapterTitle: String(parsed.chapterTitle || ''),
         bookTitle: String(parsed.bookTitle || ''),
         tocUrl: WK.dom.safeHref(parsed.tocUrl || '', '') || '',
         at: Number(parsed.at) || 0,
+        ratio,
+        percent: Number.isFinite(percentRaw) ? Math.min(100, Math.max(0, Math.round(percentRaw))) : Math.round(ratio * 100),
+        page: Math.max(0, Number(parsed.page) || 0),
+        pages: Math.max(0, Number(parsed.pages) || 0),
       };
     } catch (_) {
       return null;
+    }
+  }
+
+  function readBookProgress(bookId) {
+    if (!bookId) return {};
+    try {
+      const raw = localStorage.getItem(progressKey(bookId));
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      return parsed;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeChapterProgress(bookId, chapterId, record) {
+    if (!bookId || !chapterId) return;
+    try {
+      const map = readBookProgress(bookId);
+      map[chapterId] = record;
+      const keys = Object.keys(map);
+      if (keys.length > 2000) {
+        keys
+          .sort((a, b) => (Number(map[a] && map[a].at) || 0) - (Number(map[b] && map[b].at) || 0))
+          .slice(0, keys.length - 2000)
+          .forEach((key) => delete map[key]);
+      }
+      localStorage.setItem(progressKey(bookId), JSON.stringify(map));
+    } catch (_) {
+      /* ignore */
     }
   }
 
@@ -347,6 +393,14 @@
           <div class="wk-font-options" role="group" aria-label="阅读字体">${fontButtons}</div>
         </section>
         <section class="wk-panel-section">
+          <div class="wk-field-label">字重</div>
+          <div class="wk-choice-options wk-choice-3" role="group" aria-label="正文字重">
+            <button type="button" class="wk-choice-option" data-reader-weight-value="400" aria-pressed="false">常规</button>
+            <button type="button" class="wk-choice-option" data-reader-weight-value="500" aria-pressed="false">中等</button>
+            <button type="button" class="wk-choice-option wk-weight-bold" data-reader-weight-value="600" aria-pressed="false">加粗</button>
+          </div>
+        </section>
+        <section class="wk-panel-section">
           <div class="wk-field-head"><label for="wk-set-size">字号</label><output data-reader-value="fontSize" for="wk-set-size"></output></div>
           <input id="wk-set-size" class="wk-range" type="range" min="16" max="30" step="1" data-reader-range="fontSize">
         </section>
@@ -355,12 +409,20 @@
           <input id="wk-set-leading" class="wk-range" type="range" min="1.5" max="2.4" step="0.05" data-reader-range="lineHeight">
         </section>
         <section class="wk-panel-section">
+          <div class="wk-field-head"><label for="wk-set-letter">字距</label><output data-reader-value="letterSpacing" for="wk-set-letter"></output></div>
+          <input id="wk-set-letter" class="wk-range" type="range" min="0" max="0.12" step="0.01" data-reader-range="letterSpacing">
+        </section>
+        <section class="wk-panel-section">
           <div class="wk-field-head"><label for="wk-set-width">版心宽度</label><output data-reader-value="width" for="wk-set-width"></output></div>
           <input id="wk-set-width" class="wk-range" type="range" min="600" max="920" step="20" data-reader-range="width">
         </section>
         <section class="wk-panel-section">
           <div class="wk-field-head"><label for="wk-set-gap">段落间距</label><output data-reader-value="paragraphGap" for="wk-set-gap"></output></div>
           <input id="wk-set-gap" class="wk-range" type="range" min="0.2" max="1" step="0.05" data-reader-range="paragraphGap">
+        </section>
+        <section class="wk-panel-section">
+          <div class="wk-field-head"><label for="wk-set-indent">首行缩进量</label><output data-reader-value="indentSize" for="wk-set-indent"></output></div>
+          <input id="wk-set-indent" class="wk-range" type="range" min="1" max="3" step="0.25" data-reader-range="indentSize">
         </section>
         <section class="wk-panel-section wk-switch-section">
           <button type="button" class="wk-switch-row" data-reader-toggle="indent" role="switch" aria-checked="true">
@@ -371,9 +433,28 @@
             <span class="wk-switch"><span class="wk-switch-knob"></span></span>
             <span class="wk-switch-label">两端对齐</span>
           </button>
+          <button type="button" class="wk-switch-row" data-reader-toggle="autoHideBars" role="switch" aria-checked="true">
+            <span class="wk-switch"><span class="wk-switch-knob"></span></span>
+            <span class="wk-switch-label">滚动时自动隐藏工具栏</span>
+          </button>
+        </section>
+        <section class="wk-panel-section">
+          <div class="wk-field-label">翻页方式</div>
+          <div class="wk-choice-options wk-choice-2" role="group" aria-label="翻页方式">
+            <button type="button" class="wk-choice-option" data-reader-pagemode-value="scroll" aria-pressed="false">滚动阅读</button>
+            <button type="button" class="wk-choice-option" data-reader-pagemode-value="paged" aria-pressed="false">左右分页</button>
+          </div>
+        </section>
+        <section class="wk-panel-section" data-reader-pageanim-section>
+          <div class="wk-field-label">翻页动画</div>
+          <div class="wk-choice-options wk-choice-3" role="group" aria-label="翻页动画">
+            <button type="button" class="wk-choice-option" data-reader-pageturn-value="slide" aria-pressed="false">滑动</button>
+            <button type="button" class="wk-choice-option" data-reader-pageturn-value="fade" aria-pressed="false">淡入</button>
+            <button type="button" class="wk-choice-option" data-reader-pageturn-value="none" aria-pressed="false">无动画</button>
+          </div>
         </section>
       </div>
-      <div class="wk-panel-foot"><kbd>←</kbd><kbd>→</kbd> 翻页<span>·</span><kbd>Esc</kbd> 关闭</div>
+      <div class="wk-panel-foot"><kbd>←</kbd><kbd>→</kbd> <span data-reader-hint>翻页</span><span>·</span><kbd>Esc</kbd> 关闭</div>
     `;
     return panel;
   }
@@ -382,7 +463,7 @@
     if (key === 'fontSize') return `${Math.round(Number(value))} px`;
     if (key === 'lineHeight') return Number(value).toFixed(2);
     if (key === 'width') return `${Math.round(Number(value))} px`;
-    if (key === 'paragraphGap') return `${Number(value).toFixed(2)} em`;
+    if (key === 'paragraphGap' || key === 'letterSpacing' || key === 'indentSize') return `${Number(value).toFixed(2)} em`;
     return String(value);
   }
 
@@ -462,7 +543,11 @@
     );
 
     const sheet = el('div', { class: 'wk-reader-sheet' }, chapterHead, article, endSection);
-    const main = el('main', { class: 'wk-reader-main' }, sheet);
+    const viewport = el('div', { class: 'wk-reader-viewport' }, sheet);
+    const pagePrev = el('button', { class: 'wk-page-btn wk-page-prev', type: 'button', 'aria-label': '上一页', title: '上一页' }, el('span', { class: 'wk-icon', html: WK.icon('arrowLeft', 18) }));
+    const pageNext = el('button', { class: 'wk-page-btn wk-page-next', type: 'button', 'aria-label': '下一页', title: '下一页' }, el('span', { class: 'wk-icon', html: WK.icon('arrowRight', 18) }));
+    const pageControls = el('div', { class: 'wk-page-controls', 'aria-label': '翻页' }, pagePrev, pageNext);
+    const main = el('main', { class: 'wk-reader-main' }, viewport, pageControls);
 
     const dock = el('nav', { class: 'wk-reader-dock', 'aria-label': '章节导航' });
     const dockItem = (kind, item, label, iconName) => {
@@ -512,6 +597,16 @@
     let saveTimer = 0;
     let lastFocus = null;
     let savedOverflow = '';
+    let pageMode = 'scroll';
+    let pageTurn = 'slide';
+    let autoHideBars = true;
+    let pageIndex = 0;
+    let pageCount = 1;
+    let pageWidth = 760;
+    let pageGap = 0;
+    let layoutFrame = 0;
+    let fadeTimer = 0;
+    let pageReady = false;
 
     const posKey = `wk8.pos:${location.pathname}`;
     const getBlocks = () => Array.from(article.querySelectorAll(blocksSelector));
@@ -522,18 +617,43 @@
       readerRoot.classList.toggle('wk-bars-hidden', hidden);
     }
 
-    function updateProgressAndBars() {
+    function currentScrollRatio() {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const y = window.scrollY || document.documentElement.scrollTop || 0;
-      const ratio = Math.min(1, Math.max(0, y / max));
+      return clampRatio(y / max);
+    }
+
+    function captureRatio() {
+      if (pageMode === 'paged') return pageCount > 1 ? pageIndex / (pageCount - 1) : 0;
+      return currentScrollRatio();
+    }
+
+    function updateProgressAndBars() {
+      if (pageMode === 'paged') {
+        const ratio = pageCount > 1 ? pageIndex / (pageCount - 1) : 0;
+        const percent = Math.round(ratio * 100);
+        progressFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+        progress.setAttribute('aria-valuenow', String(percent));
+        pct.textContent = `${Math.min(pageIndex + 1, pageCount)}/${pageCount}`;
+        pct.title = `本章已读 ${percent}%`;
+        setBarsHidden(false);
+        return;
+      }
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const ratio = currentScrollRatio();
       const percent = Math.round(ratio * 100);
       progressFill.style.width = `${(ratio * 100).toFixed(2)}%`;
       progress.setAttribute('aria-valuenow', String(percent));
       pct.textContent = `${percent}%`;
+      pct.removeAttribute('title');
       // 恢复上次阅读位置时的跳动不算“向下滚动”，不要把工具栏藏起来。
-      if (!panelOpen && !lightboxOpen && !restoring) {
-        if (y > lastY + 6 && y > 160) setBarsHidden(true);
-        else if (y < lastY - 6 || y < 64) setBarsHidden(false);
+      if (autoHideBars) {
+        if (!panelOpen && !lightboxOpen && !restoring) {
+          if (y > lastY + 6 && y > 160) setBarsHidden(true);
+          else if (y < lastY - 6 || y < 64) setBarsHidden(false);
+        }
+      } else {
+        setBarsHidden(false);
       }
       lastY = y;
     }
@@ -560,14 +680,59 @@
       return { i: chosen, off: Number(off.toFixed(4)), at: Date.now() };
     }
 
+    function persistProgress(ratio, extra = {}) {
+      const safeRatio = clampRatio(ratio);
+      const percent = Math.round(safeRatio * 100);
+      const at = Date.now();
+      const page = Math.max(0, Number(extra.page) || 0);
+      const pages = Math.max(0, Number(extra.pages) || 0);
+      try {
+        writeChapterProgress(data.info.bookId, data.info.chapterId, {
+          path: location.pathname,
+          title: data.title,
+          ratio: Number(safeRatio.toFixed(4)),
+          percent,
+          page,
+          pages,
+          at,
+        });
+        localStorage.setItem(lastReadKey(data.info.bookId), JSON.stringify({
+          url: location.href,
+          chapterTitle: data.title,
+          bookTitle: data.bookTitle,
+          tocUrl: tocHref,
+          at,
+          ratio: Number(safeRatio.toFixed(4)),
+          percent,
+          page,
+          pages,
+        }));
+      } catch (_) {
+        /* ignore */
+      }
+    }
+
     function savePositionNow() {
       try {
-        if ((window.scrollY || 0) < 8) {
+        if (pageMode === 'paged') {
+          const ratio = pageCount > 1 ? pageIndex / (pageCount - 1) : 0;
+          localStorage.setItem(
+            posKey,
+            JSON.stringify({ page: pageIndex, pages: pageCount, ratio: Number(ratio.toFixed(4)), at: Date.now() })
+          );
+          persistProgress(ratio, { page: pageIndex, pages: pageCount });
+          return;
+        }
+        const y = window.scrollY || 0;
+        if (y < 8) {
           localStorage.removeItem(posKey);
+          persistProgress(0);
           return;
         }
         const pos = capturePosition();
-        if (pos) localStorage.setItem(posKey, JSON.stringify(pos));
+        const ratio = currentScrollRatio();
+        if (pos) localStorage.setItem(posKey, JSON.stringify({ ...pos, ratio: Number(ratio.toFixed(4)) }));
+        persistProgress(ratio);
       } catch (_) {
         /* ignore */
       }
@@ -589,6 +754,114 @@
       });
     }
 
+    function updatePageControls() {
+      const hasPrevChapter = Boolean(nav.prev && nav.prev.href);
+      const hasNextChapter = Boolean(nav.next && nav.next.href);
+      const prevEnabled = pageIndex > 0 || hasPrevChapter;
+      const nextEnabled = pageIndex < pageCount - 1 || hasNextChapter;
+      pagePrev.disabled = !prevEnabled;
+      pageNext.disabled = !nextEnabled;
+      const prevLabel = pageIndex > 0 ? '上一页' : hasPrevChapter ? '上一章' : '已是开头';
+      const nextLabel = pageIndex < pageCount - 1 ? '下一页' : hasNextChapter ? '下一章' : '已是结尾';
+      pagePrev.setAttribute('aria-label', prevLabel);
+      pagePrev.title = prevLabel;
+      pageNext.setAttribute('aria-label', nextLabel);
+      pageNext.title = nextLabel;
+    }
+
+    function applyPageTransform(animate = true) {
+      if (pageMode !== 'paged') return;
+      window.clearTimeout(fadeTimer);
+      fadeTimer = 0;
+      const offset = pageIndex * (pageWidth + pageGap);
+      if (!animate || pageTurn === 'none') {
+        sheet.style.transition = 'none';
+        sheet.style.opacity = '';
+        sheet.style.transform = `translate3d(${-offset}px, 0, 0)`;
+        return;
+      }
+      if (pageTurn === 'fade') {
+        sheet.style.transition = 'none';
+        sheet.style.opacity = '0';
+        sheet.style.transform = `translate3d(${-offset}px, 0, 0)`;
+        void sheet.offsetWidth;
+        sheet.style.transition = 'opacity 0.24s ease';
+        sheet.style.opacity = '1';
+        fadeTimer = window.setTimeout(() => {
+          fadeTimer = 0;
+          sheet.style.transition = '';
+        }, 280);
+        return;
+      }
+      sheet.style.transition = 'transform 0.34s cubic-bezier(0.2, 0.7, 0.2, 1)';
+      sheet.style.opacity = '';
+      sheet.style.transform = `translate3d(${-offset}px, 0, 0)`;
+    }
+
+    function layoutPaged(targetRatio = null) {
+      if (pageMode !== 'paged') return;
+      window.clearTimeout(fadeTimer);
+      fadeTimer = 0;
+      sheet.style.transition = 'none';
+      sheet.style.opacity = '';
+      const width = Math.max(240, Math.floor(sheet.clientWidth || 0));
+      pageWidth = width;
+      readerRoot.style.setProperty('--wk-page-width', `${width}px`);
+      // 让新列宽先生效，再测量多列产生的总宽度。
+      void sheet.offsetWidth;
+      pageGap = parseFloat(getComputedStyle(sheet).columnGap) || 0;
+      const totalWidth = Math.max(1, sheet.scrollWidth);
+      const pages = Math.max(1, Math.ceil((totalWidth + pageGap) / (width + pageGap)));
+      pageCount = pages;
+      let nextPage = pageIndex;
+      if (Number.isFinite(targetRatio)) nextPage = Math.round(clampRatio(targetRatio) * (pages - 1));
+      pageIndex = Math.max(0, Math.min(pages - 1, nextPage));
+      sheet.style.transform = `translate3d(${-pageIndex * (width + pageGap)}px, 0, 0)`;
+      pageReady = true;
+      updatePageControls();
+      updateProgressAndBars();
+    }
+
+    function scheduleLayoutPaged(targetRatio = null) {
+      if (pageMode !== 'paged') return;
+      if (layoutFrame) cancelAnimationFrame(layoutFrame);
+      layoutFrame = requestAnimationFrame(() => {
+        layoutFrame = 0;
+        if (pageMode !== 'paged') return;
+        layoutPaged(targetRatio);
+      });
+    }
+
+    function turnPage(delta) {
+      if (pageMode !== 'paged') return false;
+      const next = pageIndex + delta;
+      if (next < 0) {
+        if (nav.prev && nav.prev.href) location.href = nav.prev.href;
+        return true;
+      }
+      if (next >= pageCount) {
+        if (nav.next && nav.next.href) location.href = nav.next.href;
+        return true;
+      }
+      if (next === pageIndex) return true;
+      pageIndex = next;
+      applyPageTransform(true);
+      updatePageControls();
+      updateProgressAndBars();
+      queueSavePosition();
+      return true;
+    }
+
+    function scheduleScrollRestore(ratio) {
+      if (!Number.isFinite(ratio)) return;
+      requestAnimationFrame(() => {
+        const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo(0, Math.round(clampRatio(ratio) * max));
+        lastY = window.scrollY || 0;
+        updateProgressAndBars();
+      });
+    }
+
     function updatePanelControls(current) {
       const r = current.reader;
       panel.querySelectorAll('[data-reader-theme-value]').forEach((btn) => {
@@ -601,6 +874,25 @@
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
+      panel.querySelectorAll('[data-reader-weight-value]').forEach((btn) => {
+        const active = Number(btn.dataset.readerWeightValue) === Number(r.fontWeight);
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      panel.querySelectorAll('[data-reader-pagemode-value]').forEach((btn) => {
+        const active = btn.dataset.readerPagemodeValue === r.pageMode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      panel.querySelectorAll('[data-reader-pageturn-value]').forEach((btn) => {
+        const active = btn.dataset.readerPageturnValue === r.pageTurn;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const animSection = panel.querySelector('[data-reader-pageanim-section]');
+      if (animSection) animSection.hidden = r.pageMode !== 'paged';
+      const hint = panel.querySelector('[data-reader-hint]');
+      if (hint) hint.textContent = r.pageMode === 'paged' ? '翻页' : '切换章节';
       panel.querySelectorAll('[data-reader-range]').forEach((input) => {
         const key = input.dataset.readerRange;
         if (Object.prototype.hasOwnProperty.call(r, key)) {
@@ -612,23 +904,36 @@
       });
       panel.querySelectorAll('[data-reader-toggle]').forEach((btn) => {
         const key = btn.dataset.readerToggle;
-        const checked = key === 'indent' ? r.indent === true : r.align === 'justify';
+        const checked = key === 'indent' ? r.indent === true : key === 'autoHideBars' ? r.autoHideBars !== false : r.align === 'justify';
         btn.classList.toggle('is-on', checked);
         btn.setAttribute('aria-checked', checked ? 'true' : 'false');
       });
     }
 
-    function applyReaderSettings(current) {
+    function applyReaderSettings(current, options = {}) {
       const r = current.reader;
+      const prevMode = pageMode;
+      const preserveRatio = readyToSave && !options.initial ? captureRatio() : null;
+      pageMode = r.pageMode === 'paged' ? 'paged' : 'scroll';
+      pageTurn = ['slide', 'fade', 'none'].includes(r.pageTurn) ? r.pageTurn : 'slide';
+      autoHideBars = r.autoHideBars !== false;
+
       const resolved = WK.settings.resolvedReaderTheme(current);
       document.body.dataset.wkReaderTheme = resolved;
       readerRoot.dataset.readerFont = r.font;
+      readerRoot.dataset.readerWeight = String(r.fontWeight);
       readerRoot.dataset.indent = r.indent ? 'true' : 'false';
       readerRoot.dataset.align = r.align;
+      readerRoot.dataset.pageMode = pageMode;
+      readerRoot.dataset.pageTurn = pageTurn;
       readerRoot.style.setProperty('--wk-reader-size', `${r.fontSize}px`);
       readerRoot.style.setProperty('--wk-reader-leading', String(r.lineHeight));
+      readerRoot.style.setProperty('--wk-reader-letter', `${r.letterSpacing}em`);
       readerRoot.style.setProperty('--wk-reader-width', `${r.width}px`);
       readerRoot.style.setProperty('--wk-reader-gap', `${r.paragraphGap}em`);
+      readerRoot.style.setProperty('--wk-reader-indent', `${r.indentSize}em`);
+      document.body.classList.toggle('wk-reader-paged', pageMode === 'paged');
+
       const bg = READER_THEME_BG[resolved] || READER_THEME_BG.paper;
       document.documentElement.style.backgroundColor = bg;
       let meta = document.head && document.head.querySelector('meta#wk-theme-color');
@@ -639,6 +944,21 @@
         (document.head || document.documentElement).append(meta);
       }
       meta.content = bg;
+
+      if (!autoHideBars) setBarsHidden(false);
+      if (!options.initial) {
+        if (pageMode === 'paged') {
+          setBarsHidden(false);
+          scheduleLayoutPaged(preserveRatio);
+        } else if (prevMode === 'paged') {
+          window.clearTimeout(fadeTimer);
+          fadeTimer = 0;
+          sheet.style.transition = '';
+          sheet.style.opacity = '';
+          sheet.style.transform = '';
+          scheduleScrollRestore(preserveRatio);
+        }
+      }
       updatePanelControls(current);
     }
 
@@ -724,6 +1044,25 @@
         return;
       }
       if (event.ctrlKey || event.metaKey || event.altKey || typing) return;
+      if (pageMode === 'paged') {
+        const interactive = Boolean(target && target.closest && target.closest('button, a, input, textarea, select, [role="button"]'));
+        const prevKey = event.key === 'ArrowLeft' || event.key === 'PageUp';
+        const nextKey = event.key === 'ArrowRight' || event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey && !interactive);
+        const backKey = event.key === ' ' && event.shiftKey && !interactive;
+        if (prevKey || backKey) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          turnPage(-1);
+          return;
+        }
+        if (nextKey) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          turnPage(1);
+          return;
+        }
+        return;
+      }
       if (event.key === 'ArrowLeft' && nav.prev && nav.prev.href) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -760,14 +1099,33 @@
         WK.settings.save({ reader: { font: fontBtn.dataset.readerFontValue } }).catch(() => {});
         return;
       }
+      const weightBtn = target.closest('[data-reader-weight-value]');
+      if (weightBtn) {
+        WK.settings.save({ reader: { fontWeight: Number(weightBtn.dataset.readerWeightValue) } }).catch(() => {});
+        return;
+      }
+      const pageModeBtn = target.closest('[data-reader-pagemode-value]');
+      if (pageModeBtn) {
+        WK.settings.save({ reader: { pageMode: pageModeBtn.dataset.readerPagemodeValue } }).catch(() => {});
+        return;
+      }
+      const pageTurnBtn = target.closest('[data-reader-pageturn-value]');
+      if (pageTurnBtn) {
+        WK.settings.save({ reader: { pageTurn: pageTurnBtn.dataset.readerPageturnValue } }).catch(() => {});
+        return;
+      }
       const toggle = target.closest('[data-reader-toggle]');
       if (toggle) {
         const key = toggle.dataset.readerToggle;
         const base = WK.settings.current || settings;
         if (key === 'indent') WK.settings.save({ reader: { indent: !base.reader.indent } }).catch(() => {});
         else if (key === 'align') WK.settings.save({ reader: { align: base.reader.align === 'justify' ? 'left' : 'justify' } }).catch(() => {});
+        else if (key === 'autoHideBars') WK.settings.save({ reader: { autoHideBars: base.reader.autoHideBars === false } }).catch(() => {});
       }
     });
+
+    pagePrev.addEventListener('click', () => turnPage(-1));
+    pageNext.addEventListener('click', () => turnPage(1));
 
     const handleRange = (event, commit) => {
       const input = event.target instanceof Element ? event.target.closest('[data-reader-range]') : null;
@@ -798,7 +1156,10 @@
     // 键盘
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      if (pageMode === 'paged') scheduleLayoutPaged(captureRatio());
+      else onScroll();
+    }, { passive: true });
     window.addEventListener('pagehide', () => {
       if (readyToSave) savePositionNow();
     });
@@ -813,6 +1174,32 @@
     window.addEventListener('touchstart', (event) => {
       const touch = event.touches && event.touches[0];
       if (touch && touch.clientY < 110 && barsHidden) setBarsHidden(false);
+    }, { passive: true });
+
+    // 分页模式下左右滑动翻页
+    let swipeStart = null;
+    readerRoot.addEventListener('touchstart', (event) => {
+      if (pageMode !== 'paged' || panelOpen || lightboxOpen || event.touches.length !== 1) {
+        swipeStart = null;
+        return;
+      }
+      const touch = event.touches[0];
+      swipeStart = { x: touch.clientX, y: touch.clientY, at: Date.now() };
+    }, { passive: true });
+    readerRoot.addEventListener('touchend', (event) => {
+      if (!swipeStart || pageMode !== 'paged' || panelOpen || lightboxOpen) {
+        swipeStart = null;
+        return;
+      }
+      const touch = event.changedTouches && event.changedTouches[0];
+      const start = swipeStart;
+      swipeStart = null;
+      if (!touch) return;
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.2 && Date.now() - start.at < 900) {
+        turnPage(dx < 0 ? 1 : -1);
+      }
     }, { passive: true });
 
     // 记录“上次读到”
@@ -835,22 +1222,51 @@
       /* ignore */
     }
 
-    applyReaderSettings(settings);
+    applyReaderSettings(settings, { initial: true });
     updateProgressAndBars();
 
-    // 恢复本章上次的阅读位置（以段落为锚点，图片加载后再校正）。
+    // 恢复本章上次的阅读位置（旧版以段落为锚点；新版另存比例与分页索引）。
     let saved = null;
     try {
       saved = JSON.parse(localStorage.getItem(posKey) || 'null');
     } catch (_) {
       saved = null;
     }
+    const savedRatio = saved && Number.isFinite(Number(saved.ratio)) ? clampRatio(saved.ratio) : null;
     const imageCleanups = [];
-    if (saved && Number.isInteger(saved.i)) {
+
+    if (pageMode === 'paged') {
+      restoring = true;
+      suppressSave = true;
+      readyToSave = false;
+      const targetRatio = savedRatio == null ? 0 : savedRatio;
+      const finishPagedRestore = () => {
+        if (!restoring) return;
+        restoring = false;
+        suppressSave = false;
+        readyToSave = true;
+        updatePageControls();
+        updateProgressAndBars();
+        persistProgress(captureRatio(), { page: pageIndex, pages: pageCount });
+      };
+      requestAnimationFrame(() => {
+        layoutPaged(targetRatio);
+        requestAnimationFrame(() => {
+          layoutPaged(targetRatio);
+          finishPagedRestore();
+        });
+      });
+    } else if (saved && (Number.isInteger(saved.i) || savedRatio != null)) {
+      const hasAnchor = Number.isInteger(saved.i);
       restoring = true;
       suppressSave = true;
       const applySaved = () => {
         if (!restoring) return;
+        const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        if (!hasAnchor) {
+          window.scrollTo(0, Math.round(max * clampRatio(savedRatio)));
+          return;
+        }
         const list = getBlocks();
         if (!list.length) return;
         const index = Math.min(list.length - 1, Math.max(0, saved.i));
@@ -858,7 +1274,6 @@
         if (!block) return;
         const rect = block.getBoundingClientRect();
         const top = (window.scrollY || 0) + rect.top;
-        const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         const target = Math.max(0, Math.min(max, top + (Number(saved.off) || 0) * Math.max(1, rect.height) - 120));
         window.scrollTo(0, target);
       };
@@ -875,6 +1290,7 @@
         window.removeEventListener('keydown', restoreStop);
         lastY = window.scrollY || 0;
         updateProgressAndBars();
+        persistProgress(currentScrollRatio());
       };
       for (const img of article.querySelectorAll('img')) {
         if (img.complete) continue;
@@ -896,6 +1312,20 @@
       }, 4200);
     } else {
       readyToSave = true;
+      persistProgress(0);
+    }
+
+    // 分页阅读时图片加载会改变总页数；保持当前阅读比例重排。
+    for (const img of article.querySelectorAll('img')) {
+      if (!img.complete) {
+        img.addEventListener(
+          'load',
+          () => {
+            if (pageMode === 'paged') scheduleLayoutPaged(captureRatio());
+          },
+          { once: true }
+        );
+      }
     }
 
     return {
@@ -908,6 +1338,8 @@
     getPathInfo,
     readLastRead,
     lastReadKey,
+    progressKey,
+    readBookProgress,
     mount,
     _extractBlocks: extractBlocks,
   };

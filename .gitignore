@@ -23,10 +23,12 @@ verification/verify-live/*.png
 verification/verify-update/*.png
 verification/verify-update-live/*.png
 verification/verify-links/*.png
+verification/verify-reader/*.png
 verification/update-profile/
 verification/update-live-profile/
 verification/update-old-version/
 verification/link-profile/
+verification/reader-profile/
 verification/**/*.html
 verification/**/*.txt
 verification/*.txt

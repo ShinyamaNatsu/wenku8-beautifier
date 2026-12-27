@@ -15,7 +15,13 @@
       width: 760,
       paragraphGap: 0.55,
       indent: true,
+      indentSize: 2,
       align: 'justify',
+      letterSpacing: 0.01,
+      fontWeight: 400,
+      autoHideBars: true,
+      pageMode: 'scroll',
+      pageTurn: 'slide',
     }),
   });
 
@@ -47,7 +53,13 @@
         width: clampNumber(r.width, DEFAULTS.reader.width, 600, 920, 0),
         paragraphGap: clampNumber(r.paragraphGap, DEFAULTS.reader.paragraphGap, 0, 1.2, 2),
         indent: r.indent !== false,
+        indentSize: clampNumber(r.indentSize, DEFAULTS.reader.indentSize, 1, 3, 2),
         align: r.align === 'left' ? 'left' : 'justify',
+        letterSpacing: clampNumber(r.letterSpacing, DEFAULTS.reader.letterSpacing, 0, 0.12, 2),
+        fontWeight: [400, 500, 600].includes(Number(r.fontWeight)) ? Number(r.fontWeight) : 400,
+        autoHideBars: r.autoHideBars !== false,
+        pageMode: ['scroll', 'paged'].includes(r.pageMode) ? r.pageMode : 'scroll',
+        pageTurn: ['slide', 'fade', 'none'].includes(r.pageTurn) ? r.pageTurn : 'slide',
       },
     };
     return out;

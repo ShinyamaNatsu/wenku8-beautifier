@@ -55,10 +55,28 @@
     });
 
     const lastRead = WK.reader.readLastRead(info.bookId);
+    const progressMap = WK.reader.readBookProgress ? WK.reader.readBookProgress(info.bookId) : {};
     const lastReadPath = lastRead ? new URL(lastRead.url).pathname : '';
     for (const volume of cleanVolumes) {
       for (const chapter of volume.chapters) {
+        let chapterId = '';
+        try {
+          const pathInfo = WK.reader.getPathInfo(new URL(chapter.href).pathname);
+          chapterId = pathInfo ? pathInfo.chapterId : '';
+        } catch (_) {
+          chapterId = '';
+        }
+        chapter.id = chapterId;
         chapter.current = Boolean(lastReadPath) && new URL(chapter.href).pathname === lastReadPath;
+        const progress = chapterId ? progressMap[chapterId] : null;
+        chapter.progress =
+          progress && typeof progress === 'object'
+            ? {
+                percent: Math.min(100, Math.max(0, Math.round(Number(progress.percent) || 0))),
+                ratio: Math.min(1, Math.max(0, Number(progress.ratio) || 0)),
+                at: Number(progress.at) || 0,
+              }
+            : null;
       }
     }
 
@@ -118,13 +136,20 @@
       );
     }
     if (data.lastRead && data.lastRead.chapterTitle) {
-      aside.append(
-        el('a', { class: 'wk-toc-lastread', href: data.lastRead.url, title: data.lastRead.chapterTitle },
-          el('span', { class: 'wk-icon', html: WK.icon('bookmark', 16) }),
-          el('span', { class: 'wk-toc-lastread-label' }, '上次读到'),
-          el('span', { class: 'wk-toc-lastread-title' }, data.lastRead.chapterTitle)
-        )
+      const lastPercent = data.lastRead.percent > 0 ? Math.min(100, data.lastRead.percent) : 0;
+      const lastCard = el('a', { class: 'wk-toc-lastread', href: data.lastRead.url, title: data.lastRead.chapterTitle },
+        el('span', { class: 'wk-icon', html: WK.icon('bookmark', 16) }),
+        el('span', { class: 'wk-toc-lastread-label' }, lastPercent ? `上次读到 · ${lastPercent}%` : '上次读到'),
+        el('span', { class: 'wk-toc-lastread-title' }, data.lastRead.chapterTitle)
       );
+      if (lastPercent > 0) {
+        lastCard.append(
+          el('span', { class: 'wk-toc-lastread-progress', 'aria-hidden': 'true' },
+            el('span', { style: { width: `${lastPercent}%` } })
+          )
+        );
+      }
+      aside.append(lastCard);
     }
     const sideLinks = el('div', { class: 'wk-toc-sidelinks' });
     sideLinks.append(el('a', { href: data.bookHref }, '返回书页'));
@@ -189,6 +214,13 @@
           el('span', { class: 'wk-chapter-index' }, String(chapterIndex + 1).padStart(2, '0')),
           el('span', { class: 'wk-chapter-title' }, chapter.label)
         );
+        const chapterPercent = chapter.progress && chapter.progress.percent > 0 ? chapter.progress.percent : 0;
+        if (chapterPercent) {
+          link.classList.add('has-progress');
+          link.append(
+            el('span', { class: 'wk-chapter-progress-pct', title: `本地已读 ${chapterPercent}%` }, `${chapterPercent}%`)
+          );
+        }
         if (chapter.current) link.append(el('span', { class: 'wk-chapter-badge' }, '上次读到'));
         link.append(el('span', { class: 'wk-chapter-arrow', html: WK.icon('chevronRight', 16) }));
         item.append(link);

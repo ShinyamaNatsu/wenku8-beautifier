@@ -4,7 +4,7 @@
 浏览器：Google Chrome 159.0.8154.113（官方版，Windows）  
 被测扩展：`extension/`，版本 0.2.0
 
-> 公开仓库只保留本报告、六份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
+> 公开仓库只保留本报告、七份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
 
 ## 1. 结论
 
@@ -15,6 +15,7 @@
 | `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **27 / 27 通过** | 0 | `verification/verify-live/results.md` |
 | `tools/verify-update.mjs` | Node 单元 + 真实 Chrome + 全新 profile；通过真实 GitHub API 取 latest release，并注入可控版本状态测弹窗与页面提示 | **16 / 16 通过** | 0 | `verification/verify-update/results.md` |
 | `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.0 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
+| `tools/verify-reader.mjs` | 真实 Chrome + 本地真实页面夹具 + 独立 `reader-profile`（不共享登录态与既有进度） | **21 / 21 通过** | 0 | `verification/verify-reader/results.md` |
 | `tools/verify-links.mjs` | 真实 Chrome + 本地真实页面夹具 + 合成通用外壳页（登录 / 作者 / 目录侧链 / 旧表格书链；深色主题） | **6 / 6 通过** | 0 | `verification/verify-links/results.md` |
 | `tools/capture-baseline.mjs` | 真实 Chrome、不加载扩展、真实站点（已登录） | 完成 5 页基线 | 0 | `verification/baseline-live/summary.json` |
 
@@ -71,6 +72,31 @@
 - 另对真实书架页做过一次只读检查：232 个可见链接中 `text-decoration` 下划线 0 个、`border-bottom` 下划线 0 个；悬停首个表格链接得到 `border-radius: 8px`、`background: var(--wk-accent-soft)`、内描边。该页含个人书架数据，截图仅本地保留。
 - 证据截图（本地）：`verification/verify-links/login-link-buttons.png`、`book-author-button.png`、`toc-side-buttons.png`、`generic-bookcase-hover.png`。
 
+## 2.3 阅读器自定义、本地章节进度与翻页
+
+这一批在原有阅读器上增加了三组能力，并保持默认仍是「滚动阅读 + 纸白 + 宋体 19px」，旧设置自动补齐默认值。
+
+### 2.3.1 更多自定义设置
+
+- 新增 `字重`（常规 400 / 中等 500 / 加粗 600）、`字距`（0–0.12em，步进 0.01em）、`首行缩进量`（1–3em，步进 0.25em，与「首行缩进」开关配合）和「滚动时自动隐藏工具栏」开关。
+- 设置项统一进入 `WK.settings.DEFAULTS.reader` 与 `normalize`，写入 `chrome.storage.local`；滑块实时预览、按钮即时切换，重载后保持。
+- 面板中的「翻页动画」组只在「左右分页」模式下显示，滚动模式下不出现无效选项。
+
+### 2.3.2 本地章节阅读进度
+
+- 每次进入章节会记录 `wk8.last.<bookId>`（章节、时间、比例、百分比、分页页码），并维护 `wk8.progress.<bookId>` 的逐章记录（比例、百分比、页码、更新时间；最多保留 2000 章，按时间淘汰最旧记录）。
+- 精确位置仍按章节保存：滚动模式为 `{ i, off, ratio }`（段落锚点 + 段内比例），左右分页为 `{ page, pages, ratio }`。刷新、返回目录再进入或重新打开章节时，滚动模式按锚点恢复，分页模式按页码/比例恢复。
+- 目录的章行会显示已读百分比与「上次读到」进度条；书籍页的「上次读到」会显示章节百分比。这些记录只保存在当前浏览器的站点本地存储，不上传、不跨设备同步。
+- 真实 Chrome 断言覆盖分页刷新恢复、滚动刷新恢复、目录逐章进度、书页百分比，以及 42% 滚动位置在刷新后恢复为 42%。
+
+### 2.3.3 更多翻页样式
+
+- `翻页方式`：滚动阅读 / 左右分页。左右分页使用 CSS 多列把整章排成连续列，外层 `.wk-reader-viewport` 只显示一页宽；页边箭头、键盘 `←` `→`、`PageUp` `PageDown`、空格 / `Shift+空格` 与触摸左右滑动都可翻页；首末页继续翻会进入上一章 / 下一章。
+- `翻页动画`：滑动（transform 过渡）/ 淡入（opacity 过渡）/ 无动画（即时切换）。窗口尺寸、字号、版心宽度变化或插图加载后会自动重新分页，并用当前阅读比例定位到最接近的新页。
+- 桌面 1440×1000 下，测试章节（真实 184159 夹具）分为 6 页，分页视口 760px；390×844 下分为 13 页，视口 354px，无横向溢出，并隐藏占用宽度的页边按钮，保留滑动与键盘翻页。
+- `tools/verify-reader.mjs`（21 项）在独立 `reader-profile` 中验证：新增控件存在与默认隐藏、字距 0.08em / 缩进量 2.5em / 字重 600 的计算样式、关闭自动隐藏后滚动不收起工具栏、滚动→分页切换与单页裁剪、页按钮与方向键翻页、滑动 / 淡入 / 无动画三条实时动效、分页保存与刷新恢复、滚动锚点与百分比保存与刷新恢复、目录 / 书页进度展示、切回滚动、设置持久化、移动端分页无溢出、无 `[纸间]` 自身报错。
+- 本地证据截图：`verification/verify-reader/panel-top.png`、`paged-default.png`、`mobile-paged.png`；脱敏副本为 `docs/preview/reader-panel.png`、`reader-paged.png`。
+
 ## 3. 关键证据截图
 
 以下均在同一视口（1440×1000，部分 fullPage）与相同 Chrome 上采集。
@@ -97,6 +123,7 @@
 ### 本地回归（登录页、弹窗等）
 
 - `verification/verify-local/`：`login-light.png`、`login-dark.png`、`book-light.png`、`book-dark.png`、`book-search.png`、`book-download-open.png`、`toc-light.png`、`popup-light.png`、`popup-dark.png`、`reader-panel.png`、`reader-custom.png`、`chapter-illust.png`、`lightbox.png`、`mobile-book.png`、`mobile-toc.png`、`mobile-reader.png` 等
+- `verification/verify-reader/`：`panel-top.png`、`paged-default.png`、`mobile-paged.png`
 - `verification/verify-pages/`：首页、书库、热度、Tags、书评的浅色 / 深色 / 移动端截图
 
 > 注意：真实站点截图与原始验证配置中的部分文件会显示登录用户名 / 头像。它们是本机验收证据，**不要直接公开或提交**；仓库的 `.gitignore` 已把这些目录排除。对外展示请使用 `docs/preview/` 下不含个人信息的图片。
@@ -126,6 +153,7 @@ Chrome 127+ 在 Windows 上使用 **App-Bound Encryption (v20)** 加密 Cookie�
 4. **本地夹具乱码导致首页回退**：抓取页面是 UTF-8，但 `<meta charset=gbk>` 让 `file://` 加载按 GBK 解码。`make-fixtures.mjs` 改用 `setContent` 注入 UTF-8 字符串，首页、书库等页面才真正走重写路径。
 5. **恢复阅读位置后工具栏被藏起来**：位置恢复造成的滚动被当成「向下滚动」。现在恢复期间不自动收起工具栏，并加了 `恢复阅读位置时工具栏保持可见` 断言。
 6. **广告拦截的验证口径**：`performance.getEntriesByType('resource')` 会保留被拦截请求的 0 字节时间线条目，不能据此判定「没拦住」。改为监听 `requestfailed`，确认广告 / 统计请求均为 `net::ERR_BLOCKED_BY_CLIENT`，并核对 `transferSize` 为 0。
+7. **分页时相邻列从页边露出**：只用 `.wk-reader-main` 的 `overflow: hidden` 裁剪时，760px 版心外的下一列会从右侧空白区露出来。增加 `.wk-reader-viewport` 作为一页宽的裁剪窗口，并把翻页位移加在内部 `.wk-reader-sheet` 上；复测确认桌面与移动端都只显示一页宽，且无横向溢出。
 
 ## 6. 复现
 
@@ -135,6 +163,7 @@ pnpm install
 node tools/verify.mjs                 # 86 项
 node tools/verify-pages.mjs           # 37 项
 node tools/verify-update.mjs          # 16 项，更新检查单元 + Chrome UI
+node tools/verify-reader.mjs          # 21 项，阅读器自定义 / 本地进度 / 翻页
 node tools/verify-links.mjs           # 6 项，悬停无下划线 + 按钮态
 node tools/live-login.mjs             # 仅在验证配置没有登录态时需要；窗口内人工登录一次
 node tools/verify-live.mjs            # 27 项，真实站点
@@ -151,5 +180,7 @@ node tools/capture-baseline.mjs       # 原站基线截图
 - 完整重写页与轻量外壳页的划分见 README「页面覆盖」。
 - 轻量外壳页保留原站较复杂的帖子、账户、表单逻辑，只替换导航 / 页脚 / 配色并重排表格与表单；这些页面不在此次逐页交互断言的覆盖范围内。
 - 阅读器不提供原站「繁體化」按钮。
+- 左右分页按当前字号、字距、版心宽度与窗口尺寸自动重排；修改排版或旋转设备后，会按阅读比例定位到最接近的新页，不保证仍在旧页的同一行。
+- 章节进度只保存在当前浏览器的站点本地存储，不做云端同步（扩展也不读取或上传阅读数据）；清理站点数据会清除进度。
 - 更新检查只提示，不自动替换本地扩展文件；需要发布带 zip 资产的 GitHub Release，`verify-update-live.mjs` 才能验证真实升级链路。
 - 真实站点验收依赖独立验证配置里的登录态；若登录过期，`verify-live.mjs` 会因跳转登录页或缺少用户名断言而失败，需要先跑 `live-login.mjs` 重新登录一次。

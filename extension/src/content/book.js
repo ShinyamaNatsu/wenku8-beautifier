@@ -285,13 +285,15 @@
     info.append(actions);
 
     if (lastRead && lastRead.chapterTitle) {
-      info.append(
-        el('p', { class: 'wk-reading-note' },
-          el('span', { class: 'wk-icon', html: WK.icon('bookmark', 15) }),
-          el('span', {}, '上次读到：'),
-          el('a', { href: lastRead.url }, lastRead.chapterTitle)
-        )
+      const note = el('p', { class: 'wk-reading-note' },
+        el('span', { class: 'wk-icon', html: WK.icon('bookmark', 15) }),
+        el('span', {}, '上次读到：'),
+        el('a', { href: lastRead.url }, lastRead.chapterTitle)
       );
+      if (lastRead.percent > 0) {
+        note.append(el('span', { class: 'wk-reading-pct', title: '上一次阅读的章节进度' }, `${lastRead.percent}%`));
+      }
+      info.append(note);
     } else if (lastRead && lastRead.at) {
       info.append(el('p', { class: 'wk-reading-note' }, el('span', { class: 'wk-icon', html: WK.icon('bookmark', 15) }), '有上次阅读记录'));
     }

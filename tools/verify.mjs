@@ -359,7 +359,7 @@ try {
     switches: Array.from(document.querySelectorAll('[data-reader-toggle]')).map((b) => [b.dataset.readerToggle, b.getAttribute('aria-checked')]),
   }));
   check('Aa 打开阅读设置面板并聚焦', panel0.open && panel0.hidden === 'false' && panel0.focusInside, JSON.stringify(panel0.open));
-  check('面板默认值与设置一致', panel0.activeTheme === 'paper' && panel0.activeFont === 'serif' && JSON.stringify(panel0.ranges) === JSON.stringify([['fontSize', '19'], ['lineHeight', '2'], ['width', '760'], ['paragraphGap', '0.55']]) && panel0.switches.every(([, v]) => v === 'true'));
+  check('面板默认值与设置一致', panel0.activeTheme === 'paper' && panel0.activeFont === 'serif' && JSON.stringify(panel0.ranges) === JSON.stringify([['fontSize', '19'], ['lineHeight', '2'], ['letterSpacing', '0.01'], ['width', '760'], ['paragraphGap', '0.55'], ['indentSize', '2']]) && panel0.switches.every(([, v]) => v === 'true'));
 
   await page.click('[data-reader-theme-value="sepia"]');
   await delay(400);
@@ -449,7 +449,7 @@ try {
     align: document.querySelector('.wk-reader')?.dataset.align,
     ranges: Array.from(document.querySelectorAll('[data-reader-range]')).map((i) => [i.dataset.readerRange, i.value]),
   }));
-  check('恢复默认重置全部阅读参数', reset.theme === 'paper' && reset.font === 'serif' && reset.fsize === '19px' && reset.indent === 'true' && reset.align === 'justify' && JSON.stringify(reset.ranges) === JSON.stringify([['fontSize', '19'], ['lineHeight', '2'], ['width', '760'], ['paragraphGap', '0.55']]), JSON.stringify(reset));
+  check('恢复默认重置全部阅读参数', reset.theme === 'paper' && reset.font === 'serif' && reset.fsize === '19px' && reset.indent === 'true' && reset.align === 'justify' && JSON.stringify(reset.ranges) === JSON.stringify([['fontSize', '19'], ['lineHeight', '2'], ['letterSpacing', '0.01'], ['width', '760'], ['paragraphGap', '0.55'], ['indentSize', '2']]), JSON.stringify(reset));
   await page.keyboard.press('Escape');
   await delay(250);
 
