@@ -33,7 +33,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 1. 打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
 2. 打开右上角「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.2.0.zip` 后选择解压出的文件夹）。
+3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.2.2.zip` 后选择解压出的文件夹）。
 4. 正常登录 `www.wenku8.net`。扩展沿用当前站点的登录态，不接触账号密码。
 
 > 如果已经开着文库页面，安装后刷新一次即可。
@@ -63,7 +63,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 ![更新提示](docs/preview/update.png)
 
-上图是一个临时旧版本（v0.1.0）检测到 v0.2.0 时的真实弹窗。
+上图是一个临时旧版本（v0.1.0）检测到 v0.2.2 时的真实弹窗。
 
 ## 页面覆盖
 
@@ -153,7 +153,7 @@ docs/                     说明与脱敏预览图
 | 登录后页面（本地真实页面夹具） | 37 / 37 通过 | [verification/verify-pages/results.md](verification/verify-pages/results.md) |
 | 真实站点（Chrome + 已登录） | 27 / 27 通过 | [verification/verify-live/results.md](verification/verify-live/results.md) |
 | GitHub Releases 更新检查（单元 + Chrome） | 16 / 16 通过 | [verification/verify-update/results.md](verification/verify-update/results.md) |
-| 真实更新链路（旧版本 0.1.0 → 最新 v0.2.0） | 7 / 7 通过 | [verification/verify-update-live/results.md](verification/verify-update-live/results.md) |
+| 真实更新链路（旧版本 0.1.0 → 最新 v0.2.2） | 7 / 7 通过 | [verification/verify-update-live/results.md](verification/verify-update-live/results.md) |
 | 阅读器自定义 / 本地进度 / 翻页样式 | 21 / 21 通过 | [verification/verify-reader/results.md](verification/verify-reader/results.md) |
 | 链接按钮化（悬停无下划线） | 6 / 6 通过 | [verification/verify-links/results.md](verification/verify-links/results.md) |
 

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-27T13:25:54.631Z",
+  "at": "2026-12-27T13:31:46.436Z",
   "failures": 0,
   "results": [
     {
@@ -60,12 +60,12 @@
     {
       "name": "翻页后把章节进度写入本地存储",
       "pass": true,
-      "detail": "{\"pct\":\"6/6\",\"pos\":{\"page\":5,\"pages\":6,\"ratio\":1,\"at\":1798377941268},\"chapter\":{\"path\":\"/novel/3/3057/184159.htm\",\"title\":\"短篇 入殿纪念短篇《值得庆祝的事太多了！》\",\"ratio\":1,\"percent\":100,\"page\":5,\"pages\":6,\"at\":1798377941268},\"last\":{\"url\":\"https://www.wenku8.net/novel/3/3057/184159.htm\",\"chapterTitle\":\"短篇 入殿纪念短篇《值得庆祝的事太多了！》\",\"bookTitle\":\"败北女角太多了！(败犬女主太多了！)\",\"tocUrl\":\"https://www.wenku8.net/novel/3/3057/index.htm\",\"at\":1798377941268,\"ratio\":1,\"percent\":100,\"page\":5,\"pages\":6}}"
+      "detail": "{\"pct\":\"6/6\",\"pos\":{\"page\":5,\"pages\":6,\"ratio\":1,\"at\":1798378292791},\"chapter\":{\"path\":\"/novel/3/3057/184159.htm\",\"title\":\"短篇 入殿纪念短篇《值得庆祝的事太多了！》\",\"ratio\":1,\"percent\":100,\"page\":5,\"pages\":6,\"at\":1798378292791},\"last\":{\"url\":\"https://www.wenku8.net/novel/3/3057/184159.htm\",\"chapterTitle\":\"短篇 入殿纪念短篇《值得庆祝的事太多了！》\",\"bookTitle\":\"败北女角太多了！(败犬女主太多了！)\",\"tocUrl\":\"https://www.wenku8.net/novel/3/3057/index.htm\",\"at\":1798378292791,\"ratio\":1,\"percent\":100,\"page\":5,\"pages\":6}}"
     },
     {
       "name": "刷新后恢复到上次章节页",
       "pass": true,
-      "detail": "{\"before\":\"6/6\",\"after\":{\"pct\":\"6/6\",\"mode\":\"paged\",\"bodyClass\":true,\"pos\":{\"page\":5,\"pages\":6,\"ratio\":1,\"at\":1798377942185}}}"
+      "detail": "{\"before\":\"6/6\",\"after\":{\"pct\":\"6/6\",\"mode\":\"paged\",\"bodyClass\":true,\"pos\":{\"page\":5,\"pages\":6,\"ratio\":1,\"at\":1798378293706}}}"
     },
     {
       "name": "目录展示逐章本地进度与上次读到百分比",
@@ -85,12 +85,12 @@
     {
       "name": "滚动模式写入段落锚点与逐章百分比",
       "pass": true,
-      "detail": "{\"pct\":\"42%\",\"pos\":{\"i\":27,\"off\":0,\"at\":1798377949143,\"ratio\":0.4201},\"chapter\":{\"path\":\"/novel/3/3057/184159.htm\",\"title\":\"短篇 入殿纪念短篇《值得庆祝的事太多了！》\",\"ratio\":0.4201,\"percent\":42,\"page\":0,\"pages\":0,\"at\":1798377949143},\"last\":{\"url\":\"https://www.wenku8.net/novel/3/3057/184159.htm\",\"chapterTitle\":\"短篇 入殿纪念短篇《值得庆祝的事太多了！》\",\"bookTitle\":\"败北女角太多了！(败犬女主太多了！)\",\"tocUrl\":\"https://www.wenku8.net/novel/3/3057/index.htm\",\"at\":1798377949143,\"ratio\":0.4201,\"percent\":42,\"page\":0,\"pages\":0},\"y\":1644}"
+      "detail": "{\"pct\":\"42%\",\"pos\":{\"i\":27,\"off\":0,\"at\":1798378300805,\"ratio\":0.4201},\"chapter\":{\"path\":\"/novel/3/3057/184159.htm\",\"title\":\"短篇 入殿纪念短篇《值得庆祝的事太多了！》\",\"ratio\":0.4201,\"percent\":42,\"page\":0,\"pages\":0,\"at\":1798378300805},\"last\":{\"url\":\"https://www.wenku8.net/novel/3/3057/184159.htm\",\"chapterTitle\":\"短篇 入殿纪念短篇《值得庆祝的事太多了！》\",\"bookTitle\":\"败北女角太多了！(败犬女主太多了！)\",\"tocUrl\":\"https://www.wenku8.net/novel/3/3057/index.htm\",\"at\":1798378300805,\"ratio\":0.4201,\"percent\":42,\"page\":0,\"pages\":0},\"y\":1644}"
     },
     {
       "name": "刷新后滚动模式回到上次章节位置",
       "pass": true,
-      "detail": "{\"mode\":\"scroll\",\"y\":1648,\"pct\":\"42%\",\"pos\":{\"i\":27,\"off\":0,\"at\":1798377949659,\"ratio\":0.4201}}"
+      "detail": "{\"mode\":\"scroll\",\"y\":1648,\"pct\":\"42%\",\"pos\":{\"i\":27,\"off\":0,\"at\":1798378301329,\"ratio\":0.4201}}"
     },
     {
       "name": "新增的阅读设置持久化到 chrome.storage",
