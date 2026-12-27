@@ -430,21 +430,21 @@
 }
 
 .wk-text-btn {
-  padding: 4px 2px;
+  padding: 5px 10px;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--wk-muted);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, background-color 0.18s ease;
 }
 
 .wk-text-btn:hover {
+  background: var(--wk-accent-soft);
   color: var(--wk-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .wk-kicker {

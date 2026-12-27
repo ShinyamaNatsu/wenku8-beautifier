@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-27T12:54:03.688Z",
+  "failures": 0,
+  "results": [
+    {
+      "name": "登录页辅助链接悬停无下划线且为圆角按钮",
+      "pass": true,
+      "detail": "{\"authLinks\":{\"textDecorationLine\":\"none\",\"textDecoration\":\"none\",\"backgroundColor\":\"rgba(0, 0, 0, 0)\",\"borderRadius\":\"999px\",\"boxShadow\":\"none\",\"borderTopColor\":\"rgb(145, 141, 132)\"},\"authHover\":{\"textDecorationLine\":\"none\",\"textDecoration\":\"none\",\"backgroundColor\":\"rgba(127, 200, 192, 0.1)\",\"borderRadius\":\"999px\",\"boxShadow\":\"none\",\"borderTopColor\":\"rgb(127, 200, 192)\"},\"backHover\":{\"textDecorationLine\":\"none\",\"textDecoration\":\"none\",\"backgroundColor\":\"rgba(127, 200, 192, 0.1)\",\"borderRadius\":\"999px\",\"boxShadow\":\"none\",\"borderTopColor\":\"rgb(232, 228, 218)\"}}"
+    },
+    {
+      "name": "书籍作者链接是圆角按钮且悬停无下划线",
+      "pass": true,
+      "detail": "{\"authorRest\":{\"textDecorationLine\":\"none\",\"textDecoration\":\"none\",\"backgroundColor\":\"rgb(21, 26, 27)\",\"borderRadius\":\"999px\",\"boxShadow\":\"none\",\"borderTopColor\":\"rgba(232, 228, 218, 0.16)\"},\"authorHover\":{\"textDecorationLine\":\"none\",\"textDecoration\":\"none\",\"backgroundColor\":\"rgba(127, 200, 192, 0.1)\",\"borderRadius\":\"999px\",\"boxShadow\":\"none\",\"borderTopColor\":\"rgb(127, 200, 192)\"}}"
+    },
+    {
+      "name": "目录侧链是圆角按钮且悬停无下划线",
+      "pass": true,
+      "detail": "{\"textDecorationLine\":\"none\",\"textDecoration\":\"none\",\"backgroundColor\":\"rgba(127, 200, 192, 0.1)\",\"borderRadius\":\"999px\",\"boxShadow\":\"none\",\"borderTopColor\":\"rgb(127, 200, 192)\"}"
+    },
+    {
+      "name": "通用旧页面中的链接不显示下划线",
+      "pass": true,
+      "detail": "{\"shell\":true,\"count\":10,\"allNoUnderline\":true,\"first\":\"none\"}"
+    },
+    {
+      "name": "通用旧页面书链悬停为圆角按钮态",
+      "pass": true,
+      "detail": "{\"textDecorationLine\":\"none\",\"textDecoration\":\"none\",\"backgroundColor\":\"rgba(127, 200, 192, 0.1)\",\"borderRadius\":\"8px\",\"boxShadow\":\"rgba(232, 228, 218, 0.16) 0px 0px 0px 1px inset\",\"borderTopColor\":\"rgb(165, 221, 214)\"}"
+    },
+    {
+      "name": "没有纸间自身的运行时报错",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "diagnostics": [
+    "[pageerror] https://www.wenku8.net/login.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/book/3057.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/index.htm :: ReferenceError: translateInitilization is not defined"
+  ]
+}

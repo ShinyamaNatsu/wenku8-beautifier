@@ -141,7 +141,7 @@
 
 .wk-book-author {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   margin: 0 0 30px;
   font-size: 15px;
@@ -157,16 +157,22 @@
 }
 
 .wk-book-author a {
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--wk-line-strong);
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 3px 12px;
+  border: 1px solid var(--wk-line-strong);
+  border-radius: 999px;
+  background: var(--wk-surface);
   color: var(--wk-ink) !important;
   text-decoration: none !important;
-  transition: color 0.18s ease, border-color 0.18s ease;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .wk-book-author a:hover {
   color: var(--wk-accent) !important;
   border-color: var(--wk-accent);
+  background: var(--wk-accent-soft);
 }
 
 .wk-meta-grid {
@@ -330,14 +336,20 @@
 }
 
 .wk-reading-note a {
+  display: inline-block;
+  padding: 3px 11px;
+  border: 1px solid var(--wk-line);
+  border-radius: 999px;
+  background: var(--wk-surface);
   color: var(--wk-ink-2) !important;
   text-decoration: none !important;
-  border-bottom: 1px dotted var(--wk-line-strong);
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .wk-reading-note a:hover {
   color: var(--wk-accent) !important;
   border-color: var(--wk-accent);
+  background: var(--wk-accent-soft);
 }
 
 .wk-latest {
@@ -696,19 +708,28 @@
 .wk-toc-sidelinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 8px 10px;
   padding-top: 2px;
 }
 
 .wk-toc-sidelinks a {
-  color: var(--wk-muted) !important;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--wk-line-strong);
+  border-radius: 999px;
+  background: var(--wk-surface);
+  color: var(--wk-ink-2) !important;
   font-size: 12.5px;
   text-decoration: none !important;
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .wk-toc-sidelinks a:hover {
   color: var(--wk-accent) !important;
+  border-color: var(--wk-accent);
+  background: var(--wk-accent-soft);
 }
 
 .wk-toc-main {
@@ -1197,14 +1218,19 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-height: 32px;
+  margin-left: -10px;
+  padding: 0 10px;
+  border-radius: 999px;
   color: var(--wk-muted) !important;
   font-size: 12.5px;
   text-decoration: none !important;
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, background-color 0.18s ease;
 }
 
 .wk-auth-back:hover {
   color: var(--wk-ink) !important;
+  background: var(--wk-accent-soft);
 }
 
 .wk-auth-card {
@@ -1388,16 +1414,20 @@
 }
 
 .wk-auth-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
   color: var(--wk-muted) !important;
   font-size: 12.5px;
   text-decoration: none !important;
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, background-color 0.18s ease;
 }
 
 .wk-auth-links a:hover {
   color: var(--wk-accent) !important;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  background: var(--wk-accent-soft);
 }
 
 .wk-auth-privacy {

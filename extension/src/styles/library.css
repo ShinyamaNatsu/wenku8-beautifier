@@ -59,10 +59,16 @@
 .wk-page-sub a {
   color: var(--wk-accent) !important;
   text-decoration: none !important;
+  padding: 0.1em 0.36em;
+  margin: -0.1em -0.36em;
+  border-radius: 6px;
+  transition: color 0.18s ease, background-color 0.18s ease;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .wk-page-sub a:hover {
-  text-decoration: underline !important;
-  text-underline-offset: 3px;
+  background: var(--wk-accent-soft);
+  text-decoration: none !important;
 }
 
 .wk-catalog-meta {
@@ -630,10 +636,16 @@
   color: var(--wk-ink) !important;
   font-weight: 500;
   text-decoration: none !important;
-  transition: color 0.18s ease;
+  padding: 0.08em 0.35em;
+  margin: -0.08em -0.35em;
+  border-radius: 7px;
+  transition: color 0.18s ease, background-color 0.18s ease;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .wk-update-book:hover {
   color: var(--wk-accent) !important;
+  background: var(--wk-accent-soft);
 }
 
 .wk-update-sep {
@@ -644,12 +656,17 @@
   color: var(--wk-muted) !important;
   font-size: 13.5px;
   text-decoration: none !important;
-  transition: color 0.18s ease;
+  padding: 0.08em 0.35em;
+  margin: -0.08em -0.35em;
+  border-radius: 7px;
+  transition: color 0.18s ease, background-color 0.18s ease;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .wk-update-chapter:hover {
   color: var(--wk-accent) !important;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  background: var(--wk-accent-soft);
+  text-decoration: none !important;
 }
 
 /* ============ 书库 / 排行榜 ============ */

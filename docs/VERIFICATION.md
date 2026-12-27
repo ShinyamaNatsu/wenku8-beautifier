@@ -4,7 +4,7 @@
 浏览器：Google Chrome 159.0.8154.113（官方版，Windows）  
 被测扩展：`extension/`，版本 0.2.0
 
-> 公开仓库只保留本报告、五份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
+> 公开仓库只保留本报告、六份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
 
 ## 1. 结论
 
@@ -15,6 +15,7 @@
 | `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **27 / 27 通过** | 0 | `verification/verify-live/results.md` |
 | `tools/verify-update.mjs` | Node 单元 + 真实 Chrome + 全新 profile；通过真实 GitHub API 取 latest release，并注入可控版本状态测弹窗与页面提示 | **16 / 16 通过** | 0 | `verification/verify-update/results.md` |
 | `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.0 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
+| `tools/verify-links.mjs` | 真实 Chrome + 本地真实页面夹具 + 合成通用外壳页（登录 / 作者 / 目录侧链 / 旧表格书链；深色主题） | **6 / 6 通过** | 0 | `verification/verify-links/results.md` |
 | `tools/capture-baseline.mjs` | 真实 Chrome、不加载扩展、真实站点（已登录） | 完成 5 页基线 | 0 | `verification/baseline-live/summary.json` |
 
 说明：
@@ -55,6 +56,21 @@
 - `tools/verify-update-live.mjs`（7 项）：读取真实 latest release（v0.2.0），临时把扩展副本的 manifest 版本改回 0.1.0 并在全新 profile 中加载，验证后台真的拉到 v0.2.0、弹窗显示「发现新版本 v0.2.0」与对应 zip 下载链接。
 - 证据截图（本地）：`verification/verify-update/popup-update-light.png`、`verification/verify-update/page-update-chip.png`、`verification/verify-update-live/popup-real-update.png`。
 
+## 2.2 链接按钮化
+
+设计调整：不想再用「悬停出现下划线」来提示链接，改为：
+
+- 全局关闭所有 `a`（含悬停、聚焦、按下与子元素）的 `text-decoration`，避免原站或组件样式重新画出下划线。
+- 旧站通用页面（如书架）的链接悬停时出现圆角底板 + 1px 内描边，形成 ghost button；旧站原本的下划线在此不再出现。
+- 作者、目录侧栏、登录辅助链接、最近更新章节等原本依赖下划线/虚线下划线提示的链接，直接改为常驻的圆角按钮态（悬停换填充色与描边）。
+- 阅读器正文中的链接改成内联小按钮，而不是下划线；弹窗底部链接同样改成圆角按钮态。
+
+验证：
+
+- `tools/verify-links.mjs`（6 项）在真实 Chrome 的深色主题下验证登录页辅助链接、返回链接、书籍作者按钮、目录侧链按钮、合成通用外壳页链接以及书架书链的 hover 计算样式：`text-decoration-line: none`、圆角、hover 背景与内描边；同时确认通用页 10 个可见链接全部无下划线。
+- 另对真实书架页做过一次只读检查：232 个可见链接中 `text-decoration` 下划线 0 个、`border-bottom` 下划线 0 个；悬停首个表格链接得到 `border-radius: 8px`、`background: var(--wk-accent-soft)`、内描边。该页含个人书架数据，截图仅本地保留。
+- 证据截图（本地）：`verification/verify-links/login-link-buttons.png`、`book-author-button.png`、`toc-side-buttons.png`、`generic-bookcase-hover.png`。
+
 ## 3. 关键证据截图
 
 以下均在同一视口（1440×1000，部分 fullPage）与相同 Chrome 上采集。
@@ -76,6 +92,7 @@
 - 阅读器：`reader-light.png`、`reader-panel-light.png`、`reader-mid-light.png`
 - 插图灯箱：`illust-lightbox.png`
 - 更新检查：`verification/verify-update/popup-update-light.png`、`verification/verify-update/page-update-chip.png`、`verification/verify-update-live/popup-real-update.png`
+- 链接按钮化：`verification/verify-links/login-link-buttons.png`、`book-author-button.png`、`toc-side-buttons.png`、`generic-bookcase-hover.png`
 
 ### 本地回归（登录页、弹窗等）
 
@@ -118,6 +135,7 @@ pnpm install
 node tools/verify.mjs                 # 86 项
 node tools/verify-pages.mjs           # 37 项
 node tools/verify-update.mjs          # 16 项，更新检查单元 + Chrome UI
+node tools/verify-links.mjs           # 6 项，悬停无下划线 + 按钮态
 node tools/live-login.mjs             # 仅在验证配置没有登录态时需要；窗口内人工登录一次
 node tools/verify-live.mjs            # 27 项，真实站点
 node tools/verify-update-live.mjs     # 7 项；需要真实仓库已有带 zip 的 Release

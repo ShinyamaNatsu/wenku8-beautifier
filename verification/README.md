@@ -7,5 +7,6 @@
 - `verify-live/results.md`、`verify-live/results.json`：真实站点 + 已登录验证配置（27 项）
 - `verify-update/results.md`、`verify-update/results.json`：GitHub Releases 更新检查（单元 + 真实 Chrome 弹窗 / 页面提示，16 / 16）
 - `verify-update-live/results.md`、`verify-update-live/results.json`：真实 GitHub Release 更新链路（把临时旧版本 0.1.0 交给扩展检查，7 / 7）
+- `verify-links/results.md`、`verify-links/results.json`：链接悬停无下划线 + 按钮态（真实 Chrome 深色主题，6 / 6）
 
 原始页面夹具、抓取 HTML、基线截图、完整验收截图、运行日志与验证配置（含登录态）只保留在本地，不随公开仓库发布。原因与复现方式见 [docs/VERIFICATION.md](../docs/VERIFICATION.md)。

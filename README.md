@@ -18,7 +18,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 原站是十几年前的表格式页面：信息拥挤、广告抢眼、没有深色模式，长篇正文的排版也不适合久读。纸间把页面结构和视觉体系整个重排，重点是四件事：
 
-- **界面**：暖纸 / 墨色 / 潮汐绿的编辑设计体系，衬线标题 + 克制留白，去掉原站导航、横幅广告与统计脚本；首页、书库、榜单、书评、书籍详情、目录、阅读器统一设计语言。
+- **界面**：暖纸 / 墨色 / 潮汐绿的编辑设计体系，衬线标题 + 克制留白，去掉原站导航、横幅广告与统计脚本；首页、书库、榜单、书评、书籍详情、目录、阅读器统一设计语言。超链接不使用下划线，悬停时以圆角按钮态呈现；作者、目录侧栏等行动链接直接做成按钮。
 - **深色模式**：跟随系统 / 浅色 / 深色三档，全站即时切换，不刷新页面；阅读器另有纸白、暖黄、护眼、夜间四种纸张主题。
 - **阅读器**：真正为长文阅读做的版面——可调字号、行高、版心宽度、段落间距、字体（宋体 / 黑体 / 楷体）、首行缩进、两端对齐；自适应工具栏、进度条、`← →` 翻页、插图灯箱、阅读位置记忆与「继续阅读」。
 - **清爽**：用 declarativeNetRequest 在网络层拦掉站点广告脚本、百度统计、Clarity 与广告跳转域名，同时在 DOM 层移除广告位。
@@ -98,6 +98,9 @@ pnpm install            # 仅测试工具需要，扩展本身没有依赖
 node tools/verify.mjs        # 核心流程 / 阅读器 / 弹窗 / 开关，86 项
 node tools/verify-pages.mjs  # 首页 / 书库 / 榜单 / Tags / 书评，37 项
 
+# 链接交互：悬停无下划线 + 按钮态（本地夹具 + 合成通用页）
+node tools/verify-links.mjs
+
 # 更新检查：单元 + 真实 Chrome 弹窗/页面提示（注入可预测的版本状态）
 node tools/verify-update.mjs
 
@@ -146,6 +149,7 @@ docs/                     说明与脱敏预览图
 | 真实站点（Chrome + 已登录） | 27 / 27 通过 | [verification/verify-live/results.md](verification/verify-live/results.md) |
 | GitHub Releases 更新检查（单元 + Chrome） | 16 / 16 通过 | [verification/verify-update/results.md](verification/verify-update/results.md) |
 | 真实更新链路（旧版本 0.1.0 → 最新 v0.2.0） | 7 / 7 通过 | [verification/verify-update-live/results.md](verification/verify-update-live/results.md) |
+| 链接按钮化（悬停无下划线） | 6 / 6 通过 | [verification/verify-links/results.md](verification/verify-links/results.md) |
 
 真实站点验收覆盖：登录态首页、书库、排行榜、Tags、书籍书评页、书籍详情、目录、文本章节、插图章节、真实阅读设置、深色模式、广告拦截，以及 0 横向溢出。原站基线截图保存在本地 `verification/baseline-live/`，因含登录后页面，不随公开仓库发布。
 
