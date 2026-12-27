@@ -75,6 +75,24 @@
         </div>
       </section>
 
+      <section class="pp-update" id="pp-update" data-state="loading" aria-live="polite">
+        <div class="pp-update-head">
+          <span class="pp-update-dot" aria-hidden="true"></span>
+          <span class="pp-update-label">GitHub 更新</span>
+          <span class="pp-update-status" id="pp-update-status">正在检查更新…</span>
+          <button class="pp-update-check" id="pp-update-check" type="button">检查</button>
+        </div>
+        <div class="pp-update-detail" id="pp-update-detail" hidden>
+          <div class="pp-update-meta" id="pp-update-meta"></div>
+          <p class="pp-update-notes" id="pp-update-notes"></p>
+          <div class="pp-update-actions">
+            <a class="pp-update-link" id="pp-update-release" target="_blank" rel="noopener noreferrer">查看发布</a>
+            <a class="pp-update-link is-primary" id="pp-update-asset" target="_blank" rel="noopener noreferrer">下载完整包</a>
+          </div>
+          <p class="pp-update-help">Chrome 不会自动替换未上架扩展：下载后替换 extension 文件夹，再到扩展页点「重新加载」。</p>
+        </div>
+      </section>
+
       <section class="pp-links">
         <a href="https://www.wenku8.net/index.php" target="_blank" rel="noopener noreferrer">打开文库首页 →</a>
         <span class="pp-links-note">修改即时保存</span>
@@ -82,7 +100,7 @@
     </main>
 
     <footer class="pp-foot">
-      <span>纸间 v0.1.0</span>
+      <span id="pp-version">纸间 v0.2.0</span>
       <span>第三方界面增强 · 与官方无关</span>
     </footer>
   </div>

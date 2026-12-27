@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "纸间 · 轻小说文库",
   "short_name": "纸间",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "为轻小说文库重做一套安静、克制的阅读界面：全站美化、深色模式与沉浸阅读器。",
   "minimum_chrome_version": "111",
   "icons": {
@@ -20,16 +20,21 @@
       "48": "assets/icon-48.png"
     }
   },
-  "permissions": ["storage", "declarativeNetRequest"],
+  "permissions": ["storage", "declarativeNetRequest", "alarms"],
   "host_permissions": [
     "https://www.wenku8.net/*",
     "https://wenku8.net/*",
+    "https://api.github.com/*",
     "https://hm.baidu.com/*",
     "https://www.clarity.ms/*",
     "https://*.clarity.ms/*",
     "https://444495.xyz/*",
     "https://609999.xyz/*"
   ],
+  "background": {
+    "service_worker": "src/background/update.js",
+    "type": "module"
+  },
   "declarative_net_request": {
     "rule_resources": [
       {
@@ -59,6 +64,7 @@
         "src/content/dom.js",
         "src/content/icons.js",
         "src/content/settings.js",
+        "src/content/updates.js",
         "src/content/shell.js",
         "src/content/home.js",
         "src/content/catalog.js",

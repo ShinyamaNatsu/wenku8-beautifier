@@ -409,6 +409,175 @@ body {
   font-family: var(--wk-font-kai);
 }
 
+/* —— GitHub Releases 更新检查 —— */
+.pp-update {
+  padding: 10px 14px;
+  border: 1px solid var(--wk-line);
+  border-radius: 14px;
+  background: var(--wk-surface);
+  box-shadow: var(--wk-shadow-sm);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pp-update[data-state="update"] {
+  border-color: var(--wk-line-strong);
+  background:
+    linear-gradient(180deg, var(--wk-vermilion-soft), transparent 70%),
+    var(--wk-surface);
+}
+
+.pp-update-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+}
+
+.pp-update-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wk-faint);
+}
+
+.pp-update[data-state="latest"] .pp-update-dot {
+  background: var(--wk-ok);
+}
+
+.pp-update[data-state="update"] .pp-update-dot {
+  background: var(--wk-vermilion);
+  box-shadow: 0 0 0 3px var(--wk-vermilion-soft);
+}
+
+.pp-update[data-state="error"] .pp-update-dot {
+  background: var(--wk-warn);
+}
+
+.pp-update[data-state="loading"] .pp-update-dot {
+  animation: pp-update-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pp-update-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pp-update-label {
+  flex: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--wk-faint);
+  white-space: nowrap;
+}
+
+.pp-update-status {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--wk-ink-2);
+}
+
+.pp-update[data-state="update"] .pp-update-status {
+  color: var(--wk-ink);
+  font-weight: 600;
+}
+
+.pp-update-check {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--wk-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wk-ink-2);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+.pp-update-check:hover {
+  background: var(--wk-accent-soft);
+  color: var(--wk-accent);
+}
+
+.pp-update-check:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pp-update-detail {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--wk-line);
+}
+
+.pp-update-meta {
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--wk-muted);
+}
+
+.pp-update-notes {
+  max-height: 86px;
+  margin: 5px 0 0;
+  overflow: auto;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--wk-ink-2);
+  white-space: pre-line;
+}
+
+.pp-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.pp-update-link {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--wk-line-strong);
+  border-radius: 999px;
+  color: var(--wk-ink-2);
+  font-size: 11px;
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.pp-update-link:hover {
+  border-color: var(--wk-accent);
+  color: var(--wk-accent);
+}
+
+.pp-update-link.is-primary {
+  border-color: var(--wk-accent);
+  background: var(--wk-accent);
+  color: var(--wk-accent-contrast);
+}
+
+.pp-update-link.is-primary:hover {
+  background: var(--wk-accent-strong);
+  color: var(--wk-accent-contrast);
+}
+
+.pp-update-help {
+  margin: 8px 0 0;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--wk-faint);
+}
+
 .pp-links {
   display: flex;
   align-items: center;

@@ -129,6 +129,187 @@
     previewRange(els.leading, 'lineHeight', (v) => v.toFixed(2));
   }
 
+  // ============ GitHub Releases 更新检查 ============
+  const UPDATE_KEY = 'wk8.update';
+  const RELEASE_PREFIX = 'https://github.com/ShinyamaNatsu/wenku8-beautifier/releases/';
+  const ASSET_PREFIX = `${RELEASE_PREFIX}download/`;
+  const updateEls = {
+    card: $('#pp-update'),
+    status: $('#pp-update-status'),
+    check: $('#pp-update-check'),
+    detail: $('#pp-update-detail'),
+    meta: $('#pp-update-meta'),
+    notes: $('#pp-update-notes'),
+    release: $('#pp-update-release'),
+    asset: $('#pp-update-asset'),
+  };
+  let updateBusy = false;
+  let updateInfo = null;
+
+  function getVersion() {
+    try {
+      return chrome.runtime.getManifest().version || '0.0.0';
+    } catch (_) {
+      return '0.0.0';
+    }
+  }
+
+  function formatWhen(value, withTime = true) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat(
+        'zh-CN',
+        withTime
+          ? { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }
+          : { year: 'numeric', month: 'numeric', day: 'numeric' }
+      ).format(date);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function safeReleaseUrl(value, download = false) {
+    const prefix = download ? ASSET_PREFIX : RELEASE_PREFIX;
+    return typeof value === 'string' && value.startsWith(prefix) ? value : '';
+  }
+
+  function renderUpdate(info) {
+    if (!updateEls.card) return;
+    updateInfo = info || null;
+    const card = updateEls.card;
+    const current = (updateInfo && updateInfo.currentVersion) || getVersion();
+    const latest = (updateInfo && updateInfo.latestVersion) || '';
+
+    if (!updateInfo) {
+      card.dataset.state = 'loading';
+      if (updateEls.status) updateEls.status.textContent = '正在检查更新…';
+      if (updateEls.detail) updateEls.detail.hidden = true;
+      return;
+    }
+
+    if (updateInfo.error) {
+      card.dataset.state = 'error';
+      if (updateEls.status) updateEls.status.textContent = `检查失败：${updateInfo.error}`;
+    } else if (updateInfo.hasUpdate && latest) {
+      card.dataset.state = 'update';
+      if (updateEls.status) updateEls.status.textContent = `发现新版本 v${latest}`;
+    } else if (!latest) {
+      card.dataset.state = 'latest';
+      if (updateEls.status) updateEls.status.textContent = '尚无已发布版本';
+    } else {
+      card.dataset.state = 'latest';
+      if (updateEls.status) updateEls.status.textContent = `已是最新版本 v${latest}`;
+    }
+
+    const showDetail = Boolean(updateInfo.hasUpdate && latest);
+    if (updateEls.detail) updateEls.detail.hidden = !showDetail;
+    if (!showDetail) return;
+
+    if (updateEls.meta) {
+      const bits = [`当前 v${current}`, `最新 v${latest}`];
+      if (updateInfo.publishedAt) bits.push(`发布 ${formatWhen(updateInfo.publishedAt, false)}`);
+      updateEls.meta.textContent = bits.filter(Boolean).join(' · ');
+    }
+    if (updateEls.notes) {
+      updateEls.notes.textContent = updateInfo.notes || '';
+      updateEls.notes.hidden = !updateInfo.notes;
+    }
+    const releaseUrl = safeReleaseUrl(updateInfo.htmlUrl);
+    if (updateEls.release) {
+      if (releaseUrl) {
+        updateEls.release.href = releaseUrl;
+        updateEls.release.hidden = false;
+      } else {
+        updateEls.release.removeAttribute('href');
+        updateEls.release.hidden = true;
+      }
+    }
+    const assetUrl = safeReleaseUrl(updateInfo.zipUrl, true);
+    if (updateEls.asset) {
+      if (assetUrl) {
+        updateEls.asset.href = assetUrl;
+        updateEls.asset.hidden = false;
+      } else {
+        updateEls.asset.removeAttribute('href');
+        updateEls.asset.hidden = true;
+      }
+    }
+  }
+
+  function sendRuntimeMessage(message) {
+    return new Promise((resolve, reject) => {
+      try {
+        chrome.runtime.sendMessage(message, (response) => {
+          const error = chrome.runtime.lastError;
+          if (error) reject(new Error(error.message || 'runtime error'));
+          else resolve(response);
+        });
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  async function requestUpdate(force) {
+    if (updateBusy) return;
+    updateBusy = true;
+    if (updateEls.check) {
+      updateEls.check.disabled = true;
+      updateEls.check.textContent = '检查中…';
+    }
+    if (force && updateEls.card) {
+      updateEls.card.dataset.state = 'loading';
+      if (updateEls.status) updateEls.status.textContent = '正在检查更新…';
+      if (updateEls.detail) updateEls.detail.hidden = true;
+    }
+    try {
+      const info = await sendRuntimeMessage({ type: 'wk8:checkUpdate', force: Boolean(force) });
+      if (info) renderUpdate(info);
+      else if (force) renderUpdate({ ...(updateInfo || {}), currentVersion: getVersion(), error: '后台没有响应' });
+    } catch (_) {
+      if (force) renderUpdate({ ...(updateInfo || {}), currentVersion: getVersion(), error: '无法连接后台' });
+    } finally {
+      updateBusy = false;
+      if (updateEls.check) {
+        updateEls.check.disabled = false;
+        updateEls.check.textContent = '检查';
+      }
+    }
+  }
+
+  function initUpdate() {
+    const versionEl = $('#pp-version');
+    if (versionEl) versionEl.textContent = `纸间 v${getVersion()}`;
+    if (!updateEls.card) return;
+    updateEls.card.dataset.state = 'loading';
+    if (updateEls.status) updateEls.status.textContent = '正在检查更新…';
+    if (updateEls.detail) updateEls.detail.hidden = true;
+
+    try {
+      chrome.storage.local.get(UPDATE_KEY, (stored) => {
+        if (chrome.runtime.lastError) return;
+        const info = stored && stored[UPDATE_KEY];
+        if (info) renderUpdate(info);
+      });
+    } catch (_) {
+      /* ignore */
+    }
+    try {
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area === 'local' && changes[UPDATE_KEY]) renderUpdate(changes[UPDATE_KEY].newValue);
+      });
+    } catch (_) {
+      /* ignore */
+    }
+    if (updateEls.check) {
+      updateEls.check.addEventListener('click', () => {
+        void requestUpdate(true);
+      });
+    }
+    void requestUpdate(false);
+  }
+
   bind();
   const settings = await WK.settings.load();
   render(settings);
@@ -139,4 +320,5 @@
     }
     render(next);
   });
+  initUpdate();
 })();

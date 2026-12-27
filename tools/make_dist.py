@@ -1,10 +1,12 @@
-"""Package the extension into dist/zhijian-wenku8-v0.1.0.zip (manifest at the zip root)."""
+"""Package the extension into dist/zhijian-wenku8-v<version>.zip (manifest at the zip root)."""
 from pathlib import Path
+import json
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 EXT = ROOT / "extension"
-OUT = ROOT / "dist" / "zhijian-wenku8-v0.1.0.zip"
+VERSION = json.loads((EXT / "manifest.json").read_text(encoding="utf-8"))["version"]
+OUT = ROOT / "dist" / f"zhijian-wenku8-v{VERSION}.zip"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as zf:

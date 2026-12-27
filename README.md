@@ -31,7 +31,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 1. 打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
 2. 打开右上角「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.1.0.zip` 后选择解压出的文件夹）。
+3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.2.0.zip` 后选择解压出的文件夹）。
 4. 正常登录 `www.wenku8.net`。扩展沿用当前站点的登录态，不接触账号密码。
 
 > 如果已经开着文库页面，安装后刷新一次即可。
@@ -49,6 +49,15 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 | 弹窗开关 | 关闭「全站美化」会立刻回到原站界面；再打开即恢复 |
 
 阅读器设置会保存在 `chrome.storage.local`，并在所有标签页同步。阅读位置按章节保存在站点本地存储。
+
+## 更新
+
+纸间从公开的 [GitHub Releases](https://github.com/ShinyamaNatsu/wenku8-beautifier/releases) 检查更新：
+
+- 安装 / 浏览器启动时检查一次，之后每 12 小时检查；弹窗里也可以手动点「检查」。
+- 发现新版本时，弹窗显示当前版本、最新版本、Release 说明以及「查看发布」「下载完整包」；带纸间顶栏的页面会出现一个 `更新 vX.Y.Z` 小标记，点击直接打开 GitHub Release。
+- 只请求 `api.github.com` 公开接口，不携带账号、Cookie、Token 或阅读数据。
+- Chrome 不允许未上架的普通扩展静默替换自己的文件。下载完整包后，解压替换 `extension/` 文件夹，再到 `chrome://extensions` 点「重新加载」。这里是「检查 + 提示」，不会偷偷改写本地代码。
 
 ## 页面覆盖
 
@@ -85,9 +94,15 @@ pnpm install            # 仅测试工具需要，扩展本身没有依赖
 node tools/verify.mjs        # 核心流程 / 阅读器 / 弹窗 / 开关，86 项
 node tools/verify-pages.mjs  # 首页 / 书库 / 榜单 / Tags / 书评，37 项
 
+# 更新检查：单元 + 真实 Chrome 弹窗/页面提示（注入可预测的版本状态）
+node tools/verify-update.mjs
+
 # 真实站点验收：在独立验证窗口登录一次后再跑
 node tools/live-login.mjs
 node tools/verify-live.mjs   # 真实站点 + 真实 Chrome，27 项
+
+# 真实 GitHub Release 更新链路（需先发布带 zip 资产的 Release）
+node tools/verify-update-live.mjs
 
 node tools/capture-baseline.mjs # 原站基线截图（不加载扩展，仅本地）
 ```
@@ -107,9 +122,10 @@ extension/                可直接加载的扩展
   rules/ads.json          网络层广告 / 追踪拦截规则
   src/
     styles/               设计变量、基础层、外壳、页面、阅读器
-    content/              early / settings / shell / home / catalog / top /
-                          tags / reviews / reader / book / toc / login /
+    content/              early / settings / updates / shell / home / catalog /
+                          top / tags / reviews / reader / book / toc / login /
                           generic / main
+    background/           GitHub Releases 更新检查（MV3 service worker）
     popup/                弹窗
 tools/                    验证、夹具生成与截图工具
 research/                 本地调研对照（不随仓库发布）

@@ -1,6 +1,6 @@
 {
   "mode": "local-fixtures",
-  "at": "2026-12-27T11:44:29.151Z",
+  "at": "2026-12-27T12:17:59.150Z",
   "failures": 0,
   "results": [
     {
@@ -281,7 +281,7 @@
     {
       "name": "滚动后保存阅读位置",
       "pass": true,
-      "detail": "{\"i\":16,\"off\":0.6511,\"at\":1798371843149}"
+      "detail": "{\"i\":16,\"off\":0.6511,\"at\":1798373853834}"
     },
     {
       "name": "刷新后阅读设置与位置恢复",
@@ -381,7 +381,7 @@
     {
       "name": "弹窗品牌与控件完整",
       "pass": true,
-      "detail": "{\"name\":\"纸间\",\"buttons\":8,\"enabled\":\"true\",\"theme\":\"light\",\"cover\":true}"
+      "detail": "{\"name\":\"纸间\",\"buttons\":9,\"enabled\":\"true\",\"theme\":\"light\",\"cover\":true}"
     },
     {
       "name": "弹窗切换深色：弹窗与当前页即时更新",

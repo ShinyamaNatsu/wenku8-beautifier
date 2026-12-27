@@ -20,6 +20,11 @@ verification/probe/
 verification/verify-local/*.png
 verification/verify-pages/*.png
 verification/verify-live/*.png
+verification/verify-update/*.png
+verification/verify-update-live/*.png
+verification/update-profile/
+verification/update-live-profile/
+verification/update-old-version/
 verification/**/*.html
 verification/**/*.txt
 verification/*.txt
