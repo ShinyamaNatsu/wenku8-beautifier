@@ -2,9 +2,9 @@
 
 日期：2026-12-27（Asia/Shanghai）  
 浏览器：Google Chrome 159.0.8154.113（官方版，Windows）  
-被测扩展：`extension/`，版本 0.1.0
+被测扩展：`extension/`，版本 0.2.0
 
-> 公开仓库只保留本报告、三份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
+> 公开仓库只保留本报告、五份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
 
 ## 1. 结论
 
@@ -13,6 +13,8 @@
 | `tools/verify.mjs` | 真实 Chrome + 本地真实页面夹具（登录页、书籍、目录、文本章节、插图章节） | **86 / 86 通过** | 0 | `verification/verify-local/results.md` |
 | `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、书库、排行榜、热度、Tags、书评） | **37 / 37 通过** | 0 | `verification/verify-pages/results.md` |
 | `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **27 / 27 通过** | 0 | `verification/verify-live/results.md` |
+| `tools/verify-update.mjs` | Node 单元 + 真实 Chrome + 全新 profile；通过真实 GitHub API 取 latest release，并注入可控版本状态测弹窗与页面提示 | **16 / 16 通过** | 0 | `verification/verify-update/results.md` |
+| `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.0 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
 | `tools/capture-baseline.mjs` | 真实 Chrome、不加载扩展、真实站点（已登录） | 完成 5 页基线 | 0 | `verification/baseline-live/summary.json` |
 
 说明：
@@ -37,6 +39,22 @@
 
 原始输出：`verification/verify-live-console.txt`；结果：`verification/verify-live/results.json`、`results.md`。
 
+## 2.1 GitHub Releases 更新检查
+
+实现位于 `extension/src/background/update.js`（MV3 module service worker）与 `extension/src/content/updates.js`：
+
+- 匿名请求 `https://api.github.com/repos/ShinyamaNatsu/wenku8-beautifier/releases/latest`，不携带账号、Cookie 或 Token。
+- 安装 / 浏览器启动时检查一次；之后由 `chrome.alarms` 每 12 小时（720 分钟）检查一次；弹窗打开与「检查」按钮触发即时检查。
+- 版本号从 manifest 读取，与 release tag 做三段 semver 比较；只接受本仓库 `github.com/.../releases/` 与 `.../releases/download/` 下的链接，其他 URL 在后台就被丢弃。
+- 结果写入 `chrome.storage.local` 的 `wk8.update`；弹窗显示当前 / 最新版本、release 说明与下载链接；带纸间顶栏的页面读取该状态，显示 `更新 vX.Y.Z` 标记。
+- Chrome 不允许未上架扩展静默替换本地文件：扩展只做「检查 + 提示」，下载与替换 `extension/` 目录由用户完成。
+
+对应验收：
+
+- `tools/verify-update.mjs`（16 项）：版本解析 / 比较、Release 规范化、恶意链接丢弃、Markdown 清理；真实 Chrome 中后台真连 GitHub API、注册 12 小时 alarm、无新版本提示、注入假版本 v9.9.9 验证弹窗与页面头部标记、错误状态、清空测试状态等。
+- `tools/verify-update-live.mjs`（7 项）：读取真实 latest release（v0.2.0），临时把扩展副本的 manifest 版本改回 0.1.0 并在全新 profile 中加载，验证后台真的拉到 v0.2.0、弹窗显示「发现新版本 v0.2.0」与对应 zip 下载链接。
+- 证据截图（本地）：`verification/verify-update/popup-update-light.png`、`verification/verify-update/page-update-chip.png`、`verification/verify-update-live/popup-real-update.png`。
+
 ## 3. 关键证据截图
 
 以下均在同一视口（1440×1000，部分 fullPage）与相同 Chrome 上采集。
@@ -57,6 +75,7 @@
 - 书籍 / 目录：`book-light.png`、`toc-light.png`
 - 阅读器：`reader-light.png`、`reader-panel-light.png`、`reader-mid-light.png`
 - 插图灯箱：`illust-lightbox.png`
+- 更新检查：`verification/verify-update/popup-update-light.png`、`verification/verify-update/page-update-chip.png`、`verification/verify-update-live/popup-real-update.png`
 
 ### 本地回归（登录页、弹窗等）
 
@@ -98,8 +117,10 @@ pnpm install
 # 本地夹具（登录后页面快照）不随公开仓库发布；需要时请用自己抓取的页面准备 verification/fixtures/
 node tools/verify.mjs                 # 86 项
 node tools/verify-pages.mjs           # 37 项
+node tools/verify-update.mjs          # 16 项，更新检查单元 + Chrome UI
 node tools/live-login.mjs             # 仅在验证配置没有登录态时需要；窗口内人工登录一次
 node tools/verify-live.mjs            # 27 项，真实站点
+node tools/verify-update-live.mjs     # 7 项；需要真实仓库已有带 zip 的 Release
 node tools/capture-baseline.mjs       # 原站基线截图
 ```
 
@@ -112,4 +133,5 @@ node tools/capture-baseline.mjs       # 原站基线截图
 - 完整重写页与轻量外壳页的划分见 README「页面覆盖」。
 - 轻量外壳页保留原站较复杂的帖子、账户、表单逻辑，只替换导航 / 页脚 / 配色并重排表格与表单；这些页面不在此次逐页交互断言的覆盖范围内。
 - 阅读器不提供原站「繁體化」按钮。
+- 更新检查只提示，不自动替换本地扩展文件；需要发布带 zip 资产的 GitHub Release，`verify-update-live.mjs` 才能验证真实升级链路。
 - 真实站点验收依赖独立验证配置里的登录态；若登录过期，`verify-live.mjs` 会因跳转登录页或缺少用户名断言而失败，需要先跑 `live-login.mjs` 重新登录一次。

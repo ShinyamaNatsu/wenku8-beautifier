@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-27T12:20:20.554Z",
+  "at": "2026-12-27T12:30:12.303Z",
   "failures": 0,
   "results": [
     {
@@ -35,7 +35,7 @@
     {
       "name": "后台检查完成并写入更新状态（真实 GitHub API）",
       "pass": true,
-      "detail": "{\"latest\":\"\",\"noRelease\":true,\"current\":\"0.2.0\"}"
+      "detail": "{\"latest\":\"0.2.0\",\"noRelease\":false,\"current\":\"0.2.0\"}"
     },
     {
       "name": "后台已注册 12 小时更新检查定时器",
@@ -43,9 +43,9 @@
       "detail": "{\"name\":\"wk8-update-check\",\"periodInMinutes\":720}"
     },
     {
-      "name": "尚未发布 Release 时弹窗给出明确状态",
+      "name": "无新版本时弹窗显示已是最新版本",
       "pass": true,
-      "detail": "尚无已发布版本"
+      "detail": "已是最新版本 v0.2.0"
     },
     {
       "name": "扩展 manifest 版本与 package.json 一致",

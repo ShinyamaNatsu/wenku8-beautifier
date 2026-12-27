@@ -55,7 +55,7 @@
 - PASS 阅读器设置写入 chrome.storage — {"align":"left","font":"kai","fontSize":22,"indent":false,"lineHeight":2.2,"paragraphGap":0.8,"theme":"sepia","width":820}
 - PASS 设置面板打开时方向键不翻页
 - PASS Escape 关闭设置并归还焦点/滚动
-- PASS 滚动后保存阅读位置 — {"i":16,"off":0.6511,"at":1798373853834}
+- PASS 滚动后保存阅读位置 — {"i":16,"off":0.6511,"at":1798374417023}
 - PASS 刷新后阅读设置与位置恢复 — {"y":1400,"fsize":"22px","theme":"sepia","font":"kai"}
 - PASS 恢复默认重置全部阅读参数 — {"theme":"paper","font":"serif","fsize":"19px","indent":"true","align":"justify","ranges":[["fontSize","19"],["lineHeight","2"],["width","760"],["paragraphGap","0.55"]]}
 - PASS 键盘 ArrowLeft 导航到 /novel/3/3057/179980.htm — https://www.wenku8.net/novel/3/3057/179980.htm

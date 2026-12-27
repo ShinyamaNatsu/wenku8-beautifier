@@ -147,6 +147,13 @@ try {
   check('扩展 manifest 版本与 package.json 一致', version === packageVersion, `${version} == ${packageVersion}`);
   check('弹窗底部版本号从 manifest 动态读取', (await popup.$eval('#pp-version', (el) => el.textContent || '')).includes(`v${version}`));
 
+  await shot(popup, OUT, 'popup-normal-light.png', { fullPage: true });
+  await setSettings(popup, { theme: 'dark' });
+  await delay(400);
+  await shot(popup, OUT, 'popup-normal-dark.png', { fullPage: true });
+  await setSettings(popup, { theme: 'light' });
+  await delay(400);
+
   const fake = { ...fakeRelease, currentVersion: version };
   await popup.evaluate(async (info) => {
     await chrome.storage.local.set({ 'wk8.update': info });

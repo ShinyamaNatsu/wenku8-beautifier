@@ -59,6 +59,10 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 - 只请求 `api.github.com` 公开接口，不携带账号、Cookie、Token 或阅读数据。
 - Chrome 不允许未上架的普通扩展静默替换自己的文件。下载完整包后，解压替换 `extension/` 文件夹，再到 `chrome://extensions` 点「重新加载」。这里是「检查 + 提示」，不会偷偷改写本地代码。
 
+![更新提示](docs/preview/update.png)
+
+上图是一个临时旧版本（v0.1.0）检测到 v0.2.0 时的真实弹窗。
+
 ## 页面覆盖
 
 **完整重写**
@@ -107,7 +111,7 @@ node tools/verify-update-live.mjs
 node tools/capture-baseline.mjs # 原站基线截图（不加载扩展，仅本地）
 ```
 
-实测环境：**Google Chrome 159.0.8154.113**，Windows。三套检查都使用真实 Chrome 的界面与交互路径，不做假数据、不跳过失败分支。
+实测环境：**Google Chrome 159.0.8154.113**，Windows。这些检查都使用真实 Chrome 的界面与交互路径，不做假数据、不跳过失败分支。
 
 本仓库采用「干净版」：不包含 `verification/profile/`（登录态）、`verification/fixtures/`（真实登录后页面夹具）、原始抓取 HTML、原始验收截图、运行日志与 `research/` 对照文件；只保留源码、工具、文档、脱敏预览、验证报告和可安装包。公开报告不含登录用户名。
 
@@ -140,6 +144,8 @@ docs/                     说明与脱敏预览图
 | 核心流程（本地真实页面夹具） | 86 / 86 通过 | [verification/verify-local/results.md](verification/verify-local/results.md) |
 | 登录后页面（本地真实页面夹具） | 37 / 37 通过 | [verification/verify-pages/results.md](verification/verify-pages/results.md) |
 | 真实站点（Chrome + 已登录） | 27 / 27 通过 | [verification/verify-live/results.md](verification/verify-live/results.md) |
+| GitHub Releases 更新检查（单元 + Chrome） | 16 / 16 通过 | [verification/verify-update/results.md](verification/verify-update/results.md) |
+| 真实更新链路（旧版本 0.1.0 → 最新 v0.2.0） | 7 / 7 通过 | [verification/verify-update-live/results.md](verification/verify-update-live/results.md) |
 
 真实站点验收覆盖：登录态首页、书库、排行榜、Tags、书籍书评页、书籍详情、目录、文本章节、插图章节、真实阅读设置、深色模式、广告拦截，以及 0 横向溢出。原站基线截图保存在本地 `verification/baseline-live/`，因含登录后页面，不随公开仓库发布。
 
