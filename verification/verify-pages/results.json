@@ -1,0 +1,213 @@
+{
+  "at": "2026-12-27T11:35:18.352Z",
+  "failures": 0,
+  "results": [
+    {
+      "name": "首页进入纸间重写版",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "英雄区称呼与登录用户名",
+      "pass": true,
+      "detail": "greeting matches the signed-in user"
+    },
+    {
+      "name": "顶栏显示用户名与退出入口",
+      "pass": true,
+      "detail": "signed-in name + logout entry"
+    },
+    {
+      "name": "头像加载成功",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "三组书封 + 最近更新 + 榜单/书架/大赏齐全",
+      "pass": true,
+      "detail": "{\"cards\":18,\"featured\":6,\"shelves\":3,\"updates\":15,\"bookshelf\":7,\"tabs\":\"今日/本月/关注/动画/新书\",\"awards\":23,\"bulletin\":5}"
+    },
+    {
+      "name": "首页无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "精选榜外链有效",
+      "pass": true,
+      "detail": "https://www.wenku8.net/zt/sugoi/2027.php"
+    },
+    {
+      "name": "首页榜单 Tab 点击切换",
+      "pass": true,
+      "detail": "{\"selected\":1,\"visiblePanels\":1,\"selectedLabel\":\"本月\"}"
+    },
+    {
+      "name": "首页榜单 Tab 支持方向键",
+      "pass": true,
+      "detail": "selected=2"
+    },
+    {
+      "name": "书库进入纸间重写版",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "书库标题、卡片、封面",
+      "pass": true,
+      "detail": "轻小说书库 / 20 本 / 20 封面"
+    },
+    {
+      "name": "分类与首字母筛选完整",
+      "pass": true,
+      "detail": "15 类 / 28 字母"
+    },
+    {
+      "name": "分页与跳页控件存在",
+      "pass": true,
+      "detail": "14 个链接 / 第 1 / 226 页"
+    },
+    {
+      "name": "卡片标题保留完整书名属性",
+      "pass": true,
+      "detail": "解剖侦探"
+    },
+    {
+      "name": "书库无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "完结全本筛选生效",
+      "pass": true,
+      "detail": "{\"title\":\"完结全本\",\"toggle\":\"完结全本 · 已筛选\",\"toggleHref\":\"https://www.wenku8.net/modules/article/articlelist.php\",\"active\":true,\"cards\":20}"
+    },
+    {
+      "name": "排行榜标题、副标题与排序芯片",
+      "pass": true,
+      "detail": "轻小说总排行榜 / 总排行榜 / 13 项"
+    },
+    {
+      "name": "排行榜卡片与无溢出",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "热度页分组与榜单条目",
+      "pass": true,
+      "detail": "20 组 / 300 条"
+    },
+    {
+      "name": "热度页无横向溢出",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tags 分组与标签云",
+      "pass": true,
+      "detail": "5 组 / 49 个标签"
+    },
+    {
+      "name": "Tags 使用说明默认折叠",
+      "pass": true,
+      "detail": "26 条释义"
+    },
+    {
+      "name": "Tags 使用说明可展开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tags 页无横向溢出",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "书评列表重写与筛选标签",
+      "pass": true,
+      "detail": "{\"rows\":20,\"tabs\":[\"全部吐槽\",\"最新回帖\",\"我的吐槽\"]}"
+    },
+    {
+      "name": "书评统计格式与分页",
+      "pass": true,
+      "detail": "76 回复 · 277460 查看"
+    },
+    {
+      "name": "书评列表无横向溢出",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "书籍书评页重写",
+      "pass": true,
+      "detail": "20 条"
+    },
+    {
+      "name": "发表书评表单被保留在纸间页面内",
+      "pass": true,
+      "detail": "{\"action\":\"https://www.wenku8.net/modules/article/reviews.php?aid=3057\",\"titleInput\":true,\"content\":true,\"submit\":true}"
+    },
+    {
+      "name": "书评分页与无溢出",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "移动端 home 无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "移动端 catalog 无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "移动端 top 无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "移动端 tags 无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "移动端 reviews 无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "移动端 reviews-book 无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "没有纸间自身的运行时报错",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "diagnostics": [
+    "[pageerror] https://www.wenku8.net/login.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/index.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/articlelist.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/articlelist.php?fullflag=1 :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/toplist.php?sort=allvisit :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/top.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/tags.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/reviewslist.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/reviews.php?aid=3057 :: ReferenceError: loadJs is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/reviews.php?aid=3057 :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/index.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/articlelist.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/top.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/tags.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/reviewslist.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/reviews.php?aid=3057 :: ReferenceError: loadJs is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/reviews.php?aid=3057 :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/index.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/articlelist.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/modules/article/tags.php :: ReferenceError: translateInitilization is not defined"
+  ]
+}

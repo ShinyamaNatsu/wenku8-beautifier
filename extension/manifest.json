@@ -1,0 +1,78 @@
+{
+  "manifest_version": 3,
+  "name": "纸间 · 轻小说文库",
+  "short_name": "纸间",
+  "version": "0.1.0",
+  "description": "为轻小说文库重做一套安静、克制的阅读界面：全站美化、深色模式与沉浸阅读器。",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "assets/icon-16.png",
+    "32": "assets/icon-32.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "action": {
+    "default_title": "纸间 · 阅读设置",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "32": "assets/icon-32.png",
+      "48": "assets/icon-48.png"
+    }
+  },
+  "permissions": ["storage", "declarativeNetRequest"],
+  "host_permissions": [
+    "https://www.wenku8.net/*",
+    "https://wenku8.net/*",
+    "https://hm.baidu.com/*",
+    "https://www.clarity.ms/*",
+    "https://*.clarity.ms/*",
+    "https://444495.xyz/*",
+    "https://609999.xyz/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "wk-ads",
+        "enabled": true,
+        "path": "rules/ads.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.wenku8.net/*", "https://wenku8.net/*"],
+      "css": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "src/styles/shell.css",
+        "src/styles/pages.css",
+        "src/styles/library.css",
+        "src/styles/reader.css"
+      ],
+      "js": ["src/content/early.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.wenku8.net/*", "https://wenku8.net/*"],
+      "js": [
+        "src/content/dom.js",
+        "src/content/icons.js",
+        "src/content/settings.js",
+        "src/content/shell.js",
+        "src/content/home.js",
+        "src/content/catalog.js",
+        "src/content/top.js",
+        "src/content/tags.js",
+        "src/content/reviews.js",
+        "src/content/reader.js",
+        "src/content/book.js",
+        "src/content/toc.js",
+        "src/content/login.js",
+        "src/content/generic.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_end"
+    }
+  ]
+}

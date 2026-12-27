@@ -1,0 +1,41 @@
+# 纸间 · 登录后页面回归（本地真实夹具）
+
+- PASS 首页进入纸间重写版
+- PASS 英雄区称呼与登录用户名 — greeting matches the signed-in user
+- PASS 顶栏显示用户名与退出入口 — signed-in name + logout entry
+- PASS 头像加载成功
+- PASS 三组书封 + 最近更新 + 榜单/书架/大赏齐全 — {"cards":18,"featured":6,"shelves":3,"updates":15,"bookshelf":7,"tabs":"今日/本月/关注/动画/新书","awards":23,"bulletin":5}
+- PASS 首页无横向溢出 — overflow=0px
+- PASS 精选榜外链有效 — https://www.wenku8.net/zt/sugoi/2027.php
+- PASS 首页榜单 Tab 点击切换 — {"selected":1,"visiblePanels":1,"selectedLabel":"本月"}
+- PASS 首页榜单 Tab 支持方向键 — selected=2
+- PASS 书库进入纸间重写版
+- PASS 书库标题、卡片、封面 — 轻小说书库 / 20 本 / 20 封面
+- PASS 分类与首字母筛选完整 — 15 类 / 28 字母
+- PASS 分页与跳页控件存在 — 14 个链接 / 第 1 / 226 页
+- PASS 卡片标题保留完整书名属性 — 解剖侦探
+- PASS 书库无横向溢出 — overflow=0px
+- PASS 完结全本筛选生效 — {"title":"完结全本","toggle":"完结全本 · 已筛选","toggleHref":"https://www.wenku8.net/modules/article/articlelist.php","active":true,"cards":20}
+- PASS 排行榜标题、副标题与排序芯片 — 轻小说总排行榜 / 总排行榜 / 13 项
+- PASS 排行榜卡片与无溢出
+- PASS 热度页分组与榜单条目 — 20 组 / 300 条
+- PASS 热度页无横向溢出
+- PASS Tags 分组与标签云 — 5 组 / 49 个标签
+- PASS Tags 使用说明默认折叠 — 26 条释义
+- PASS Tags 使用说明可展开
+- PASS Tags 页无横向溢出
+- PASS 书评列表重写与筛选标签 — {"rows":20,"tabs":["全部吐槽","最新回帖","我的吐槽"]}
+- PASS 书评统计格式与分页 — 76 回复 · 277460 查看
+- PASS 书评列表无横向溢出
+- PASS 书籍书评页重写 — 20 条
+- PASS 发表书评表单被保留在纸间页面内 — {"action":"https://www.wenku8.net/modules/article/reviews.php?aid=3057","titleInput":true,"content":true,"submit":true}
+- PASS 书评分页与无溢出
+- PASS 移动端 home 无横向溢出 — overflow=0px
+- PASS 移动端 catalog 无横向溢出 — overflow=0px
+- PASS 移动端 top 无横向溢出 — overflow=0px
+- PASS 移动端 tags 无横向溢出 — overflow=0px
+- PASS 移动端 reviews 无横向溢出 — overflow=0px
+- PASS 移动端 reviews-book 无横向溢出 — overflow=0px
+- PASS 没有纸间自身的运行时报错
+
+失败：0

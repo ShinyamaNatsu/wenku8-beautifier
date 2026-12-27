@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>纸间 · 阅读设置</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="pp">
+    <header class="pp-head">
+      <div class="pp-brand">
+        <span class="pp-mark" id="pp-mark" aria-hidden="true"></span>
+        <div class="pp-brand-text">
+          <div class="pp-name">纸间</div>
+          <div class="pp-sub">轻小说文库 · 界面重制</div>
+        </div>
+      </div>
+      <button class="pp-icon-btn" id="pp-theme-toggle" type="button" data-wk-theme-toggle aria-label="切换深色模式" title="切换深色模式"></button>
+    </header>
+
+    <main class="pp-body">
+      <section class="pp-card pp-card-row">
+        <div>
+          <div class="pp-label">全站美化</div>
+          <div class="pp-hint" id="pp-enabled-hint">关闭后恢复轻小说文库原始界面</div>
+        </div>
+        <button class="pp-switch" id="pp-enabled" type="button" role="switch" aria-checked="true" aria-label="全站美化">
+          <span class="pp-switch-knob"></span>
+        </button>
+      </section>
+
+      <section class="pp-card">
+        <div class="pp-card-head">
+          <span class="pp-card-title">界面主题</span>
+          <span class="pp-card-note">深色模式已内置</span>
+        </div>
+        <div class="pp-seg" id="pp-theme-seg" role="group" aria-label="界面主题">
+          <button type="button" data-theme="auto">自动</button>
+          <button type="button" data-theme="light">浅色</button>
+          <button type="button" data-theme="dark">深色</button>
+        </div>
+        <div class="pp-preview" id="pp-preview" aria-hidden="true">
+          <div class="pp-preview-top">
+            <span class="pp-preview-brand">纸间</span>
+            <span class="pp-preview-dots"><i></i><i></i><i></i></span>
+          </div>
+          <div class="pp-preview-text" id="pp-preview-text">雨后的校舍安静得像一页尚未翻动的书。</div>
+          <div class="pp-preview-lines"><i></i><i></i><i></i></div>
+        </div>
+      </section>
+
+      <section class="pp-card">
+        <div class="pp-card-head">
+          <span class="pp-card-title">阅读器速调</span>
+          <span class="pp-card-note">章节页按 Aa 打开完整设置</span>
+        </div>
+
+        <div class="pp-slider-row">
+          <label for="pp-size">字号</label>
+          <input id="pp-size" type="range" min="16" max="30" step="1">
+          <output id="pp-size-out" for="pp-size">19 px</output>
+        </div>
+        <div class="pp-slider-row">
+          <label for="pp-leading">行高</label>
+          <input id="pp-leading" type="range" min="1.5" max="2.4" step="0.05">
+          <output id="pp-leading-out" for="pp-leading">2.00</output>
+        </div>
+
+        <div class="pp-fonts" id="pp-fonts" role="group" aria-label="阅读字体">
+          <button type="button" data-font="serif" class="pp-font-serif">宋体</button>
+          <button type="button" data-font="sans" class="pp-font-sans">黑体</button>
+          <button type="button" data-font="kai" class="pp-font-kai">楷体</button>
+        </div>
+      </section>
+
+      <section class="pp-links">
+        <a href="https://www.wenku8.net/index.php" target="_blank" rel="noopener noreferrer">打开文库首页 →</a>
+        <span class="pp-links-note">修改即时保存</span>
+      </section>
+    </main>
+
+    <footer class="pp-foot">
+      <span>纸间 v0.1.0</span>
+      <span>第三方界面增强 · 与官方无关</span>
+    </footer>
+  </div>
+
+  <script src="../content/icons.js"></script>
+  <script src="../content/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

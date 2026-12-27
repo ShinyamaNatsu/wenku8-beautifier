@@ -1,0 +1,280 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { VERIFY, delay, goto, launch, newPage, openPopup, setSettings, shot, useLocalFixtures } from './harness.mjs';
+
+/**
+ * 登录后新增页面的本地真实夹具回归：首页、书库、排行榜、热度、Tags、书评。
+ * 文档来自主动登录后的真实页面抓取，只把样式/脚本/图片换成受控夹具，不让站点承受反复请求。
+ */
+const OUT = path.join(VERIFY, 'verify-pages');
+await fs.mkdir(OUT, { recursive: true });
+const results = [];
+let failures = 0;
+function check(name, pass, detail = '') {
+  const ok = Boolean(pass);
+  results.push({ name, pass: ok, detail: String(detail ?? '') });
+  if (!ok) failures += 1;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`);
+  return ok;
+}
+const BASE = 'https://www.wenku8.net';
+
+async function nav(page, pathname) {
+  await goto(page, BASE + pathname, { extension: true });
+}
+
+const browser = await launch({ extension: true });
+try {
+  const popup = await openPopup(browser);
+  await setSettings(popup, { enabled: true, theme: 'light' });
+  const page = await newPage(browser);
+  await useLocalFixtures(page);
+  const errors = browser.__wkErrors;
+
+  // 清掉上一次测试留下的本地记录，让首页榜单/默认状态可重复。
+  await nav(page, '/login.php');
+  await page.evaluate(() => {
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('wk8.')) localStorage.removeItem(key);
+    }
+  });
+
+  // ============ 首页 ============
+  console.log('\n— 首页 —');
+  await nav(page, '/index.php');
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.wk-home-avatar img');
+    return Boolean(img && img.complete && img.naturalWidth > 0);
+  }, { timeout: 8000 }).catch(() => {});
+  const home = await page.evaluate(() => ({
+    cls: document.querySelector('#wk-app > main')?.className || '',
+    bodyClass: document.body.className,
+    title: document.querySelector('.wk-home-title')?.textContent.trim() || '',
+    userNames: Array.from(document.querySelectorAll('.wk-user-name')).map((n) => n.textContent.trim()),
+    logout: Array.from(document.querySelectorAll('.wk-user-link.is-logout')).map((n) => n.textContent.trim()),
+    avatarOk: (() => { const img = document.querySelector('.wk-home-avatar img'); return Boolean(img && img.complete && img.naturalWidth > 0); })(),
+    cards: document.querySelectorAll('.wk-home .wk-card').length,
+    featured: document.querySelectorAll('.wk-home-featured .wk-feature-grid .wk-card').length,
+    shelves: document.querySelectorAll('.wk-home-center .wk-shelf').length,
+    updates: document.querySelectorAll('.wk-update-row').length,
+    bookshelf: document.querySelectorAll('.wk-bookshelf-item').length,
+    tabs: Array.from(document.querySelectorAll('.wk-rank-tab')).map((b) => b.textContent.trim()),
+    awards: document.querySelectorAll('.wk-award-years a').length,
+    bulletin: document.querySelectorAll('.wk-bulletin-list li').length,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    moreHref: document.querySelector('.wk-home-featured .wk-section-more')?.getAttribute('href') || '',
+  }));
+  check('首页进入纸间重写版', home.cls === 'wk-home' && home.bodyClass.includes('wk-rebuilt'));
+  const displayName = home.userNames[0] || '';
+  const hasGreeting = /晚上好|早上好|下午好|夜深了/.test(home.title);
+  check('英雄区称呼与登录用户名', hasGreeting && Boolean(displayName) && home.title.includes(displayName), 'greeting matches the signed-in user');
+  check('顶栏显示用户名与退出入口', Boolean(displayName) && home.logout.includes('退出登录'), 'signed-in name + logout entry');
+  check('头像加载成功', home.avatarOk);
+  check('三组书封 + 最近更新 + 榜单/书架/大赏齐全', home.cards === 18 && home.featured === 6 && home.shelves === 3 && home.updates === 15 && home.bookshelf === 7 && home.tabs.length === 5 && home.awards >= 15 && home.bulletin === 5, JSON.stringify({ cards: home.cards, featured: home.featured, shelves: home.shelves, updates: home.updates, bookshelf: home.bookshelf, tabs: home.tabs.join('/'), awards: home.awards, bulletin: home.bulletin }));
+  check('首页无横向溢出', home.overflow <= 1, `overflow=${home.overflow}px`);
+  check('精选榜外链有效', home.moreHref.includes('/zt/sugoi/'), home.moreHref);
+  await shot(page, OUT, 'home-light.png');
+  await shot(page, OUT, 'home-full-light.png', { fullPage: true });
+
+  // 榜单切换交互
+  await page.click('.wk-rank-tab[title="本月热点"]');
+  await delay(220);
+  const tabState1 = await page.evaluate(() => {
+    const tabs = Array.from(document.querySelectorAll('.wk-rank-tab'));
+    const panels = Array.from(document.querySelectorAll('.wk-rank-panel'));
+    return { selected: tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'), visiblePanels: panels.filter((p) => !p.hidden).length, selectedLabel: tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.textContent.trim() };
+  });
+  check('首页榜单 Tab 点击切换', tabState1.selected === 1 && tabState1.visiblePanels === 1 && tabState1.selectedLabel === '本月', JSON.stringify(tabState1));
+  await page.focus('.wk-rank-tab[aria-selected="true"]');
+  await page.keyboard.press('ArrowRight');
+  await delay(200);
+  const tabState2 = await page.evaluate(() => Array.from(document.querySelectorAll('.wk-rank-tab')).findIndex((t) => t.getAttribute('aria-selected') === 'true'));
+  check('首页榜单 Tab 支持方向键', tabState2 === 2, `selected=${tabState2}`);
+
+  // 深色截图
+  await page.click('.wk-header [data-wk-theme-toggle]');
+  await delay(300);
+  await shot(page, OUT, 'home-dark.png');
+  await page.click('.wk-header [data-wk-theme-toggle]');
+  await delay(250);
+
+  // ============ 书库 / 排行榜 ============
+  console.log('\n— 书库与排行榜 —');
+  await nav(page, '/modules/article/articlelist.php');
+  const catalog = await page.evaluate(() => ({
+    cls: document.querySelector('#wk-app > main')?.className || '',
+    title: document.querySelector('.wk-catalog-title')?.textContent.trim() || '',
+    cards: document.querySelectorAll('.wk-cat-card').length,
+    cardCovers: Array.from(document.querySelectorAll('.wk-cat-cover img')).filter((i) => i.complete && i.naturalWidth > 0).length,
+    cats: Array.from(document.querySelectorAll('.wk-filter-select select')[0]?.options || []).map((o) => o.textContent.trim()),
+    initials: Array.from(document.querySelectorAll('.wk-filter-select select')[1]?.options || []).map((o) => o.textContent.trim()),
+    toggle: document.querySelector('.wk-filter-toggle')?.textContent.trim() || '',
+    pagerLinks: document.querySelectorAll('.wk-pager a').length,
+    pagerStrong: document.querySelector('.wk-pager strong')?.textContent.trim() || '',
+    pagerInput: Boolean(document.querySelector('.wk-pager kbd input')),
+    firstTitle: document.querySelector('.wk-cat-title a')?.textContent.trim() || '',
+    firstTitleAttr: document.querySelector('.wk-cat-title a')?.getAttribute('title') || '',
+    stats: document.querySelector('.wk-catalog-pages')?.textContent.trim() || '',
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    header: document.querySelector('#wk-header')?.getBoundingClientRect().height > 40,
+  }));
+  check('书库进入纸间重写版', catalog.cls === 'wk-catalog-page' && catalog.header);
+  check('书库标题、卡片、封面', catalog.title === '轻小说书库' && catalog.cards === 20 && catalog.cardCovers >= 10, `${catalog.title} / ${catalog.cards} 本 / ${catalog.cardCovers} 封面`);
+  check('分类与首字母筛选完整', catalog.cats.length >= 14 && catalog.initials.length >= 28 && catalog.toggle === '完结全本', `${catalog.cats.length} 类 / ${catalog.initials.length} 字母`);
+  check('分页与跳页控件存在', catalog.pagerLinks >= 10 && catalog.pagerStrong === '1' && catalog.pagerInput, `${catalog.pagerLinks} 个链接 / ${catalog.stats}`);
+  check('卡片标题保留完整书名属性', catalog.firstTitleAttr.length > 0 && catalog.firstTitleAttr === catalog.firstTitle, catalog.firstTitleAttr);
+  check('书库无横向溢出', catalog.overflow <= 1, `overflow=${catalog.overflow}px`);
+  await shot(page, OUT, 'catalog-light.png');
+
+  // 完结全本切换
+  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }), page.click('.wk-filter-toggle')]);
+  await delay(600);
+  const full = await page.evaluate(() => ({
+    title: document.querySelector('.wk-catalog-title')?.textContent.trim() || '',
+    toggle: document.querySelector('.wk-filter-toggle')?.textContent.trim() || '',
+    toggleHref: document.querySelector('.wk-filter-toggle')?.getAttribute('href') || '',
+    active: document.querySelector('.wk-filter-toggle')?.classList.contains('is-active') || false,
+    cards: document.querySelectorAll('.wk-cat-card').length,
+  }));
+  check('完结全本筛选生效', full.title === '完结全本' && full.active && full.toggle.includes('已筛选') && full.cards === 20, JSON.stringify(full));
+
+  // 排行榜
+  await nav(page, '/modules/article/toplist.php?sort=allvisit');
+  const ranking = await page.evaluate(() => ({
+    title: document.querySelector('.wk-catalog-title')?.textContent.trim() || '',
+    sub: document.querySelector('.wk-catalog-sub')?.textContent.trim() || '',
+    pills: Array.from(document.querySelectorAll('.wk-filter-pill')).map((a) => a.textContent.trim()),
+    active: document.querySelector('.wk-filter-pill.is-active')?.textContent.trim() || '',
+    cards: document.querySelectorAll('.wk-cat-card').length,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  check('排行榜标题、副标题与排序芯片', ranking.title.includes('总排行榜') && ranking.sub === '按总访问量排序' && ranking.pills.length === 13 && ranking.active === '总排行榜', `${ranking.title} / ${ranking.active} / ${ranking.pills.length} 项`);
+  check('排行榜卡片与无溢出', ranking.cards === 20 && ranking.overflow <= 1);
+
+  // ============ 热度排名 ============
+  console.log('\n— 热度排名 —');
+  await nav(page, '/top.php');
+  const top = await page.evaluate(() => ({
+    title: document.querySelector('.wk-page-title')?.textContent.trim() || '',
+    groups: document.querySelectorAll('.wk-top-card').length,
+    names: Array.from(document.querySelectorAll('.wk-top-card-head h2')).slice(0, 3).map((n) => n.textContent.trim()),
+    items: document.querySelectorAll('.wk-top-item').length,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  check('热度页分组与榜单条目', top.title === '热度排名' && top.groups >= 3 && top.items >= 45, `${top.groups} 组 / ${top.items} 条`);
+  check('热度页无横向溢出', top.overflow <= 1);
+  await shot(page, OUT, 'top-light.png');
+
+  // ============ Tags ============
+  console.log('\n— Tags —');
+  await nav(page, '/modules/article/tags.php');
+  const tags = await page.evaluate(() => ({
+    title: document.querySelector('.wk-page-title')?.textContent.trim() || '',
+    groups: document.querySelectorAll('.wk-tag-group').length,
+    chips: document.querySelectorAll('.wk-tag-chip').length,
+    guide: document.querySelector('.wk-tags-guide')?.hasAttribute('open') || false,
+    defs: document.querySelectorAll('.wk-tag-def').length,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  check('Tags 分组与标签云', tags.title === 'Tags 云集' && tags.groups >= 5 && tags.chips >= 35, `${tags.groups} 组 / ${tags.chips} 个标签`);
+  check('Tags 使用说明默认折叠', !tags.guide && tags.defs >= 10, `${tags.defs} 条释义`);
+  await page.click('.wk-tags-guide summary');
+  await delay(200);
+  check('Tags 使用说明可展开', await page.evaluate(() => document.querySelector('.wk-tags-guide')?.hasAttribute('open') === true));
+  check('Tags 页无横向溢出', tags.overflow <= 1);
+  await shot(page, OUT, 'tags-open.png');
+  await page.click('.wk-tags-guide summary');
+
+  // ============ 书评列表 ============
+  console.log('\n— 书评 —');
+  await nav(page, '/modules/article/reviewslist.php');
+  const reviews = await page.evaluate(() => ({
+    title: document.querySelector('.wk-page-title')?.textContent.trim() || '',
+    rows: document.querySelectorAll('.wk-review-row').length,
+    tabs: Array.from(document.querySelectorAll('.wk-review-tab')).map((n) => n.textContent.trim()),
+    active: document.querySelector('.wk-review-tab.is-active')?.textContent.trim() || '',
+    pinned: document.querySelectorAll('.wk-review-row .wk-badge-red').length,
+    bookLinks: document.querySelectorAll('.wk-review-row-book').length,
+    stats: document.querySelector('.wk-review-row-stats')?.textContent.trim() || '',
+    pager: document.querySelectorAll('.wk-pager a').length,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  check('书评列表重写与筛选标签', reviews.title === '书评吐槽' && reviews.rows === 20 && reviews.tabs.includes('我的吐槽') && reviews.active === '全部吐槽' && reviews.pinned >= 1 && reviews.bookLinks >= 19, JSON.stringify({ rows: reviews.rows, tabs: reviews.tabs }));
+  check('书评统计格式与分页', /回复/.test(reviews.stats) && /查看/.test(reviews.stats) && reviews.pager >= 10, reviews.stats);
+  check('书评列表无横向溢出', reviews.overflow <= 1);
+  await shot(page, OUT, 'reviews-list.png');
+
+  await nav(page, '/modules/article/reviews.php?aid=3057');
+  const bookReviews = await page.evaluate(() => {
+    const form = document.querySelector('.wk-reply-card');
+    return {
+      title: document.querySelector('.wk-page-title')?.textContent.trim() || '',
+      sub: document.querySelector('.wk-page-sub')?.textContent.replace(/\s+/g, ' ').trim() || '',
+      rows: document.querySelectorAll('.wk-review-row').length,
+      formInApp: Boolean(document.querySelector('#wk-app .wk-reply-card')),
+      formAction: form?.getAttribute('action') || '',
+      formMethod: form?.getAttribute('method') || '',
+      titleInput: Boolean(form?.querySelector('input[name="ptitle"]')),
+      contentInput: Boolean(form?.querySelector('textarea, iframe')),
+      submit: Boolean(form?.querySelector('input[type="submit"], button[type="submit"]')),
+      pager: document.querySelectorAll('.wk-pager a').length,
+      originalFormHidden: (() => { const old = document.querySelector('form[name="frmreview"]'); return !old || old.closest('#wk-app') !== null; })(),
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  check('书籍书评页重写', bookReviews.title === '书评与吐槽' && bookReviews.rows === 20 && bookReviews.sub.includes('败北女角'), `${bookReviews.rows} 条`);
+  check('发表书评表单被保留在纸间页面内', bookReviews.formInApp && bookReviews.formAction.includes('/modules/article/reviews.php?aid=3057') && bookReviews.formMethod.toLowerCase() === 'post' && bookReviews.titleInput && bookReviews.contentInput && bookReviews.submit, JSON.stringify({ action: bookReviews.formAction, titleInput: bookReviews.titleInput, content: bookReviews.contentInput, submit: bookReviews.submit }));
+  check('书评分页与无溢出', bookReviews.pager >= 10 && bookReviews.overflow <= 1);
+  await shot(page, OUT, 'reviews-book.png');
+  await page.$eval('.wk-reply-section', (el) => el.scrollIntoView({ block: 'start' }));
+  await delay(250);
+  await shot(page, OUT, 'reviews-book-reply.png');
+
+  // ============ 移动端 ============
+  console.log('\n— 移动端 390×844 —');
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+  for (const item of [
+    { key: 'home', path: '/index.php' },
+    { key: 'catalog', path: '/modules/article/articlelist.php' },
+    { key: 'top', path: '/top.php' },
+    { key: 'tags', path: '/modules/article/tags.php' },
+    { key: 'reviews', path: '/modules/article/reviewslist.php' },
+    { key: 'reviews-book', path: '/modules/article/reviews.php?aid=3057' },
+  ]) {
+    await nav(page, item.path);
+    const info = await page.evaluate(() => ({ overflow: document.documentElement.scrollWidth - window.innerWidth, app: Boolean(document.querySelector('#wk-app')) }));
+    check(`移动端 ${item.key} 无横向溢出`, info.overflow <= 1 && info.app, `overflow=${info.overflow}px`);
+    await shot(page, OUT, `mobile-${item.key}.png`);
+  }
+  await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
+
+  // 深色截图
+  await setSettings(popup, { theme: 'dark' });
+  await nav(page, '/index.php');
+  await shot(page, OUT, 'home-dark.png');
+  await nav(page, '/modules/article/articlelist.php');
+  await shot(page, OUT, 'catalog-dark.png');
+  await nav(page, '/modules/article/tags.php');
+  await shot(page, OUT, 'tags-dark.png');
+  await setSettings(popup, { theme: 'light' });
+
+  console.log('\n— 诊断 —');
+  const ownWarnings = errors.filter((line) => /\[纸间\]/.test(line));
+  check('没有纸间自身的运行时报错', ownWarnings.length === 0, ownWarnings.join(' || '));
+  console.log(`\n结果：${results.length - failures}/${results.length} 通过，失败 ${failures}`);
+  await fs.writeFile(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), failures, results, diagnostics: errors }, null, 2));
+  await fs.writeFile(path.join(OUT, 'results.md'), ['# 纸间 · 登录后页面回归（本地真实夹具）', '', ...results.map((r) => `- ${r.pass ? 'PASS' : 'FAIL'} ${r.name}${r.detail ? ' — ' + r.detail : ''}`), '', `失败：${failures}`].join('\n'));
+} catch (error) {
+  failures += 1;
+  console.error('VERIFY PAGES FAILED:', error);
+  try {
+    await fs.writeFile(path.join(OUT, 'failure.txt'), String(error && error.stack ? error.stack : error));
+  } catch {
+    /* ignore */
+  }
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  if (failures > 0) process.exitCode = 1;
+}

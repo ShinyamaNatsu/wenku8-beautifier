@@ -1,0 +1,115 @@
+# 验证记录
+
+日期：2026-12-27（Asia/Shanghai）  
+浏览器：Google Chrome 159.0.8154.113（官方版，Windows）  
+被测扩展：`extension/`，版本 0.1.0
+
+> 公开仓库只保留本报告、三份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
+
+## 1. 结论
+
+| 套件 | 运行环境 | 结果 | 退出码 | 报告 |
+| --- | --- | --- | --- | --- |
+| `tools/verify.mjs` | 真实 Chrome + 本地真实页面夹具（登录页、书籍、目录、文本章节、插图章节） | **86 / 86 通过** | 0 | `verification/verify-local/results.md` |
+| `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、书库、排行榜、热度、Tags、书评） | **37 / 37 通过** | 0 | `verification/verify-pages/results.md` |
+| `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **27 / 27 通过** | 0 | `verification/verify-live/results.md` |
+| `tools/capture-baseline.mjs` | 真实 Chrome、不加载扩展、真实站点（已登录） | 完成 5 页基线 | 0 | `verification/baseline-live/summary.json` |
+
+说明：
+
+- 「本地真实页面夹具」是把真实抓取到的 HTML 作为文档，在真实 Chrome 中让扩展以正常方式注入；只把外部样式、脚本、图片请求替换为受控资源，以免反复请求站点。交互代码、Chrome 渲染、扩展注入与真实环境一致。
+- 真实站点验收使用独立验证配置，通过一次性人工登录取得会话（原因见 §4），全程不读取或保存密码、Cookie 值。
+
+## 2. 真实站点验收的 27 项断言
+
+`tools/verify-live.mjs` 在真实站点上逐页执行并逐项断言：
+
+- 首页：已登录首页、重写后的 18 张封面 / 15 条更新 / 7 本书架 / 5 个榜单 Tab、头像加载、精选榜外链、旧站头部隐藏、无横向溢出、广告与追踪请求被 `ERR_BLOCKED_BY_CLIENT` 拦截、榜单 Tab 真实点击与方向键切换、深色模式切换。
+- 书库：卡片 20 本、分类 15 项、首字母 28 项、分页与跳页、无溢出。
+- 排行榜：标题 / 排序芯片 / 当前项 / 20 张卡片 / 无溢出。
+- Tags：5 组、49 个标签、使用说明折叠 / 展开。
+- 书籍书评：20 条、发帖表单（标题、正文、提交）仍在纸间页面内、分页。
+- 书籍详情：书名、6 个标签、9 本相关推荐、5 条书评、封面真实加载、用户名可见、旧头部隐藏、无溢出。
+- 目录：12 卷 / 235 章、用户名、继续阅读按钮、章节搜索命中 11 章、无溢出。
+- 阅读器：79 个正文段落、旧 `#content` 隐藏、79 段无水印、上下章链接、默认 19px / 38px 行高、恢复阅读位置时工具栏保持可见、设置面板真实开启并改主题 / 字号、恢复默认、滚动收起工具栏与进度更新。
+- 插图章节：20 张插图、20 张真实加载、HTTPS、无溢出、灯箱打开。
+- 诊断：没有 `[纸间]` 自身的运行时报错。
+
+原始输出：`verification/verify-live-console.txt`；结果：`verification/verify-live/results.json`、`results.md`。
+
+## 3. 关键证据截图
+
+以下均在同一视口（1440×1000，部分 fullPage）与相同 Chrome 上采集。
+
+### 改造前（无扩展）
+
+- `verification/baseline-live/home.png`、`home-full.png`
+- `verification/baseline-live/book.png`
+- `verification/baseline-live/toc.png`
+- `verification/baseline-live/chapter.png`、`chapter-full.png`
+- `verification/baseline-live/illust.png`
+
+### 改造后（真实站点、已登录）
+
+- 首页：`verification/verify-live/home-light.png`、`home-dark.png`、`home-light-full.png`
+- 书库 / 排行榜：`catalog-light.png`、`ranking-light.png`
+- Tags / 书评：`tags-light.png`、`reviews-book-light.png`
+- 书籍 / 目录：`book-light.png`、`toc-light.png`
+- 阅读器：`reader-light.png`、`reader-panel-light.png`、`reader-mid-light.png`
+- 插图灯箱：`illust-lightbox.png`
+
+### 本地回归（登录页、弹窗等）
+
+- `verification/verify-local/`：`login-light.png`、`login-dark.png`、`book-light.png`、`book-dark.png`、`book-search.png`、`book-download-open.png`、`toc-light.png`、`popup-light.png`、`popup-dark.png`、`reader-panel.png`、`reader-custom.png`、`chapter-illust.png`、`lightbox.png`、`mobile-book.png`、`mobile-toc.png`、`mobile-reader.png` 等
+- `verification/verify-pages/`：首页、书库、热度、Tags、书评的浅色 / 深色 / 移动端截图
+
+> 注意：真实站点截图与原始验证配置中的部分文件会显示登录用户名 / 头像。它们是本机验收证据，**不要直接公开或提交**；仓库的 `.gitignore` 已把这些目录排除。对外展示请使用 `docs/preview/` 下不含个人信息的图片。
+
+## 4. 关于登录态
+
+Chrome 127+ 在 Windows 上使用 **App-Bound Encryption (v20)** 加密 Cookie。把用户 Chrome 的 `Local State` 与 `Cookies` 复制到独立验证配置后，Chrome 只能解出 `cf_clearance`，站点登录 Cookie（`jieqiUserInfo` 等）会被丢弃，页面仍回到登录页 —— 这是浏览器安全设计，不是站点或扩展的问题。参考资料：
+
+- <https://github.com/steipete/sweet-cookie/issues/23>
+- <https://bbs.huaweicloud.com/blogs/517238>
+
+因此 `tools/live-login.mjs` 打开一个独立的「纸间验证窗口」，由用户在窗口里人工登录一次；脚本只通过 CDP 轮询 Cookie 名称（不读取值）确认 `jieqiUserInfo` 出现，然后继续采集页面。验证配置里保存的登录态是这次人工登录写入的，之后 `tools/verify-live.mjs` 可复用。
+
+相关事实：
+
+- 首次通过复制尝试只得到 `cf_clearance`；`jieqiUserInfo` 等未进入 CDP cookie store。
+- 独立配置人工登录后，新进程启动仍保持登录（已用 `tools/check-login-persist` 验证，此脚本已清理；现象见 `verification/live-login/status.json` 与真实站点验收记录）。
+- 登录态不会被写入项目文档或扩展包。
+
+## 5. 验证过程中发现并修掉的问题
+
+这些是按「实证」推进时真实暴露的问题，不是预设的演示：
+
+1. **TOC 章名巨大**：阅读器和目录页都用了 `.wk-chapter-title`，阅读器的 30–44px 标题样式污染了目录页。改为 `.wk-reader-title` 后，目录章名回到 15px（`verify.mjs` 有专门的「章节标题字号正常」断言防回归）。
+2. **设置面板打开时 `←` 仍会翻页**：原站在 `document.onkeydown` 上挂了旧版翻页；内容脚本在隔离世界把 `document.onkeydown = null` 并不能阻止主世界处理器。现在在 `window` 捕获阶段拦截方向键 / 回车，同时保留输入框与按钮的默认行为；面板内方向键不再翻页，焦点归还也通过断言。
+3. **首页「最近更新」为空**：更新条目在 `ul.ulmul` 里，最初只遍历了 `.blockcontent` 的直接子元素。改成 `li.lm / li.tr` 后恢复 15 条更新，并在真实站点上验证。
+4. **本地夹具乱码导致首页回退**：抓取页面是 UTF-8，但 `<meta charset=gbk>` 让 `file://` 加载按 GBK 解码。`make-fixtures.mjs` 改用 `setContent` 注入 UTF-8 字符串，首页、书库等页面才真正走重写路径。
+5. **恢复阅读位置后工具栏被藏起来**：位置恢复造成的滚动被当成「向下滚动」。现在恢复期间不自动收起工具栏，并加了 `恢复阅读位置时工具栏保持可见` 断言。
+6. **广告拦截的验证口径**：`performance.getEntriesByType('resource')` 会保留被拦截请求的 0 字节时间线条目，不能据此判定「没拦住」。改为监听 `requestfailed`，确认广告 / 统计请求均为 `net::ERR_BLOCKED_BY_CLIENT`，并核对 `transferSize` 为 0。
+
+## 6. 复现
+
+```bash
+pnpm install
+# 本地夹具（登录后页面快照）不随公开仓库发布；需要时请用自己抓取的页面准备 verification/fixtures/
+node tools/verify.mjs                 # 86 项
+node tools/verify-pages.mjs           # 37 项
+node tools/live-login.mjs             # 仅在验证配置没有登录态时需要；窗口内人工登录一次
+node tools/verify-live.mjs            # 27 项，真实站点
+node tools/capture-baseline.mjs       # 原站基线截图
+```
+
+- `tools/harness.mjs` 统一用 Chrome 官方版 + CDP `Extensions.loadUnpacked` 加载扩展（Chrome 137+ 已停用 `--load-extension`，`--disable-features=DisableLoadExtensionCommandLineSwitch` 在 159 上也不再生效）。
+- 验证脚本内置请求间隔（真实站点约 3.2s/页）与横向溢出断言，避免自己把站点打到限流。
+- 真实站点数据会变化，实时断言都使用阈值或结构判断；具体数字来自 2026-12-27 的快照。
+
+## 7. 范围与边界
+
+- 完整重写页与轻量外壳页的划分见 README「页面覆盖」。
+- 轻量外壳页保留原站较复杂的帖子、账户、表单逻辑，只替换导航 / 页脚 / 配色并重排表格与表单；这些页面不在此次逐页交互断言的覆盖范围内。
+- 阅读器不提供原站「繁體化」按钮。
+- 真实站点验收依赖独立验证配置里的登录态；若登录过期，`verify-live.mjs` 会因跳转登录页或缺少用户名断言而失败，需要先跑 `live-login.mjs` 重新登录一次。

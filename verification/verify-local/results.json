@@ -1,0 +1,457 @@
+{
+  "mode": "local-fixtures",
+  "at": "2026-12-27T11:44:29.151Z",
+  "failures": 0,
+  "results": [
+    {
+      "name": "登录页进入重写模式",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "登录页不再显示旧站导航",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "表单提交到原站登录接口",
+      "pass": true,
+      "detail": "https://www.wenku8.net/login.php?do=submit"
+    },
+    {
+      "name": "保留用户名 / 密码 / 有效期字段",
+      "pass": true,
+      "detail": "action,username,password,usecookie"
+    },
+    {
+      "name": "表单有可访问的标签",
+      "pass": true,
+      "detail": "3 labels"
+    },
+    {
+      "name": "站点历史公告被保留且默认折叠",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "密码可见性切换生效",
+      "pass": true,
+      "detail": "password → text"
+    },
+    {
+      "name": "登录页主题切换即时生效",
+      "pass": true,
+      "detail": "rgb(14, 17, 18)"
+    },
+    {
+      "name": "弹窗切换浅色时页面不刷新",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "书籍页进入重写模式",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "书名正确",
+      "pass": true,
+      "detail": "败北女角太多了！(败犬女主太多了！)"
+    },
+    {
+      "name": "元信息完整",
+      "pass": true,
+      "detail": "状态连载中 / 更新2026-11-28 / 篇幅128.5 万字 / 热度S 级"
+    },
+    {
+      "name": "标签解析完整",
+      "pass": true,
+      "detail": "校园 欢乐向 青春 恋爱 后宫 妹妹"
+    },
+    {
+      "name": "相关推荐渲染",
+      "pass": true,
+      "detail": "9 本"
+    },
+    {
+      "name": "书评渲染",
+      "pass": true,
+      "detail": "5 条"
+    },
+    {
+      "name": "封面加载成功",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "旧站头部被隐藏且新头部可见",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "操作按钮与链接齐全",
+      "pass": true,
+      "detail": "开始阅读 | 加入书架 | 推荐本书"
+    },
+    {
+      "name": "书籍页无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "搜索面板可打开并聚焦输入框",
+      "pass": true,
+      "detail": "{\"hidden\":false,\"focused\":true,\"method\":\"post\",\"action\":\"https://www.wenku8.net/so.php\",\"types\":[\"articlename\",\"author\"]}"
+    },
+    {
+      "name": "搜索表单指向原站 /so.php（POST）",
+      "pass": true,
+      "detail": "https://www.wenku8.net/so.php"
+    },
+    {
+      "name": "Escape 关闭搜索并归还焦点",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "快捷键 / 打开搜索",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "电子书下载折叠列表可用",
+      "pass": true,
+      "detail": "TXT简繁分卷 | TXT简繁全本 | UMD全本下载 | JAR全本下载"
+    },
+    {
+      "name": "头部主题切换为深色",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "弹窗主题切换同步到书籍页",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "目录卷数与章节数完整",
+      "pass": true,
+      "detail": "12 卷 / 235 章"
+    },
+    {
+      "name": "默认只展开第一卷",
+      "pass": true,
+      "detail": "open=1"
+    },
+    {
+      "name": "章节标题字号正常（无跨页样式污染）",
+      "pass": true,
+      "detail": "15px"
+    },
+    {
+      "name": "目录页封面加载成功",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "目录页无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "章节搜索命中「插图」",
+      "pass": true,
+      "detail": "11 章"
+    },
+    {
+      "name": "搜索无结果时显示空状态",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "清空搜索后恢复目录",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "全部收起可用",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "全部展开可用",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "章节标题正确",
+      "pass": true,
+      "detail": "短篇 入殿纪念短篇《值得庆祝的事太多了！》"
+    },
+    {
+      "name": "正文段落解析充分",
+      "pass": true,
+      "detail": "79 段"
+    },
+    {
+      "name": "旧站广告/页眉/水印已移除",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "正文宽度、字号与行高符合默认版式",
+      "pass": true,
+      "detail": "19px/38px/760px"
+    },
+    {
+      "name": "首行缩进 2em 生效",
+      "pass": true,
+      "detail": "38px"
+    },
+    {
+      "name": "默认阅读主题为纸白",
+      "pass": true,
+      "detail": "paper/rgb(242, 239, 231)"
+    },
+    {
+      "name": "上一章/下一章/目录链接解析",
+      "pass": true,
+      "detail": "https://www.wenku8.net/novel/3/3057/179980.htm | https://www.wenku8.net/novel/3/3057/125417.htm"
+    },
+    {
+      "name": "默认字号下不自动收起工具栏",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Aa 打开阅读设置面板并聚焦",
+      "pass": true,
+      "detail": "true"
+    },
+    {
+      "name": "面板默认值与设置一致",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "阅读主题切换为暖黄",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "阅读字体切换为楷体",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "字号/行高/版心滑块即时生效",
+      "pass": true,
+      "detail": "22px/48.4px/820px"
+    },
+    {
+      "name": "段落间距滑块生效",
+      "pass": true,
+      "detail": "17.6px"
+    },
+    {
+      "name": "滑块数值标签同步",
+      "pass": true,
+      "detail": "[[\"fontSize\",\"22 px\"],[\"lineHeight\",\"2.20\"],[\"width\",\"820 px\"],[\"paragraphGap\",\"0.80 em\"]]"
+    },
+    {
+      "name": "首行缩进与两端对齐开关生效",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "阅读器设置写入 chrome.storage",
+      "pass": true,
+      "detail": "{\"align\":\"left\",\"font\":\"kai\",\"fontSize\":22,\"indent\":false,\"lineHeight\":2.2,\"paragraphGap\":0.8,\"theme\":\"sepia\",\"width\":820}"
+    },
+    {
+      "name": "设置面板打开时方向键不翻页",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape 关闭设置并归还焦点/滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "滚动后保存阅读位置",
+      "pass": true,
+      "detail": "{\"i\":16,\"off\":0.6511,\"at\":1798371843149}"
+    },
+    {
+      "name": "刷新后阅读设置与位置恢复",
+      "pass": true,
+      "detail": "{\"y\":1400,\"fsize\":\"22px\",\"theme\":\"sepia\",\"font\":\"kai\"}"
+    },
+    {
+      "name": "恢复默认重置全部阅读参数",
+      "pass": true,
+      "detail": "{\"theme\":\"paper\",\"font\":\"serif\",\"fsize\":\"19px\",\"indent\":\"true\",\"align\":\"justify\",\"ranges\":[[\"fontSize\",\"19\"],[\"lineHeight\",\"2\"],[\"width\",\"760\"],[\"paragraphGap\",\"0.55\"]]}"
+    },
+    {
+      "name": "键盘 ArrowLeft 导航到 /novel/3/3057/179980.htm",
+      "pass": true,
+      "detail": "https://www.wenku8.net/novel/3/3057/179980.htm"
+    },
+    {
+      "name": "上一章仍使用阅读器渲染",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "键盘 ArrowRight 导航到 /novel/3/3057/125417.htm",
+      "pass": true,
+      "detail": "https://www.wenku8.net/novel/3/3057/125417.htm"
+    },
+    {
+      "name": "目录页标记上次读到章节",
+      "pass": true,
+      "detail": "1 个标记"
+    },
+    {
+      "name": "目录页“继续阅读”指向上次章节",
+      "pass": true,
+      "detail": "继续阅读 → https://www.wenku8.net/novel/3/3057/125417.htm"
+    },
+    {
+      "name": "目录页显示上次读到信息",
+      "pass": true,
+      "detail": "上次读到短篇 入殿纪念短篇《值得庆祝的事太多了！》"
+    },
+    {
+      "name": "书籍页“继续阅读”指向上次章节",
+      "pass": true,
+      "detail": "继续阅读 → https://www.wenku8.net/novel/3/3057/125417.htm"
+    },
+    {
+      "name": "书籍页展示上次读到信息",
+      "pass": true,
+      "detail": "上次读到：短篇 入殿纪念短篇《值得庆祝的事太多了！》"
+    },
+    {
+      "name": "插图章节解析为图片块",
+      "pass": true,
+      "detail": "20 张"
+    },
+    {
+      "name": "插图正常加载",
+      "pass": true,
+      "detail": "20/20"
+    },
+    {
+      "name": "插图页无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "点击插图打开灯箱",
+      "pass": true,
+      "detail": "https://pic.777743.xyz/3/3057/125425/165677.jpg"
+    },
+    {
+      "name": "灯箱点击放大",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape 关闭灯箱并归还焦点",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "向下滚动自动收起顶栏与底栏",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "阅读进度随滚动更新",
+      "pass": true,
+      "detail": "25% (25%)"
+    },
+    {
+      "name": "向上滚动恢复工具栏",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "弹窗品牌与控件完整",
+      "pass": true,
+      "detail": "{\"name\":\"纸间\",\"buttons\":8,\"enabled\":\"true\",\"theme\":\"light\",\"cover\":true}"
+    },
+    {
+      "name": "弹窗切换深色：弹窗与当前页即时更新",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "弹窗阅读器速调写入存储",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "弹窗字体按钮切换并持久化",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "关闭全站美化后回到原站界面",
+      "pass": true,
+      "detail": "{\"header\":false,\"app\":false,\"cls\":\"\",\"enabledAttr\":\"\",\"oldHeadVisible\":true,\"booting\":false,\"checked\":null}"
+    },
+    {
+      "name": "弹窗开关状态为关闭",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "重新开启后恢复美化",
+      "pass": true,
+      "detail": "{\"header\":true,\"app\":true,\"enabledAttr\":\"1\",\"cls\":\"wk-rebuilt\"}"
+    },
+    {
+      "name": "移动端书籍页无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px, header=95px"
+    },
+    {
+      "name": "移动端目录页无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px, widths=338/338"
+    },
+    {
+      "name": "移动端阅读页无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px, sheet=338/390"
+    },
+    {
+      "name": "没有纸间自身的运行时报错",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "diagnostics": [
+    "[pageerror] https://www.wenku8.net/login.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/login.php :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/book/3057.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/index.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/184159.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/184159.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/179980.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/125417.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/index.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/book/3057.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/125425.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/184159.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/book/3057.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/book/3057.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/book/3057.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/book/3057.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/index.htm :: ReferenceError: translateInitilization is not defined",
+    "[pageerror] https://www.wenku8.net/novel/3/3057/184159.htm :: ReferenceError: translateInitilization is not defined"
+  ]
+}

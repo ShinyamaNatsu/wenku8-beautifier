@@ -1,0 +1,90 @@
+# 纸间验证报告（本地真实页面夹具）
+
+- PASS 登录页进入重写模式
+- PASS 登录页不再显示旧站导航
+- PASS 表单提交到原站登录接口 — https://www.wenku8.net/login.php?do=submit
+- PASS 保留用户名 / 密码 / 有效期字段 — action,username,password,usecookie
+- PASS 表单有可访问的标签 — 3 labels
+- PASS 站点历史公告被保留且默认折叠
+- PASS 密码可见性切换生效 — password → text
+- PASS 登录页主题切换即时生效 — rgb(14, 17, 18)
+- PASS 弹窗切换浅色时页面不刷新
+- PASS 书籍页进入重写模式
+- PASS 书名正确 — 败北女角太多了！(败犬女主太多了！)
+- PASS 元信息完整 — 状态连载中 / 更新2026-11-28 / 篇幅128.5 万字 / 热度S 级
+- PASS 标签解析完整 — 校园 欢乐向 青春 恋爱 后宫 妹妹
+- PASS 相关推荐渲染 — 9 本
+- PASS 书评渲染 — 5 条
+- PASS 封面加载成功
+- PASS 旧站头部被隐藏且新头部可见
+- PASS 操作按钮与链接齐全 — 开始阅读 | 加入书架 | 推荐本书
+- PASS 书籍页无横向溢出 — overflow=0px
+- PASS 搜索面板可打开并聚焦输入框 — {"hidden":false,"focused":true,"method":"post","action":"https://www.wenku8.net/so.php","types":["articlename","author"]}
+- PASS 搜索表单指向原站 /so.php（POST） — https://www.wenku8.net/so.php
+- PASS Escape 关闭搜索并归还焦点
+- PASS 快捷键 / 打开搜索
+- PASS 电子书下载折叠列表可用 — TXT简繁分卷 | TXT简繁全本 | UMD全本下载 | JAR全本下载
+- PASS 头部主题切换为深色
+- PASS 弹窗主题切换同步到书籍页
+- PASS 目录卷数与章节数完整 — 12 卷 / 235 章
+- PASS 默认只展开第一卷 — open=1
+- PASS 章节标题字号正常（无跨页样式污染） — 15px
+- PASS 目录页封面加载成功
+- PASS 目录页无横向溢出 — overflow=0px
+- PASS 章节搜索命中「插图」 — 11 章
+- PASS 搜索无结果时显示空状态
+- PASS 清空搜索后恢复目录
+- PASS 全部收起可用
+- PASS 全部展开可用
+- PASS 章节标题正确 — 短篇 入殿纪念短篇《值得庆祝的事太多了！》
+- PASS 正文段落解析充分 — 79 段
+- PASS 旧站广告/页眉/水印已移除
+- PASS 正文宽度、字号与行高符合默认版式 — 19px/38px/760px
+- PASS 首行缩进 2em 生效 — 38px
+- PASS 默认阅读主题为纸白 — paper/rgb(242, 239, 231)
+- PASS 上一章/下一章/目录链接解析 — https://www.wenku8.net/novel/3/3057/179980.htm | https://www.wenku8.net/novel/3/3057/125417.htm
+- PASS 默认字号下不自动收起工具栏
+- PASS Aa 打开阅读设置面板并聚焦 — true
+- PASS 面板默认值与设置一致
+- PASS 阅读主题切换为暖黄
+- PASS 阅读字体切换为楷体
+- PASS 字号/行高/版心滑块即时生效 — 22px/48.4px/820px
+- PASS 段落间距滑块生效 — 17.6px
+- PASS 滑块数值标签同步 — [["fontSize","22 px"],["lineHeight","2.20"],["width","820 px"],["paragraphGap","0.80 em"]]
+- PASS 首行缩进与两端对齐开关生效
+- PASS 阅读器设置写入 chrome.storage — {"align":"left","font":"kai","fontSize":22,"indent":false,"lineHeight":2.2,"paragraphGap":0.8,"theme":"sepia","width":820}
+- PASS 设置面板打开时方向键不翻页
+- PASS Escape 关闭设置并归还焦点/滚动
+- PASS 滚动后保存阅读位置 — {"i":16,"off":0.6511,"at":1798371843149}
+- PASS 刷新后阅读设置与位置恢复 — {"y":1400,"fsize":"22px","theme":"sepia","font":"kai"}
+- PASS 恢复默认重置全部阅读参数 — {"theme":"paper","font":"serif","fsize":"19px","indent":"true","align":"justify","ranges":[["fontSize","19"],["lineHeight","2"],["width","760"],["paragraphGap","0.55"]]}
+- PASS 键盘 ArrowLeft 导航到 /novel/3/3057/179980.htm — https://www.wenku8.net/novel/3/3057/179980.htm
+- PASS 上一章仍使用阅读器渲染
+- PASS 键盘 ArrowRight 导航到 /novel/3/3057/125417.htm — https://www.wenku8.net/novel/3/3057/125417.htm
+- PASS 目录页标记上次读到章节 — 1 个标记
+- PASS 目录页“继续阅读”指向上次章节 — 继续阅读 → https://www.wenku8.net/novel/3/3057/125417.htm
+- PASS 目录页显示上次读到信息 — 上次读到短篇 入殿纪念短篇《值得庆祝的事太多了！》
+- PASS 书籍页“继续阅读”指向上次章节 — 继续阅读 → https://www.wenku8.net/novel/3/3057/125417.htm
+- PASS 书籍页展示上次读到信息 — 上次读到：短篇 入殿纪念短篇《值得庆祝的事太多了！》
+- PASS 插图章节解析为图片块 — 20 张
+- PASS 插图正常加载 — 20/20
+- PASS 插图页无横向溢出 — overflow=0px
+- PASS 点击插图打开灯箱 — https://pic.777743.xyz/3/3057/125425/165677.jpg
+- PASS 灯箱点击放大
+- PASS Escape 关闭灯箱并归还焦点
+- PASS 向下滚动自动收起顶栏与底栏
+- PASS 阅读进度随滚动更新 — 25% (25%)
+- PASS 向上滚动恢复工具栏
+- PASS 弹窗品牌与控件完整 — {"name":"纸间","buttons":8,"enabled":"true","theme":"light","cover":true}
+- PASS 弹窗切换深色：弹窗与当前页即时更新
+- PASS 弹窗阅读器速调写入存储
+- PASS 弹窗字体按钮切换并持久化
+- PASS 关闭全站美化后回到原站界面 — {"header":false,"app":false,"cls":"","enabledAttr":"","oldHeadVisible":true,"booting":false,"checked":null}
+- PASS 弹窗开关状态为关闭
+- PASS 重新开启后恢复美化 — {"header":true,"app":true,"enabledAttr":"1","cls":"wk-rebuilt"}
+- PASS 移动端书籍页无横向溢出 — overflow=0px, header=95px
+- PASS 移动端目录页无横向溢出 — overflow=0px, widths=338/338
+- PASS 移动端阅读页无横向溢出 — overflow=0px, sheet=338/390
+- PASS 没有纸间自身的运行时报错
+
+失败：0

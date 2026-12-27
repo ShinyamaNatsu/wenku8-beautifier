@@ -1,0 +1,146 @@
+# 纸间 · 轻小说文库
+
+> 把轻小说文库，重新排成一本书。
+
+给 [轻小说文库（wenku8.net）](https://www.wenku8.net/index.php) 做的一套 Chrome / Edge 扩展：**全站界面重写 + 深色模式 + 沉浸式阅读器**。不改站点后端、不搬运内容，只是一个安静、克制的界面层。
+
+GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
+
+![阅读器](docs/preview/reader.png)
+
+| 书籍详情 | 小说目录 |
+| --- | --- |
+| ![书籍详情](docs/preview/book.png) | ![小说目录](docs/preview/toc.png) |
+| 阅读设置 | 弹窗 |
+| ![阅读设置](docs/preview/reader-panel.png) | ![弹窗](docs/preview/popup.png) |
+
+## 它解决什么
+
+原站是十几年前的表格式页面：信息拥挤、广告抢眼、没有深色模式，长篇正文的排版也不适合久读。纸间把页面结构和视觉体系整个重排，重点是四件事：
+
+- **界面**：暖纸 / 墨色 / 潮汐绿的编辑设计体系，衬线标题 + 克制留白，去掉原站导航、横幅广告与统计脚本；首页、书库、榜单、书评、书籍详情、目录、阅读器统一设计语言。
+- **深色模式**：跟随系统 / 浅色 / 深色三档，全站即时切换，不刷新页面；阅读器另有纸白、暖黄、护眼、夜间四种纸张主题。
+- **阅读器**：真正为长文阅读做的版面——可调字号、行高、版心宽度、段落间距、字体（宋体 / 黑体 / 楷体）、首行缩进、两端对齐；自适应工具栏、进度条、`← →` 翻页、插图灯箱、阅读位置记忆与「继续阅读」。
+- **清爽**：用 declarativeNetRequest 在网络层拦掉站点广告脚本、百度统计、Clarity 与广告跳转域名，同时在 DOM 层移除广告位。
+
+扩展本身零运行时依赖、不收集数据、不需要构建即可加载。
+
+## 安装
+
+要求 **Chrome / Edge 111+**（浏览器官方版即可，无需 Chrome for Testing）。
+
+1. 打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
+2. 打开右上角「开发者模式」。
+3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.1.0.zip` 后选择解压出的文件夹）。
+4. 正常登录 `www.wenku8.net`。扩展沿用当前站点的登录态，不接触账号密码。
+
+> 如果已经开着文库页面，安装后刷新一次即可。
+
+## 使用
+
+| 入口 | 说明 |
+| --- | --- |
+| 工具栏按钮 | 全站开关、主题（自动 / 浅色 / 深色）、阅读器速调（字号 / 行高 / 字体） |
+| 顶栏 `Aa` | 打开阅读设置面板；`Esc` 关闭 |
+| 阅读器 | `←` `→` 上一章 / 下一章；滑动时顶栏与底栏自动收起，向上滚动或移到顶部恢复 |
+| 顶栏搜索 | 点击搜索图标，或按 `/`、`Ctrl+K`；支持书名 / 作者，提交到原站 `/so.php` |
+| 目录页 | 展开 / 收起卷、章节搜索、全部展开、全部收起；上次读到的章节自动展开并标记 |
+| 插图 | 点击插图打开灯箱，再点图片放大，`Esc` 关闭 |
+| 弹窗开关 | 关闭「全站美化」会立刻回到原站界面；再打开即恢复 |
+
+阅读器设置会保存在 `chrome.storage.local`，并在所有标签页同步。阅读位置按章节保存在站点本地存储。
+
+## 页面覆盖
+
+**完整重写**
+
+- 登录页（保留原站表单接口与「站点历史公告」，默认折叠）
+- 首页（问候、公告、精选榜、新书榜、会员推荐、最近更新、我的书架、可切换榜单、轻小说大赏）
+- 书库列表（分类 / 首字母 / 完结筛选、分页、跳页）
+- 总排行榜等全部榜单页（排序芯片）
+- 热度排名页
+- Tags 云集（标签云 + 折叠使用说明与释义）
+- 书评吐槽列表
+- 书籍书评页（保留发表书评表单与 UBB 编辑器）
+- 书籍详情页（封面、元信息、标签、简介、下载、最新章、书评、相关推荐、继续阅读）
+- 小说目录页（卷 / 章、搜索、继续阅读、上次读到）
+- 章节阅读器（文本与插图章节）
+- 阅读设置面板、灯箱、弹窗
+
+**轻量外壳**（保留原站 DOM 与功能，只替换顶部导航 / 页脚 / 配色与表格、表单样式）
+
+- 注册、找回密码
+- 用户面板、我的书架、站内消息
+- 书评帖子详情（楼中帖）
+- 搜索结果及其他旧页面
+
+当模板结构变化导致某个重写页解析失败时，会自动退回轻量外壳，不会把页面弄坏。
+
+## 开发与验证
+
+```bash
+pnpm install            # 仅测试工具需要，扩展本身没有依赖
+
+# 本地真实页面夹具回归（夹具含登录后页面快照，不在公开仓库中）
+node tools/verify.mjs        # 核心流程 / 阅读器 / 弹窗 / 开关，86 项
+node tools/verify-pages.mjs  # 首页 / 书库 / 榜单 / Tags / 书评，37 项
+
+# 真实站点验收：在独立验证窗口登录一次后再跑
+node tools/live-login.mjs
+node tools/verify-live.mjs   # 真实站点 + 真实 Chrome，27 项
+
+node tools/capture-baseline.mjs # 原站基线截图（不加载扩展，仅本地）
+```
+
+实测环境：**Google Chrome 159.0.8154.113**，Windows。三套检查都使用真实 Chrome 的界面与交互路径，不做假数据、不跳过失败分支。
+
+本仓库采用「干净版」：不包含 `verification/profile/`（登录态）、`verification/fixtures/`（真实登录后页面夹具）、原始抓取 HTML、原始验收截图、运行日志与 `research/` 对照文件；只保留源码、工具、文档、脱敏预览、验证报告和可安装包。公开报告不含登录用户名。
+
+真实站点验收用的是一份独立的验证配置（`verification/profile/`），通过 `node tools/live-login.mjs` 在它自己的窗口里登录一次。原因：Chrome 127+ 在 Windows 上用 App-Bound Encryption 加密 Cookie，复制的登录态无法在新配置中解密；脚本不读取、不打印、不保存账号密码或 Cookie 值，只轮询 Cookie 名称判断是否登录。详情与完整结果见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
+
+## 目录结构
+
+```text
+extension/                可直接加载的扩展
+  manifest.json
+  assets/                 图标
+  rules/ads.json          网络层广告 / 追踪拦截规则
+  src/
+    styles/               设计变量、基础层、外壳、页面、阅读器
+    content/              early / settings / shell / home / catalog / top /
+                          tags / reviews / reader / book / toc / login /
+                          generic / main
+    popup/                弹窗
+tools/                    验证、夹具生成与截图工具
+research/                 本地调研对照（不随仓库发布）
+verification/             验证报告（原始夹具、截图与登录态只保留在本地）
+docs/                     说明与脱敏预览图
+```
+
+## 验证结果
+
+| 套件 | 结果 | 报告 |
+| --- | --- | --- |
+| 核心流程（本地真实页面夹具） | 86 / 86 通过 | [verification/verify-local/results.md](verification/verify-local/results.md) |
+| 登录后页面（本地真实页面夹具） | 37 / 37 通过 | [verification/verify-pages/results.md](verification/verify-pages/results.md) |
+| 真实站点（Chrome + 已登录） | 27 / 27 通过 | [verification/verify-live/results.md](verification/verify-live/results.md) |
+
+真实站点验收覆盖：登录态首页、书库、排行榜、Tags、书籍书评页、书籍详情、目录、文本章节、插图章节、真实阅读设置、深色模式、广告拦截，以及 0 横向溢出。原站基线截图保存在本地 `verification/baseline-live/`，因含登录后页面，不随公开仓库发布。
+
+## 已知边界
+
+- 主要浏览与阅读链路是完整重写；注册、用户面板、书架、消息、帖子详情等仍走轻量外壳 —— 功能保留，但视觉上沿用原站结构做重排，不是逐页重写。
+- 阅读器不包含原站的「繁體化」按钮（原站字体/繁简脚本依赖旧 DOM，重写页面不保证兼容）；登录 / 原站其他页面仍可走原站「繁體版」入口。
+- 扩展只匹配 `https://www.wenku8.net/*` 与 `https://wenku8.net/*`，不处理 `.cc` / `.com` 镜像。
+- 站点若调整模板导致解析失败会回退到轻量外壳；此时功能仍在，只是该页没有专属设计。
+- 插件标题里的「纸间」是第三方界面增强，与轻小说文库官方无关。
+
+## 参考与致谢
+
+先做了社区与开源方案调研，避免重复造轮子；以下项目提供了页面结构、选择器与交互思路的对照，未直接复制其代码：
+
+- [cresstoo/Wenku8-Reader](https://github.com/cresstoo/Wenku8-Reader)（MIT，油猴极简阅读脚本）
+- [simonkq1/Wenku8-Plugins-Fork](https://github.com/simonkq1/Wenku8-Plugins-Fork) 与 PY-DNG 的「轻小说文库+」（GPL-3.0-or-later，全功能增强脚本）
+- [PY-DNG 的轻小说文库+ 原版](https://greasyfork.org/scripts/539514)
+
+本项目自身以 MIT 许可发布，见 [LICENSE](LICENSE)。

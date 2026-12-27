@@ -1,0 +1,28 @@
+node_modules/
+research/
+
+# 独立验证配置与登录快照含登录态，绝不提交
+verification/profile/
+verification/live-cookies/
+verification/live-login/
+
+# 原始抓取、页面夹具、基线、截图与运行日志只保留在本地
+verification/fixtures/
+verification/live-audit/
+verification/live-capture/
+verification/live-diagnostic/
+verification/baseline-live/
+verification/package-extract/
+verification/shots/
+verification/shots-local/
+verification/preview-pages/
+verification/probe/
+verification/verify-local/*.png
+verification/verify-pages/*.png
+verification/verify-live/*.png
+verification/**/*.html
+verification/**/*.txt
+verification/*.txt
+*.log
+
+_metadata/

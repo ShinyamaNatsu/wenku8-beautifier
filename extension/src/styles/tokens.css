@@ -1,0 +1,69 @@
+/* 纸间 · 设计变量（popup 与页面共用） */
+:root {
+  --wk-font-ui: "Avenir Next", "Segoe UI", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --wk-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Songti TC", serif;
+  --wk-font-kai: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "楷体", "FangSong", serif;
+  --wk-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+
+  --wk-radius-xs: 8px;
+  --wk-radius-sm: 12px;
+  --wk-radius-md: 16px;
+  --wk-radius-lg: 22px;
+  --wk-radius-xl: 28px;
+
+  --wk-bg: #f2efe7;
+  --wk-bg-elev: #f7f4ed;
+  --wk-surface: #fbf9f4;
+  --wk-surface-2: #f5f1e8;
+  --wk-surface-3: #eee9de;
+  --wk-ink: #1f1c18;
+  --wk-ink-2: #4a453d;
+  --wk-muted: #8a8376;
+  --wk-faint: #ada698;
+  --wk-line: rgba(31, 28, 24, 0.1);
+  --wk-line-strong: rgba(31, 28, 24, 0.18);
+  --wk-accent: #0f5f59;
+  --wk-accent-strong: #0b4a46;
+  --wk-accent-soft: rgba(15, 95, 89, 0.09);
+  --wk-accent-contrast: #f8f5ee;
+  --wk-vermilion: #b3472f;
+  --wk-vermilion-soft: rgba(179, 71, 47, 0.1);
+  --wk-gold: #a47b3c;
+  --wk-gold-soft: rgba(164, 123, 60, 0.12);
+  --wk-shadow-sm: 0 1px 2px rgba(31, 28, 24, 0.04), 0 10px 26px -20px rgba(31, 28, 24, 0.28);
+  --wk-shadow-md: 0 2px 6px rgba(31, 28, 24, 0.04), 0 22px 54px -32px rgba(26, 34, 30, 0.36);
+  --wk-shadow-lg: 0 36px 90px -48px rgba(18, 30, 27, 0.5);
+  --wk-header-bg: rgba(242, 239, 231, 0.82);
+  --wk-scrim: rgba(18, 22, 20, 0.4);
+  --wk-ok: #2f7d5d;
+  --wk-warn: #a5621f;
+}
+
+html[data-wk-theme="dark"] {
+  --wk-bg: #0e1112;
+  --wk-bg-elev: #111516;
+  --wk-surface: #151a1b;
+  --wk-surface-2: #1a2021;
+  --wk-surface-3: #202829;
+  --wk-ink: #e8e4da;
+  --wk-ink-2: #c3bfb5;
+  --wk-muted: #918d84;
+  --wk-faint: #66635c;
+  --wk-line: rgba(232, 228, 218, 0.09);
+  --wk-line-strong: rgba(232, 228, 218, 0.16);
+  --wk-accent: #7fc8c0;
+  --wk-accent-strong: #a5ddd6;
+  --wk-accent-soft: rgba(127, 200, 192, 0.1);
+  --wk-accent-contrast: #0b1f1e;
+  --wk-vermilion: #d98a73;
+  --wk-vermilion-soft: rgba(217, 138, 115, 0.12);
+  --wk-gold: #c7a26a;
+  --wk-gold-soft: rgba(199, 162, 106, 0.12);
+  --wk-shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.02), 0 12px 30px -22px rgba(0, 0, 0, 0.8);
+  --wk-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.25), 0 24px 60px -34px rgba(0, 0, 0, 0.85);
+  --wk-shadow-lg: 0 40px 100px -50px rgba(0, 0, 0, 0.9);
+  --wk-header-bg: rgba(14, 17, 18, 0.78);
+  --wk-scrim: rgba(0, 0, 0, 0.56);
+  --wk-ok: #7fc8b0;
+  --wk-warn: #d7a062;
+}

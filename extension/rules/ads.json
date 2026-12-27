@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||hm.baidu.com^",
+      "resourceTypes": ["script", "image", "xmlhttprequest", "ping", "other", "sub_frame"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||clarity.ms^",
+      "resourceTypes": ["script", "image", "xmlhttprequest", "ping", "other", "sub_frame"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||444495.xyz^",
+      "resourceTypes": ["script", "image", "xmlhttprequest", "ping", "other", "sub_frame", "main_frame"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||609999.xyz^",
+      "resourceTypes": ["script", "image", "xmlhttprequest", "ping", "other", "sub_frame", "main_frame"]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.)?wenku8\\.(?:net|cc|com)/(?:js/)?(?:style_728_90_|style_300_250_|index_728_90_|theme_300_250_|index_950_50_|style_950_50_)[^/]*\\.js(?:\\?.*)?$",
+      "resourceTypes": ["script"]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.)?wenku8\\.(?:net|cc|com)/configs/article/(?:pagetop_gbk|pagebottom|tongji_style|tongji_index|indextop)\\.js(?:\\?.*)?$",
+      "resourceTypes": ["script"]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||www.wenku8.net/js/style_728_90_",
+      "resourceTypes": ["script"]
+    }
+  }
+]
