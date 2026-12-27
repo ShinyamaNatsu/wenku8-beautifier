@@ -147,6 +147,7 @@ export async function ensureFixtures() {
     'toplist-allvisit-live.html': ['verification/fixtures/toplist-allvisit-live.html', true],
     'toplist-lastupdate-live.html': ['verification/fixtures/toplist-lastupdate-live.html', true],
     'tags-live.html': ['verification/fixtures/tags-live.html', true],
+    'tags-result-live.html': ['verification/fixtures/tags-result-live.html', true],
     'reviewslist-live.html': ['verification/fixtures/reviewslist-live.html', true],
     'reviews-book-live.html': ['verification/fixtures/reviews-book-live.html', true],
     'top-live.html': ['verification/fixtures/top-live.html', true],
@@ -186,7 +187,10 @@ function fixtureFor(url) {
     return u.searchParams.get('sort') === 'lastupdate' ? 'toplist-lastupdate-live.html' : 'toplist-allvisit-live.html';
   }
   if (p === '/top.php') return 'top-live.html';
-  if (p === '/tags.php' || p === '/modules/article/tags.php') return 'tags-live.html';
+  if (p === '/tags.php' || p === '/modules/article/tags.php') {
+    // 带 t 的是某个标签的筛选结果页，与 Tags 云集索引页是两种布局。
+    return u.searchParams.get('t') ? 'tags-result-live.html' : 'tags-live.html';
+  }
   if (p === '/modules/article/reviewslist.php') return 'reviewslist-live.html';
   if (p === '/modules/article/reviews.php') return 'reviews-book-live.html';
   return null;

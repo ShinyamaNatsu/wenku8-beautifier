@@ -183,8 +183,52 @@ try {
   await delay(200);
   check('Tags 使用说明可展开', await page.evaluate(() => document.querySelector('.wk-tags-guide')?.hasAttribute('open') === true));
   check('Tags 页无横向溢出', tags.overflow <= 1);
+  check('顶部导航含 Tags 云集入口', await page.evaluate(() => Array.from(document.querySelectorAll('.wk-nav-link')).some((a) => a.textContent.trim() === 'Tags 云集' && /\/tags\.php$/.test(a.getAttribute('href') || ''))));
   await shot(page, OUT, 'tags-open.png');
   await page.click('.wk-tags-guide summary');
+
+  // ============ Tag 筛选结果 ============
+  console.log('\n— Tag 筛选结果 —');
+  const campusChip = await page.evaluate(() => {
+    const a = Array.from(document.querySelectorAll('.wk-tag-chip')).find((el) => el.textContent.trim() === '校园');
+    return a ? { text: a.textContent.trim(), href: a.getAttribute('href') || '' } : null;
+  });
+  check('找到「校园」标签入口', Boolean(campusChip && /tags\.php\?t=/.test(campusChip.href)), campusChip?.href || '');
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),
+    page.evaluate(() => Array.from(document.querySelectorAll('.wk-tag-chip')).find((el) => el.textContent.trim() === '校园')?.click()),
+  ]);
+  await delay(650);
+  const tagResult = await page.evaluate(() => ({
+    url: location.href,
+    cls: document.body.className,
+    catalogPage: Boolean(document.querySelector('.wk-catalog-page')),
+    tagsPage: Boolean(document.querySelector('.wk-tags-page')),
+    title: document.querySelector('.wk-catalog-title')?.textContent.trim() || '',
+    kicker: document.querySelector('.wk-catalog-kicker, .wk-kicker')?.textContent.trim() || '',
+    sub: document.querySelector('.wk-catalog-sub')?.textContent.trim() || '',
+    cards: document.querySelectorAll('.wk-cat-card').length,
+    pills: Array.from(document.querySelectorAll('.wk-filter-pill')).map((a) => a.textContent.trim()),
+    active: document.querySelector('.wk-filter-pill.is-active')?.textContent.trim() || '',
+    navActive: document.querySelector('.wk-nav-link.is-active')?.textContent.trim() || '',
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  check('点击标签进入标签结果页', tagResult.catalogPage && !tagResult.tagsPage && tagResult.title === campusChip?.text, JSON.stringify({ url: tagResult.url, title: tagResult.title, kicker: tagResult.kicker, sub: tagResult.sub }));
+  check('标签结果卡片与排序栏', tagResult.cards === 4 && tagResult.pills.length === 4 && tagResult.active === '按更新查看' && tagResult.navActive === 'Tags 云集', `${tagResult.cards} 本 / ${tagResult.pills.join(' / ')} / active=${tagResult.active}`);
+  check('标签结果页无横向溢出', tagResult.overflow <= 1, `overflow=${tagResult.overflow}px`);
+  await shot(page, OUT, 'tags-result.png');
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30000 }),
+    page.evaluate(() => Array.from(document.querySelectorAll('.wk-filter-pill')).find((a) => a.textContent.trim() === '按热门查看')?.click()),
+  ]);
+  await delay(650);
+  const tagSorted = await page.evaluate(() => ({
+    url: location.href,
+    cards: document.querySelectorAll('.wk-cat-card').length,
+    active: document.querySelector('.wk-filter-pill.is-active')?.textContent.trim() || '',
+    pills: document.querySelectorAll('.wk-filter-pill').length,
+  }));
+  check('标签结果排序切换', /(?:[?&])v=1(?:&|$)/.test(tagSorted.url) && tagSorted.active === '按热门查看' && tagSorted.pills === 4 && tagSorted.cards === 4, JSON.stringify(tagSorted));
 
   // ============ 书评列表 ============
   console.log('\n— 书评 —');

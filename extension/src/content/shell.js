@@ -31,6 +31,11 @@
         p === '/modules/article/reviews.php' ||
         p === '/modules/article/reviewshow.php',
     },
+    {
+      label: 'Tags 云集',
+      path: '/modules/article/tags.php',
+      test: (p) => /^(?:\/modules\/article)?\/tags\.php$/i.test(p),
+    },
   ];
 
   const homeUrl = () => new URL('/index.php', location.origin).href;

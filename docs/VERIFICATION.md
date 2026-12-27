@@ -1,8 +1,8 @@
 # 验证记录
 
-日期：2026-12-27（Asia/Shanghai）  
+日期：2026-12-27 至 2026-12-28（Asia/Shanghai）  
 浏览器：Google Chrome 159.0.8154.113（官方版，Windows）  
-被测扩展：`extension/`，版本 0.2.2
+被测扩展：`extension/`，版本 0.2.3
 
 > 公开仓库只保留本报告、七份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
 
@@ -11,8 +11,8 @@
 | 套件 | 运行环境 | 结果 | 退出码 | 报告 |
 | --- | --- | --- | --- | --- |
 | `tools/verify.mjs` | 真实 Chrome + 本地真实页面夹具（登录页、书籍、目录、文本章节、插图章节） | **86 / 86 通过** | 0 | `verification/verify-local/results.md` |
-| `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、书库、排行榜、热度、Tags、书评） | **37 / 37 通过** | 0 | `verification/verify-pages/results.md` |
-| `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **27 / 27 通过** | 0 | `verification/verify-live/results.md` |
+| `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、书库、排行榜、热度、Tags、Tag 结果、书评） | **43 / 43 通过** | 0 | `verification/verify-pages/results.md` |
+| `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **28 / 28 通过** | 0 | `verification/verify-live/results.md` |
 | `tools/verify-update.mjs` | Node 单元 + 真实 Chrome + 全新 profile；通过真实 GitHub API 取 latest release，并注入可控版本状态测弹窗与页面提示 | **16 / 16 通过** | 0 | `verification/verify-update/results.md` |
 | `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.2 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
 | `tools/verify-reader.mjs` | 真实 Chrome + 本地真实页面夹具 + 独立 `reader-profile`（不共享登录态与既有进度） | **21 / 21 通过** | 0 | `verification/verify-reader/results.md` |
@@ -24,14 +24,14 @@
 - 「本地真实页面夹具」是把真实抓取到的 HTML 作为文档，在真实 Chrome 中让扩展以正常方式注入；只把外部样式、脚本、图片请求替换为受控资源，以免反复请求站点。交互代码、Chrome 渲染、扩展注入与真实环境一致。
 - 真实站点验收使用独立验证配置，通过一次性人工登录取得会话（原因见 §4），全程不读取或保存密码、Cookie 值。
 
-## 2. 真实站点验收的 27 项断言
+## 2. 真实站点验收的 28 项断言
 
 `tools/verify-live.mjs` 在真实站点上逐页执行并逐项断言：
 
 - 首页：已登录首页、重写后的 18 张封面 / 15 条更新 / 7 本书架 / 5 个榜单 Tab、头像加载、精选榜外链、旧站头部隐藏、无横向溢出、广告与追踪请求被 `ERR_BLOCKED_BY_CLIENT` 拦截、榜单 Tab 真实点击与方向键切换、深色模式切换。
 - 书库：卡片 20 本、分类 15 项、首字母 28 项、分页与跳页、无溢出。
 - 排行榜：标题 / 排序芯片 / 当前项 / 20 张卡片 / 无溢出。
-- Tags：5 组、49 个标签、使用说明折叠 / 展开。
+- Tags：5 组、49 个标签、使用说明折叠 / 展开；点击第一个标签后进入重建的标签结果页，20 本结果、4 个排序项、导航高亮、GBK 中文查询串与 0 溢出。
 - 书籍书评：20 条、发帖表单（标题、正文、提交）仍在纸间页面内、分页。
 - 书籍详情：书名、6 个标签、9 本相关推荐、5 条书评、封面真实加载、用户名可见、旧头部隐藏、无溢出。
 - 目录：12 卷 / 235 章、用户名、继续阅读按钮、章节搜索命中 11 章、无溢出。
@@ -97,6 +97,17 @@
 - `tools/verify-reader.mjs`（21 项）在独立 `reader-profile` 中验证：新增控件存在与默认隐藏、字距 0.08em / 缩进量 2.5em / 字重 600 的计算样式、关闭自动隐藏后滚动不收起工具栏、滚动→分页切换与单页裁剪、页按钮与方向键翻页、滑动 / 淡入 / 无动画三条实时动效、分页保存与刷新恢复、滚动锚点与百分比保存与刷新恢复、目录 / 书页进度展示、切回滚动、设置持久化、移动端分页无溢出、无 `[纸间]` 自身报错。
 - 本地证据截图：`verification/verify-reader/panel-top.png`、`paged-default.png`、`mobile-paged.png`；脱敏副本为 `docs/preview/reader-panel.png`、`reader-paged.png`。
 
+## 2.4 Tags 云集入口与标签结果页
+
+这一项来自用户反馈：标签入口点进去之后，选标签没有反应。
+
+- 顶部导航新增 `Tags 云集`，指向 `/modules/article/tags.php`；标签索引与标签筛选结果页都保持当前项高亮。
+- 标签结果页的真实地址是 `tags.php?t=...`。旧路由只看路径，会把它继续交给 `tags.js` 当作标签索引页解析，真实结果被忽略。现在带 `t` 的地址改由 `catalog.js` 的标签结果视图渲染：书名、封面、作者、分类、更新、字数、状态、标签、简介与书籍卡片。
+- 结果页保留原站的四个排序：按更新查看 / 按热门查看 / 只看已完结 / 只看动画化。
+- 中文标签查询串按原页面已经解析好的绝对 URL 保留（真实站点当前是 GBK / Big5）；不在 UTF-8 的重建页面里重新编码，否则服务端找不到对应标签。分页链接同样处理。
+- `parseItems` 同时兼容原站繁体页面的字段：`分類`、`字數`、`簡介`、`已動畫化`。
+- 验证：`verify-pages` 覆盖导航入口、标签入口、结果页、排序切换等，共 43 项；`verify-live` 覆盖真实标签点击。真实站点已验证「校园」结果页显示 20 本作品，排序链接中的 `t` 保持 `%D0%A3%D4%B0`（GBK）编码。
+
 ## 3. 关键证据截图
 
 以下均在同一视口（1440×1000，部分 fullPage）与相同 Chrome 上采集。
@@ -113,7 +124,7 @@
 
 - 首页：`verification/verify-live/home-light.png`、`home-dark.png`、`home-light-full.png`
 - 书库 / 排行榜：`catalog-light.png`、`ranking-light.png`
-- Tags / 书评：`tags-light.png`、`reviews-book-light.png`
+- Tags / 书评：`tags-light.png`、`tags-result-light.png`、`reviews-book-light.png`
 - 书籍 / 目录：`book-light.png`、`toc-light.png`
 - 阅读器：`reader-light.png`、`reader-panel-light.png`、`reader-mid-light.png`
 - 插图灯箱：`illust-lightbox.png`
@@ -154,6 +165,7 @@ Chrome 127+ 在 Windows 上使用 **App-Bound Encryption (v20)** 加密 Cookie�
 5. **恢复阅读位置后工具栏被藏起来**：位置恢复造成的滚动被当成「向下滚动」。现在恢复期间不自动收起工具栏，并加了 `恢复阅读位置时工具栏保持可见` 断言。
 6. **广告拦截的验证口径**：`performance.getEntriesByType('resource')` 会保留被拦截请求的 0 字节时间线条目，不能据此判定「没拦住」。改为监听 `requestfailed`，确认广告 / 统计请求均为 `net::ERR_BLOCKED_BY_CLIENT`，并核对 `transferSize` 为 0。
 7. **分页时相邻列从页边露出**：只用 `.wk-reader-main` 的 `overflow: hidden` 裁剪时，760px 版心外的下一列会从右侧空白区露出来。增加 `.wk-reader-viewport` 作为一页宽的裁剪窗口，并把翻页位移加在内部 `.wk-reader-sheet` 上；复测确认桌面与移动端都只显示一页宽，且无横向溢出。
+8. **Tags 云集点标签没反应**：顶部导航没有放 Tags 云集的入口；更关键的是，标签结果页 `tags.php?t=...` 的路径与标签索引页相同，路由把结果页也当成索引来解析，真实筛选结果被挡住；而且重建页是 UTF-8，直接用原始 href 在 UTF-8 页面里建链会把 GBK / Big5 的中文标签查询串重新编码。现在顶部新增入口，带 `t` 的地址路由到标签结果视图；标签卡片、排序与分页链接都保留浏览器原先解析好的绝对 URL，并兼容原站繁体字段。真实站点已验证点击「校园」后能看到 20 本结果。
 
 ## 6. 复现
 
@@ -161,12 +173,12 @@ Chrome 127+ 在 Windows 上使用 **App-Bound Encryption (v20)** 加密 Cookie�
 pnpm install
 # 本地夹具（登录后页面快照）不随公开仓库发布；需要时请用自己抓取的页面准备 verification/fixtures/
 node tools/verify.mjs                 # 86 项
-node tools/verify-pages.mjs           # 37 项
+node tools/verify-pages.mjs           # 43 项
 node tools/verify-update.mjs          # 16 项，更新检查单元 + Chrome UI
 node tools/verify-reader.mjs          # 21 项，阅读器自定义 / 本地进度 / 翻页
 node tools/verify-links.mjs           # 6 项，悬停无下划线 + 按钮态
 node tools/live-login.mjs             # 仅在验证配置没有登录态时需要；窗口内人工登录一次
-node tools/verify-live.mjs            # 27 项，真实站点
+node tools/verify-live.mjs            # 28 项，真实站点
 node tools/verify-update-live.mjs     # 7 项；需要真实仓库已有带 zip 的 Release
 node tools/capture-baseline.mjs       # 原站基线截图
 ```

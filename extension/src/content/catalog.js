@@ -19,7 +19,13 @@
     anime: '已动画化的作品',
   };
 
+  function isTagResultsPath() {
+    return /^(?:\/modules\/article)?\/tags\.php$/i.test(location.pathname) && /[?&]t=[^&]/i.test(location.search);
+  }
+
   function catalogType() {
+    // 标签结果页：/tags.php?t=...；空的 ?t= 仍然是 Tags 云集索引，由 tags.js 负责。
+    if (isTagResultsPath()) return 'tag';
     if (/^\/modules\/article\/articlelist\.php$/i.test(location.pathname)) return 'library';
     if (/^\/modules\/article\/toplist\.php$/i.test(location.pathname)) return 'ranking';
     return '';
@@ -65,7 +71,7 @@
       for (const p of Array.from(root.querySelectorAll('p'))) {
         const line = clean(p.textContent);
         if (/^作者\s*[:：]/.test(line)) {
-          const match = line.match(/^作者\s*[:：]\s*(.*?)\s*\/\s*分类\s*[:：]\s*(.*)$/);
+          const match = line.match(/^作者\s*[:：]\s*(.*?)\s*\/\s*分[类類]\s*[:：]\s*(.*)$/);
           if (match) {
             author = match[1].trim();
             category = match[2].trim();
@@ -75,9 +81,9 @@
         } else if (/^更新\s*[:：]/.test(line)) {
           const parts = line.replace(/^更新\s*[:：]\s*/, '').split('/').map((part) => part.trim()).filter(Boolean);
           for (const part of parts) {
-            if (/^字数\s*[:：]/.test(part)) length = part.replace(/^字数\s*[:：]\s*/, '');
+            if (/^字[数數]\s*[:：]/.test(part)) length = part.replace(/^字[数數]\s*[:：]\s*/, '');
             else if (/^\d{4}-\d{1,2}-\d{1,2}/.test(part)) updated = part;
-            else if (part === '已动画化') continue;
+            else if (/^已[动動][画畫]化$/.test(part)) continue;
             else if (part) status = part;
           }
         } else if (/^Tags\s*[:：]/i.test(line)) {
@@ -86,20 +92,41 @@
             .split(/[\s,，]+/)
             .map((tag) => tag.trim())
             .filter(Boolean);
-        } else if (/^简介\s*[:：]/.test(line)) {
-          intro = line.replace(/^简介\s*[:：]\s*/, '').trim();
+        } else if (/^[简簡][介]\s*[:：]/.test(line)) {
+          intro = line.replace(/^[简簡][介]\s*[:：]\s*/, '').trim();
         }
       }
-      const animated = /已动画化/.test(clean(root.textContent));
+      const animated = /已[动動][画畫]化/.test(clean(root.textContent));
       items.push({ id: idMatch[1], href, title, cover, author, category, updated, length, status, tags, intro, animated });
     }
     return items;
   }
 
   function linkInfo(a) {
-    const href = WK.dom.safeHref(a.getAttribute('href'), '');
+    // a.href 是浏览器按原页面字符集解析好的绝对地址；标签等中文查询串必须保留这个编码。
+    const href = WK.dom.safeHref(a.href || a.getAttribute('href'), '');
     if (!href) return null;
     return { href, label: clean(a.textContent), url: new URL(href) };
+  }
+
+  const TAG_SORTS = [
+    { v: '0', label: '按更新查看' },
+    { v: '1', label: '按热门查看' },
+    { v: '2', label: '只看已完结' },
+    { v: '3', label: '只看动画化' },
+  ];
+
+  function withoutSortParam(url) {
+    return String(url)
+      .replace(/([?&])v=\d+(?=&|$)/i, '$1')
+      .replace(/\?&/, '?')
+      .replace(/&&+/g, '&')
+      .replace(/[?&]$/, '');
+  }
+
+  function withSortParam(url, v) {
+    const base = withoutSortParam(url);
+    return v === '0' ? base : `${base}${base.includes('?') ? '&' : '?'}v=${v}`;
   }
 
   function parseCatalog() {
@@ -121,6 +148,12 @@
       clone.classList.remove('pagelink');
       clone.classList.add('wk-pager');
       clone.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+      // 分页链接可能带中文标签查询串；保留原页面的字符集编码，不要从 UTF-8 页面重编码。
+      const sourceAnchors = Array.from(source.querySelectorAll('a'));
+      const cloneAnchors = Array.from(clone.querySelectorAll('a'));
+      sourceAnchors.forEach((anchor, index) => {
+        if (cloneAnchors[index]) cloneAnchors[index].setAttribute('href', anchor.href || anchor.getAttribute('href') || '#');
+      });
       return clone;
     })();
     const pageStats = (() => {
@@ -205,6 +238,22 @@
         categories: categoryLinks.map((option) => ({ ...option, active: (option.url.searchParams.get('class') || '') === currentClass })),
         initials: initialLinks.map((option) => ({ ...option, active: (option.url.searchParams.get('initial') || '') === currentInitial })),
         full: fullHref ? { href: fullHref, active: isFull, label: '完结全本' } : null,
+      };
+    } else if (type === 'tag') {
+      kicker = 'Tags 云集';
+      const rawCaption = clean(content.querySelector('table.grid caption')?.textContent);
+      const tagName = (rawCaption.match(/^Tags含有\s*(.+?)\s*的[轻輕]小说/i) || [])[1]?.trim() || '';
+      title = tagName || rawCaption || '标签结果';
+      subtitle = tagName ? `包含「${tagName}」标签的轻小说` : '按标签筛选的轻小说';
+      activeSort = (location.search.match(/[?&]v=(\d+)/i) || [])[1] || '0';
+      // 直接基于当前 href 增删 v 参数，避免 URL 解析器把 GBK / Big5 的标签查询串重编码。
+      const sorts = TAG_SORTS.map((option) => {
+        const href = withSortParam(location.href, option.v);
+        return { href, label: option.label, sort: option.v, url: new URL(href) };
+      });
+      filters = {
+        kind: 'tag',
+        sorts: sorts.map((option) => ({ ...option, active: option.sort === activeSort })),
       };
     } else {
       kicker = 'Ranking';

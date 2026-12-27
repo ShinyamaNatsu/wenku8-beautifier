@@ -12,6 +12,7 @@
 - PASS 书库分页与无溢出 — 第 1 / 226 页
 - PASS 排行榜重写与排序芯片 — {"title":"轻小说总排行榜","cards":20,"pills":13,"active":"总排行榜","overflow":0}
 - PASS Tags 页重写 — {"title":"Tags 云集","groups":5,"chips":49,"guideForm":"Tags 使用说明与释义","overflow":0}
+- PASS 真实标签点击进入结果页 — {"firstTag":{"label":"校园","href":"https://www.wenku8.net/modules/article/tags.php?t=%D0%A3%D4%B0"},"url":"https://www.wenku8.net/modules/article/tags.php?t=%D0%A3%D4%B0","tagsPage":false,"catalogPage":true,"title":"校园","cards":20,"pills":4,"active":"按更新查看","navActive":"Tags 云集","overflow":0}
 - PASS 书籍书评页重写并保留发帖表单 — {"title":"书评与吐槽","rows":20,"formInApp":true,"titleInput":true,"content":true,"submit":true,"pager":14,"overflow":0}
 - PASS 书籍页重写（封面/标签/推荐/书评） — {"cls":"wk-rebuilt","title":"败北女角太多了！(败犬女主太多了！)","tags":6,"related":9,"reviews":5,"coverOk":true,"userShown":true,"oldVisible":false,"overflow":0}
 - PASS 书籍页旧头部隐藏且无溢出 — overflow=0px

@@ -141,6 +141,27 @@ try {
   check('Tags 页重写', tags.title === 'Tags 云集' && tags.groups >= 5 && tags.chips >= 35 && tags.guideForm.includes('说明') && tags.overflow <= 1, JSON.stringify(tags));
   await shot(page, OUT, 'tags-light.png');
 
+  const firstTag = await page.$eval('.wk-tag-chip', (el) => ({ label: el.textContent.trim(), href: el.getAttribute('href') || '' }));
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null),
+    page.click('.wk-tag-chip'),
+  ]);
+  await page.waitForFunction(() => Boolean(document.querySelector('.wk-catalog-page')), { timeout: 8000 }).catch(() => {});
+  await delay(350);
+  const tagResult = await page.evaluate(() => ({
+    url: location.href,
+    tagsPage: Boolean(document.querySelector('.wk-tags-page')),
+    catalogPage: Boolean(document.querySelector('.wk-catalog-page')),
+    title: document.querySelector('.wk-catalog-title')?.textContent.trim() || '',
+    cards: document.querySelectorAll('.wk-cat-card').length,
+    pills: document.querySelectorAll('.wk-filter-pill').length,
+    active: document.querySelector('.wk-filter-pill.is-active')?.textContent.trim() || '',
+    navActive: document.querySelector('.wk-nav-link.is-active')?.textContent.trim() || '',
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  check('真实标签点击进入结果页', tagResult.catalogPage && !tagResult.tagsPage && tagResult.title === firstTag.label && tagResult.cards >= 3 && tagResult.pills >= 4 && tagResult.active === '按更新查看' && tagResult.navActive === 'Tags 云集' && tagResult.overflow <= 1, JSON.stringify({ firstTag, ...tagResult }));
+  await shot(page, OUT, 'tags-result-light.png');
+
   await visit(page, '/modules/article/reviews.php?aid=3057');
   const reviews = await page.evaluate(() => {
     const form = document.querySelector('.wk-reply-card');

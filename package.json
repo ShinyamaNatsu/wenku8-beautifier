@@ -1,6 +1,6 @@
 {
   "name": "wenku8-beautifier",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "纸间 · 轻小说文库美化扩展：全站界面重写、深色模式与沉浸阅读器",
   "type": "module",

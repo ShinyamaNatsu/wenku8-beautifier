@@ -20,7 +20,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 原站是十几年前的表格式页面：信息拥挤、广告抢眼、没有深色模式，长篇正文的排版也不适合久读。纸间把页面结构和视觉体系整个重排，重点是四件事：
 
-- **界面**：暖纸 / 墨色 / 潮汐绿的编辑设计体系，衬线标题 + 克制留白，去掉原站导航、横幅广告与统计脚本；首页、书库、榜单、书评、书籍详情、目录、阅读器统一设计语言。超链接不使用下划线，悬停时以圆角按钮态呈现；作者、目录侧栏等行动链接直接做成按钮。
+- **界面**：暖纸 / 墨色 / 潮汐绿的编辑设计体系，衬线标题 + 克制留白，去掉原站导航、横幅广告与统计脚本；首页、书库、榜单、Tags、书评、书籍详情、目录、阅读器统一设计语言。超链接不使用下划线，悬停时以圆角按钮态呈现；作者、目录侧栏等行动链接直接做成按钮。
 - **深色模式**：跟随系统 / 浅色 / 深色三档，全站即时切换，不刷新页面；阅读器另有纸白、暖黄、护眼、夜间四种纸张主题。
 - **阅读器**：真正为长文阅读做的版面——可调字号、行高、字距、字重、版心宽度、段落间距、字体（宋体 / 黑体 / 楷体）、首行缩进与缩进量、两端对齐；支持滚动阅读与左右分页，分页可切滑动 / 淡入 / 无动画；自适应工具栏（可关闭自动隐藏）、进度条、`← →` 翻页、插图灯箱。章节阅读位置、百分比与翻页页码都保存在本机，刷新或下次打开会回到上次位置；目录和书页会显示逐章已读百分比。
 - **清爽**：用 declarativeNetRequest 在网络层拦掉站点广告脚本、百度统计、Clarity 与广告跳转域名，同时在 DOM 层移除广告位。
@@ -33,7 +33,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 1. 打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
 2. 打开右上角「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.2.2.zip` 后选择解压出的文件夹）。
+3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.2.3.zip` 后选择解压出的文件夹）。
 4. 正常登录 `www.wenku8.net`。扩展沿用当前站点的登录态，不接触账号密码。
 
 > 如果已经开着文库页面，安装后刷新一次即可。
@@ -45,6 +45,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 | 工具栏按钮 | 全站开关、主题（自动 / 浅色 / 深色）、阅读器速调（字号 / 行高 / 字体） |
 | 顶栏 `Aa` | 打开阅读设置面板；`Esc` 关闭 |
 | 阅读器 | 滚动模式 `←` `→` 上一章 / 下一章；左右分页模式 `←` `→` / `PageUp` `PageDown` / 空格 / 触摸左右滑动翻页，页边按钮也可翻页；滚动时顶栏与底栏自动收起（可在设置中关闭），向上滚动或移到顶部恢复 |
+| 顶栏 `Tags 云集` | 进入标签云；点击任意标签后，可按更新 / 热门 / 完结 / 动画化查看该标签下的作品 |
 | 顶栏搜索 | 点击搜索图标，或按 `/`、`Ctrl+K`；支持书名 / 作者，提交到原站 `/so.php` |
 | 目录页 | 展开 / 收起卷、章节搜索、全部展开、全部收起；上次读到的章节自动展开并标记 |
 | 插图 | 点击插图打开灯箱，再点图片放大，`Esc` 关闭 |
@@ -74,7 +75,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 - 书库列表（分类 / 首字母 / 完结筛选、分页、跳页）
 - 总排行榜等全部榜单页（排序芯片）
 - 热度排名页
-- Tags 云集（标签云 + 折叠使用说明与释义）
+- Tags 云集（标签云 + 折叠使用说明与释义）与标签筛选结果（按更新 / 热门 / 完结 / 动画化）
 - 书评吐槽列表
 - 书籍书评页（保留发表书评表单与 UBB 编辑器）
 - 书籍详情页（封面、元信息、标签、简介、下载、最新章、书评、相关推荐、继续阅读）
@@ -98,7 +99,7 @@ pnpm install            # 仅测试工具需要，扩展本身没有依赖
 
 # 本地真实页面夹具回归（夹具含登录后页面快照，不在公开仓库中）
 node tools/verify.mjs        # 核心流程 / 阅读器 / 弹窗 / 开关，86 项
-node tools/verify-pages.mjs  # 首页 / 书库 / 榜单 / Tags / 书评，37 项
+node tools/verify-pages.mjs  # 首页 / 书库 / 榜单 / Tags / Tag 结果 / 书评，43 项
 
 # 阅读器自定义 / 本地章节进度 / 翻页样式（独立 reader-profile）
 node tools/verify-reader.mjs
@@ -111,7 +112,7 @@ node tools/verify-update.mjs
 
 # 真实站点验收：在独立验证窗口登录一次后再跑
 node tools/live-login.mjs
-node tools/verify-live.mjs   # 真实站点 + 真实 Chrome，27 项
+node tools/verify-live.mjs   # 真实站点 + 真实 Chrome，28 项
 
 # 真实 GitHub Release 更新链路（需先发布带 zip 资产的 Release）
 node tools/verify-update-live.mjs
@@ -150,14 +151,14 @@ docs/                     说明与脱敏预览图
 | 套件 | 结果 | 报告 |
 | --- | --- | --- |
 | 核心流程（本地真实页面夹具） | 86 / 86 通过 | [verification/verify-local/results.md](verification/verify-local/results.md) |
-| 登录后页面（本地真实页面夹具） | 37 / 37 通过 | [verification/verify-pages/results.md](verification/verify-pages/results.md) |
-| 真实站点（Chrome + 已登录） | 27 / 27 通过 | [verification/verify-live/results.md](verification/verify-live/results.md) |
+| 登录后页面（本地真实页面夹具） | 43 / 43 通过 | [verification/verify-pages/results.md](verification/verify-pages/results.md) |
+| 真实站点（Chrome + 已登录） | 28 / 28 通过 | [verification/verify-live/results.md](verification/verify-live/results.md) |
 | GitHub Releases 更新检查（单元 + Chrome） | 16 / 16 通过 | [verification/verify-update/results.md](verification/verify-update/results.md) |
 | 真实更新链路（旧版本 0.1.0 → 最新 v0.2.2） | 7 / 7 通过 | [verification/verify-update-live/results.md](verification/verify-update-live/results.md) |
 | 阅读器自定义 / 本地进度 / 翻页样式 | 21 / 21 通过 | [verification/verify-reader/results.md](verification/verify-reader/results.md) |
 | 链接按钮化（悬停无下划线） | 6 / 6 通过 | [verification/verify-links/results.md](verification/verify-links/results.md) |
 
-真实站点验收覆盖：登录态首页、书库、排行榜、Tags、书籍书评页、书籍详情、目录、文本章节、插图章节、真实阅读设置、深色模式、广告拦截，以及 0 横向溢出。原站基线截图保存在本地 `verification/baseline-live/`，因含登录后页面，不随公开仓库发布。
+真实站点验收覆盖：登录态首页、书库、排行榜、Tags（含点击标签进入筛选结果）、书籍书评页、书籍详情、目录、文本章节、插图章节、真实阅读设置、深色模式、广告拦截，以及 0 横向溢出。原站基线截图保存在本地 `verification/baseline-live/`，因含登录后页面，不随公开仓库发布。
 
 ## 已知边界
 

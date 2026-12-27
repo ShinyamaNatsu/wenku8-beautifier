@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-27T13:19:03.019Z",
+  "at": "2026-12-27T16:00:46.169Z",
   "failures": 0,
   "rateLimited": false,
   "results": [
@@ -62,6 +62,11 @@
       "name": "Tags 页重写",
       "pass": true,
       "detail": "{\"title\":\"Tags 云集\",\"groups\":5,\"chips\":49,\"guideForm\":\"Tags 使用说明与释义\",\"overflow\":0}"
+    },
+    {
+      "name": "真实标签点击进入结果页",
+      "pass": true,
+      "detail": "{\"firstTag\":{\"label\":\"校园\",\"href\":\"https://www.wenku8.net/modules/article/tags.php?t=%D0%A3%D4%B0\"},\"url\":\"https://www.wenku8.net/modules/article/tags.php?t=%D0%A3%D4%B0\",\"tagsPage\":false,\"catalogPage\":true,\"title\":\"校园\",\"cards\":20,\"pills\":4,\"active\":\"按更新查看\",\"navActive\":\"Tags 云集\",\"overflow\":0}"
     },
     {
       "name": "书籍书评页重写并保留发帖表单",

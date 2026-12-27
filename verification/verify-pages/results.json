@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-27T13:31:07.199Z",
+  "at": "2026-12-27T15:49:28.071Z",
   "failures": 0,
   "results": [
     {
@@ -121,6 +121,36 @@
       "name": "Tags 页无横向溢出",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "顶部导航含 Tags 云集入口",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "找到「校园」标签入口",
+      "pass": true,
+      "detail": "https://www.wenku8.net/modules/article/tags.php?t=%E6%A0%A1%E5%9B%AD"
+    },
+    {
+      "name": "点击标签进入标签结果页",
+      "pass": true,
+      "detail": "{\"url\":\"https://www.wenku8.net/modules/article/tags.php?t=%E6%A0%A1%E5%9B%AD\",\"title\":\"校园\",\"kicker\":\"Tags 云集\",\"sub\":\"包含「校园」标签的轻小说\"}"
+    },
+    {
+      "name": "标签结果卡片与排序栏",
+      "pass": true,
+      "detail": "4 本 / 按更新查看 / 按热门查看 / 只看已完结 / 只看动画化 / active=按更新查看"
+    },
+    {
+      "name": "标签结果页无横向溢出",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "标签结果排序切换",
+      "pass": true,
+      "detail": "{\"url\":\"https://www.wenku8.net/modules/article/tags.php?t=%E6%A0%A1%E5%9B%AD&v=1\",\"cards\":4,\"active\":\"按热门查看\",\"pills\":4}"
     },
     {
       "name": "书评列表重写与筛选标签",

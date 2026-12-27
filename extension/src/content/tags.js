@@ -12,7 +12,7 @@
     const groups = [];
     for (const block of Array.from(document.querySelectorAll('.block'))) {
       const title = clean(block.querySelector('.blocktitle')?.textContent);
-      if (!/Tags云集/i.test(title)) continue;
+      if (!/Tags[云雲]集/i.test(title)) continue;
       const list = block.querySelector('.ultops, .blockcontent');
       if (!list) continue;
       let current = null;
@@ -20,7 +20,7 @@
         const anchors = Array.from(li.querySelectorAll('a[href*="tags.php?t="]'));
         if (!anchors.length) {
           const label = clean(li.textContent);
-          if (label && /Tags|属性/.test(label)) {
+          if (label && /Tags|属性|屬性/.test(label)) {
             current = { label: label.replace(/\s*Tags[:：]?\s*$/i, '').trim(), tags: [] };
             groups.push(current);
           }
@@ -32,7 +32,9 @@
         }
         for (const a of anchors) {
           const name = clean(a.textContent);
-          const href = WK.dom.safeHref(a.getAttribute('href'), '');
+          // 使用浏览器已经解析好的绝对 URL：站点可能用 GBK / Big5 编码中文标签，
+          // 若拿原始 href 文案在 UTF-8 的纸间页面里重新建链，会把标签名按 UTF-8 发送。
+          const href = WK.dom.safeHref(a.href || a.getAttribute('href'), '');
           if (name && href && !current.tags.some((tag) => tag.name === name)) current.tags.push({ name, href });
         }
       }

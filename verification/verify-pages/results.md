@@ -24,6 +24,12 @@
 - PASS Tags 使用说明默认折叠 — 26 条释义
 - PASS Tags 使用说明可展开
 - PASS Tags 页无横向溢出
+- PASS 顶部导航含 Tags 云集入口
+- PASS 找到「校园」标签入口 — https://www.wenku8.net/modules/article/tags.php?t=%E6%A0%A1%E5%9B%AD
+- PASS 点击标签进入标签结果页 — {"url":"https://www.wenku8.net/modules/article/tags.php?t=%E6%A0%A1%E5%9B%AD","title":"校园","kicker":"Tags 云集","sub":"包含「校园」标签的轻小说"}
+- PASS 标签结果卡片与排序栏 — 4 本 / 按更新查看 / 按热门查看 / 只看已完结 / 只看动画化 / active=按更新查看
+- PASS 标签结果页无横向溢出 — overflow=0px
+- PASS 标签结果排序切换 — {"url":"https://www.wenku8.net/modules/article/tags.php?t=%E6%A0%A1%E5%9B%AD&v=1","cards":4,"active":"按热门查看","pills":4}
 - PASS 书评列表重写与筛选标签 — {"rows":20,"tabs":["全部吐槽","最新回帖","我的吐槽"]}
 - PASS 书评统计格式与分页 — 76 回复 · 277460 查看
 - PASS 书评列表无横向溢出
