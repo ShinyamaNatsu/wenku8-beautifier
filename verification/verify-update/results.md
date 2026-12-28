@@ -6,9 +6,9 @@
 - PASS 相同版本不提示更新
 - PASS 只接受本仓库的 Release / 资产链接 — {"html":"","zip":""}
 - PASS 说明提取去掉常见 Markdown 标记并限制长度
-- PASS 后台检查完成并写入更新状态（真实 GitHub API） — {"latest":"0.2.2","noRelease":false,"current":"0.2.3"}
+- PASS 后台检查完成并写入更新状态（真实 GitHub API） — {"latest":"0.2.3","noRelease":false,"current":"0.2.3"}
 - PASS 后台已注册 12 小时更新检查定时器 — {"name":"wk8-update-check","periodInMinutes":720}
-- PASS 无新版本时弹窗显示已是最新版本 — 已是最新版本 v0.2.2
+- PASS 无新版本时弹窗显示已是最新版本 — 已是最新版本 v0.2.3
 - PASS 扩展 manifest 版本与 package.json 一致 — 0.2.3 == 0.2.3
 - PASS 弹窗底部版本号从 manifest 动态读取
 - PASS 弹窗显示发现新版本 — 发现新版本 v9.9.9

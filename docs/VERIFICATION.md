@@ -14,7 +14,7 @@
 | `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、书库、排行榜、热度、Tags、Tag 结果、书评） | **43 / 43 通过** | 0 | `verification/verify-pages/results.md` |
 | `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **28 / 28 通过** | 0 | `verification/verify-live/results.md` |
 | `tools/verify-update.mjs` | Node 单元 + 真实 Chrome + 全新 profile；通过真实 GitHub API 取 latest release，并注入可控版本状态测弹窗与页面提示 | **16 / 16 通过** | 0 | `verification/verify-update/results.md` |
-| `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.2 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
+| `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.3 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
 | `tools/verify-reader.mjs` | 真实 Chrome + 本地真实页面夹具 + 独立 `reader-profile`（不共享登录态与既有进度） | **21 / 21 通过** | 0 | `verification/verify-reader/results.md` |
 | `tools/verify-links.mjs` | 真实 Chrome + 本地真实页面夹具 + 合成通用外壳页（登录 / 作者 / 目录侧链 / 旧表格书链；深色主题） | **6 / 6 通过** | 0 | `verification/verify-links/results.md` |
 | `tools/capture-baseline.mjs` | 真实 Chrome、不加载扩展、真实站点（已登录） | 完成 5 页基线 | 0 | `verification/baseline-live/summary.json` |
@@ -54,7 +54,7 @@
 对应验收：
 
 - `tools/verify-update.mjs`（16 项）：版本解析 / 比较、Release 规范化、恶意链接丢弃、Markdown 清理；真实 Chrome 中后台真连 GitHub API、注册 12 小时 alarm、无新版本提示、注入假版本 v9.9.9 验证弹窗与页面头部标记、错误状态、清空测试状态等。
-- `tools/verify-update-live.mjs`（7 项）：读取真实 latest release（v0.2.2），临时把扩展副本的 manifest 版本改回 0.1.0 并在全新 profile 中加载，验证后台真的拉到 v0.2.2、弹窗显示「发现新版本 v0.2.2」与对应 zip 下载链接。
+- `tools/verify-update-live.mjs`（7 项）：读取真实 latest release（v0.2.3），临时把扩展副本的 manifest 版本改回 0.1.0 并在全新 profile 中加载，验证后台真的拉到 v0.2.3、弹窗显示「发现新版本 v0.2.3」与对应 zip 下载链接。
 - 证据截图（本地）：`verification/verify-update/popup-update-light.png`、`verification/verify-update/page-update-chip.png`、`verification/verify-update-live/popup-real-update.png`。
 
 ## 2.2 链接按钮化
