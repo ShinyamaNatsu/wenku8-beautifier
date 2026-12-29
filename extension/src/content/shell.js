@@ -10,6 +10,11 @@
 
   const NAV = [
     { label: '首页', path: '/index.php', test: (p) => p === '/' || p === '/index.php' },
+    {
+      label: '书架',
+      path: '/modules/article/bookcase.php',
+      test: (p) => /^(?:\/modules\/article)?\/bookcase\.php$/i.test(p),
+    },
     { label: '书库', path: '/modules/article/articlelist.php', test: (p) => p === '/modules/article/articlelist.php' },
     {
       label: '排行',
@@ -270,6 +275,24 @@
           item.label
         )
       );
+    }
+    if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+      let navRaf = 0;
+      nav.addEventListener('pointermove', (event) => {
+        const rect = nav.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        window.cancelAnimationFrame(navRaf);
+        navRaf = window.requestAnimationFrame(() => {
+          nav.style.setProperty('--wk-nav-x', `${x}px`);
+          nav.style.setProperty('--wk-nav-y', `${y}px`);
+          nav.classList.add('is-glowing');
+        });
+      });
+      nav.addEventListener('pointerleave', () => {
+        window.cancelAnimationFrame(navRaf);
+        nav.classList.remove('is-glowing');
+      });
     }
     inner.append(nav);
 

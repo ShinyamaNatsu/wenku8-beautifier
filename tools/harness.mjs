@@ -191,6 +191,9 @@ function fixtureFor(url) {
     // 带 t 的是某个标签的筛选结果页，与 Tags 云集索引页是两种布局。
     return u.searchParams.get('t') ? 'tags-result-live.html' : 'tags-live.html';
   }
+  if (p === '/modules/article/bookcase.php' || p === '/bookcase.php') {
+    return u.searchParams.get('classid') === '1' ? 'bookcase-empty-live.html' : 'bookcase-live.html';
+  }
   if (p === '/modules/article/reviewslist.php') return 'reviewslist-live.html';
   if (p === '/modules/article/reviews.php') return 'reviews-book-live.html';
   return null;

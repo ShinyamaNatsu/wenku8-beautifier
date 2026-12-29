@@ -1,0 +1,69 @@
+{
+  "at": "2026-12-29T10:31:09.213Z",
+  "failures": 0,
+  "results": [
+    {
+      "name": "书架页面重建、导航高亮与 32 本书分组",
+      "pass": true,
+      "detail": "{\"page\":true,\"navActive\":\"书架\",\"books\":32,\"rows\":2,\"groups\":[\"默认书架\",\"第1组书架\",\"第2组书架\",\"第3组书架\",\"第4组书架\",\"第5组书架\"],\"overflow\":0}"
+    },
+    {
+      "name": "首位书籍自动选中并吸附到展示区",
+      "pass": true,
+      "detail": "{\"title\":\"败北女角太多了！(败犬女主太多了！)\",\"cover\":\"https://img.wenku8.com/image/3/3057/3057s.jpg\",\"read\":\"https://www.wenku8.net/modules/article/readbookcase.php?aid=3057&bid=9000000&cid=100000\",\"detail\":\"https://www.wenku8.net/book/3057.htm\"}"
+    },
+    {
+      "name": "悬停书脊触发选中与 3D 吸附",
+      "pass": true,
+      "detail": "{\"selectedIndex\":4,\"title\":\"崩坏世界的魔杖匠人\",\"expectedTitle\":\"崩坏世界的魔杖匠人\",\"selectedCount\":1,\"selectedTransform\":\"matrix3d(0.995015, 0, 0.0997249, -7.0464e-05, 0, 1, 0, 0, -0.0997249, 0, 0.995015, -0.000703062, 0, -6.35926, 11.4467, 0.991912)\",\"flying\":1,\"meta\":\"Selected05 / 32崩坏世界的魔杖匠人作者 · 虚渊玄连载中更新 26-08-10最新章节 · 第5章继续阅读书籍详情\",\"overflow\":0}"
+    },
+    {
+      "name": "展示封面随指针 3D 倾斜",
+      "pass": true,
+      "detail": "{\"tiltX\":\"3.1200001466878646deg\",\"tiltY\":\"4.480000205359762deg\",\"tilting\":true}"
+    },
+    {
+      "name": "书脊方向键切换选中与焦点",
+      "pass": true,
+      "detail": "{\"selectedIndex\":5,\"title\":\"我是不才恶女～雏宫蝶鼠互换传～(恶女不才，请多关照！／虽然我是不完美恶女)\",\"expectedTitle\":\"我是不才恶女～雏宫蝶鼠互换传～(恶女不才，请多关照！／虽然我是不完美恶女)\",\"focusedIndex\":5}"
+    },
+    {
+      "name": "进入整理模式：勾选框、批量操作栏与禁用确认",
+      "pass": true,
+      "detail": "{\"barHidden\":false,\"cabManage\":true,\"roles\":[\"checkbox\",\"checkbox\"],\"applyDisabled\":true,\"count\":\"已选 0 本\"}"
+    },
+    {
+      "name": "点选书籍勾选后退出整理模式并恢复浏览态",
+      "pass": true,
+      "detail": "{\"manageChecked\":{\"checked\":1,\"count\":\"已选 1 本\",\"applyDisabled\":false,\"ariaChecked\":\"true\"},\"manageOff\":{\"barHidden\":true,\"cabManage\":false,\"checked\":0,\"roles\":[{\"role\":null,\"pressed\":\"false\"},{\"role\":null,\"pressed\":\"false\"}]}}"
+    },
+    {
+      "name": "分组切换进入空书架状态",
+      "pass": true,
+      "detail": "{\"books\":0,\"emptyText\":\"这一层还空着去书库挑一本，或切换到别的分组看看。去书库逛逛\",\"activeGroup\":\"第1组书架\",\"manage\":false,\"navActive\":\"书架\",\"overflow\":0}"
+    },
+    {
+      "name": "导航栏指针追光生效",
+      "pass": true,
+      "detail": "{\"glowing\":true,\"opacity\":\"1\",\"navX\":\"182.30410766601562px\"}"
+    },
+    {
+      "name": "移动端书架不溢出且书层内部横向滚动",
+      "pass": true,
+      "detail": "{\"overflow\":0,\"books\":32,\"rowScrollable\":true,\"stageWidth\":300,\"viewport\":390}"
+    },
+    {
+      "name": "书架支持深色主题且无溢出",
+      "pass": true,
+      "detail": "{\"theme\":\"dark\",\"page\":true,\"titleColor\":\"rgb(232, 228, 218)\",\"overflow\":0}"
+    },
+    {
+      "name": "没有纸间自身的运行时报错",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "diagnostics": [
+    "[pageerror] https://www.wenku8.net/login.php :: ReferenceError: translateInitilization is not defined"
+  ]
+}

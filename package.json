@@ -1,14 +1,15 @@
 {
   "name": "wenku8-beautifier",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "description": "纸间 · 轻小说文库美化扩展：全站界面重写、深色模式与沉浸阅读器",
   "type": "module",
   "scripts": {
     "icons": "python tools/make_icons.py",
     "fixtures": "node tools/make-fixtures.mjs",
-    "verify": "node tools/verify.mjs && node tools/verify-pages.mjs && node tools/verify-update.mjs && node tools/verify-reader.mjs && node tools/verify-links.mjs",
+    "verify": "node tools/verify.mjs && node tools/verify-pages.mjs && node tools/verify-shelf.mjs && node tools/verify-update.mjs && node tools/verify-reader.mjs && node tools/verify-links.mjs",
     "verify:reader": "node tools/verify-reader.mjs",
+    "verify:shelf": "node tools/verify-shelf.mjs",
     "verify:live": "node tools/verify-live.mjs",
     "verify:update-live": "node tools/verify-update-live.mjs",
     "baseline": "node tools/capture-baseline.mjs",

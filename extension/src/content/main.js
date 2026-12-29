@@ -87,6 +87,10 @@
           WK.reviews.mount(settings);
           return;
         }
+        if (WK.bookcase && WK.bookcase.isBookcasePath()) {
+          WK.bookcase.mount(settings);
+          return;
+        }
         if (WK.home.isHomePath()) {
           WK.home.mount(settings);
           return;

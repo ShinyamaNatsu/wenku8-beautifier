@@ -112,7 +112,7 @@ try {
 
   // 通用外壳页（旧表格页面）：悬停给圆角按钮底板，不出现下划线
   const genericPage = await newPage(browser);
-  const genericUrl = `${BASE}/modules/article/bookcase.php`;
+  const genericUrl = `${BASE}/other/help.php`;
   await genericPage.setRequestInterception(true);
   genericPage.on('request', async (request) => {
     try {
@@ -150,7 +150,7 @@ try {
     genericHover.textDecorationLine === 'none' && genericHover.backgroundColor !== 'rgba(0, 0, 0, 0)' && genericHover.borderRadius === '8px' && genericHover.boxShadow !== 'none',
     JSON.stringify(genericHover)
   );
-  await shot(genericPage, OUT, 'generic-bookcase-hover.png');
+  await shot(genericPage, OUT, 'generic-help-hover.png');
 
   const ownWarnings = browser.__wkErrors.filter((line) => /\[纸间\]/.test(line));
   check('没有纸间自身的运行时报错', ownWarnings.length === 0, ownWarnings.join(' || '));

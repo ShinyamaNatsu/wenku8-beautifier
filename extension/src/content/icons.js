@@ -20,6 +20,7 @@
     menu: (s) => stroke('<path d="M4 7h16M4 12h16M4 17h16"/>', s),
     arrowLeft: (s) => stroke('<path d="M19 12H5M11 6l-6 6 6 6"/>', s),
     arrowRight: (s) => stroke('<path d="M5 12h14M13 6l6 6-6 6"/>', s),
+    arrowUpRight: (s) => stroke('<path d="M7 17 17 7M9 7h8v8"/>', s),
     arrowUp: (s) => stroke('<path d="M12 19V5M6 11l6-6 6 6"/>', s),
     chevronDown: (s) => stroke('<path d="m6 9 6 6 6-6"/>', s),
     chevronRight: (s) => stroke('<path d="m9 6 6 6-6 6"/>', s),
