@@ -76,7 +76,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 ![更新提示](docs/preview/update.png)
 
-上图是一个临时旧版本（v0.1.0）检测到 v0.2.3 时的真实弹窗。
+上图是一个临时旧版本（v0.1.0）检测到 v0.2.5 时的真实弹窗。
 
 ## 页面覆盖
 
@@ -169,7 +169,7 @@ docs/                     说明与脱敏预览图
 | 我的书架 · 3D 书架 / 吸附 / 整理 / 导航动效 | 12 / 12 通过 | [verification/verify-shelf/results.md](verification/verify-shelf/results.md) |
 | 真实站点（Chrome + 已登录） | 28 / 28 通过 | [verification/verify-live/results.md](verification/verify-live/results.md) |
 | GitHub Releases 更新检查（单元 + Chrome） | 16 / 16 通过 | [verification/verify-update/results.md](verification/verify-update/results.md) |
-| 真实更新链路（旧版本 0.1.0 → 最新 v0.2.3） | 7 / 7 通过 | [verification/verify-update-live/results.md](verification/verify-update-live/results.md) |
+| 真实更新链路（旧版本 0.1.0 → 最新 v0.2.5） | 7 / 7 通过 | [verification/verify-update-live/results.md](verification/verify-update-live/results.md) |
 | 阅读器自定义 / 本地进度 / 翻页样式 | 22 / 22 通过 | [verification/verify-reader/results.md](verification/verify-reader/results.md) |
 | 链接按钮化（悬停无下划线） | 6 / 6 通过 | [verification/verify-links/results.md](verification/verify-links/results.md) |
 
