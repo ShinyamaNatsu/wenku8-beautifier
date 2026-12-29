@@ -1,21 +1,21 @@
-/* 纸间 · 我的书架：拟真 3D 书架与选中吸附 */
+/* 纸间 · 我的书架：现代 3D 书架与真本书翻出吸附 */
 (() => {
   'use strict';
   const WK = (window.WK = window.WK || {});
   const ROW_SIZE = 28;
   const SPINE_COLORS = [
-    { bg: '#315f58', ink: '#f7f1e2', band: '#d6bb7f' },
-    { bg: '#7a4a39', ink: '#fbf0e2', band: '#d8a972' },
-    { bg: '#b18b52', ink: '#241d14', band: '#6b4b27' },
-    { bg: '#2f485a', ink: '#eef0e7', band: '#c9b17b' },
-    { bg: '#5f6d4b', ink: '#f6f0dc', band: '#d9c37e' },
-    { bg: '#6c3040', ink: '#f7e9e2', band: '#dcae82' },
-    { bg: '#ded4bf', ink: '#2a251d', band: '#a98d62' },
-    { bg: '#375c78', ink: '#f1ede0', band: '#d3b27a' },
-    { bg: '#7a6a4f', ink: '#f5eedf', band: '#e1c388' },
-    { bg: '#49615c', ink: '#f1f0e2', band: '#c7b27f' },
-    { bg: '#8c5b50', ink: '#f9efe5', band: '#dec28d' },
-    { bg: '#4c4a6b', ink: '#f3efe8', band: '#d6ba86' },
+    { bg: '#0f766e', ink: '#f0fdfa', band: '#99f6e4' },
+    { bg: '#be123c', ink: '#fff1f2', band: '#fda4af' },
+    { bg: '#c2410c', ink: '#fff7ed', band: '#fdba74' },
+    { bg: '#1d4ed8', ink: '#eff6ff', band: '#93c5fd' },
+    { bg: '#4d7c0f', ink: '#f7fee7', band: '#bef264' },
+    { bg: '#6d28d9', ink: '#f5f3ff', band: '#c4b5fd' },
+    { bg: '#e5e7eb', ink: '#111827', band: '#0f766e' },
+    { bg: '#0e7490', ink: '#ecfeff', band: '#67e8f9' },
+    { bg: '#334155', ink: '#f8fafc', band: '#94a3b8' },
+    { bg: '#047857', ink: '#ecfdf5', band: '#6ee7b7' },
+    { bg: '#9f1239', ink: '#fff1f2', band: '#fecdd3' },
+    { bg: '#eab308', ink: '#1c1917', band: '#a16207' },
   ];
 
   const clean = (value) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
@@ -184,6 +184,8 @@
     let coverImg = null;
     let coverFallbackTitle = null;
     let coverFallbackAuthor = null;
+    let coverBackTitle = null;
+    let coverSpineTitle = null;
     let metaIndex = null;
     let metaTitle = null;
     let metaAuthor = null;
@@ -209,7 +211,7 @@
     heading.append(
       el('span', { class: 'wk-kicker' }, 'My library'),
       el('h1', { class: 'wk-page-title', id: 'wk-shelf-title' }, '我的书架'),
-      el('p', { class: 'wk-page-sub' }, '悬停或点选书脊，抽出一本；打开章节，继续读下去。')
+      el('p', { class: 'wk-page-sub' }, '悬停或点选书脊，3D 翻出封面；打开章节，继续读下去。')
     );
 
     const side = el('div', { class: 'wk-shelf-page-head-side' });
@@ -301,20 +303,40 @@
       return;
     }
 
-    const room = el('section', { class: 'wk-shelf-room', 'aria-label': '拟真书架' });
+    const room = el('section', { class: 'wk-shelf-room', 'aria-label': '3D 书架' });
     cabinet = el('div', { class: 'wk-shelf-cabinet' });
 
     const stage = el('div', { class: 'wk-shelf-stage' });
     const coverScene = el('div', { class: 'wk-shelf-cover-scene' });
     coverFly = el('div', { class: 'wk-shelf-cover-fly' });
     coverTilt = el('div', { class: 'wk-shelf-cover-tilt' });
-    cover = el('div', { class: 'wk-shelf-cover' });
+    cover = el('div', { class: 'wk-shelf-cover wk-book3d' });
     coverImg = el('img', { class: 'wk-shelf-cover-img', alt: '', draggable: 'false', decoding: 'async' });
     const fallback = el('div', { class: 'wk-shelf-cover-fallback', 'aria-hidden': 'true' });
     coverFallbackTitle = el('span', { class: 'wk-shelf-cover-fallback-title' });
     coverFallbackAuthor = el('span', { class: 'wk-shelf-cover-fallback-author' });
     fallback.append(el('span', { class: 'wk-shelf-cover-fallback-brand' }, '纸间'), coverFallbackTitle, coverFallbackAuthor);
-    cover.append(fallback, coverImg, el('span', { class: 'wk-shelf-cover-glare', 'aria-hidden': 'true' }));
+    const coverFront = el(
+      'div',
+      { class: 'wk-book3d-face wk-book3d-front', 'aria-hidden': 'true' },
+      fallback,
+      coverImg,
+      el('span', { class: 'wk-shelf-cover-glare', 'aria-hidden': 'true' })
+    );
+    const coverBack = el('div', { class: 'wk-book3d-face wk-book3d-back', 'aria-hidden': 'true' });
+    coverBackTitle = el('span', { class: 'wk-book3d-back-title' });
+    coverBack.append(el('span', { class: 'wk-book3d-back-brand' }, '纸间'), coverBackTitle);
+    const coverSpine = el('div', { class: 'wk-book3d-face wk-book3d-spine', 'aria-hidden': 'true' });
+    coverSpineTitle = el('span', { class: 'wk-book3d-spine-title' });
+    coverSpine.append(coverSpineTitle);
+    cover.append(
+      coverFront,
+      coverBack,
+      coverSpine,
+      el('div', { class: 'wk-book3d-face wk-book3d-pages', 'aria-hidden': 'true' }),
+      el('div', { class: 'wk-book3d-face wk-book3d-top', 'aria-hidden': 'true' }),
+      el('div', { class: 'wk-book3d-face wk-book3d-bottom', 'aria-hidden': 'true' })
+    );
     coverTilt.append(cover);
     coverFly.append(coverTilt);
     coverScene.append(coverFly);
@@ -383,10 +405,11 @@
 
     function resetTilt() {
       if (!coverTilt || !cover) return;
-      coverTilt.style.setProperty('--wk-tilt-x', '0deg');
-      coverTilt.style.setProperty('--wk-tilt-y', '0deg');
-      cover.style.setProperty('--wk-glare-x', '50%');
-      cover.style.setProperty('--wk-glare-y', '50%');
+      coverTilt.style.removeProperty('--wk-tilt-x');
+      coverTilt.style.removeProperty('--wk-tilt-y');
+      coverTilt.style.removeProperty('--wk-tilt-z');
+      cover.style.removeProperty('--wk-glare-x');
+      cover.style.removeProperty('--wk-glare-y');
       coverTilt.classList.remove('is-tilting');
     }
 
@@ -397,6 +420,8 @@
       cover.style.setProperty('--wk-cover-band', look.color.band);
       coverFallbackTitle.textContent = book.title;
       coverFallbackAuthor.textContent = book.author || '轻小说文库';
+      coverBackTitle.textContent = book.title;
+      coverSpineTitle.textContent = book.primaryTitle || book.title;
       cover.classList.remove('is-loaded');
       cover.classList.add('is-fallback');
       coverImg.alt = `《${book.title}》封面`;
@@ -464,8 +489,8 @@
       });
     }
 
-    function animateSnap(sourceRect) {
-      if (!sourceRect || reduceMotion || !coverTilt || !coverFly) return;
+    function animateSnap() {
+      if (reduceMotion || !coverFly) return;
       if (snapAnimation) {
         try {
           snapAnimation.cancel();
@@ -474,31 +499,33 @@
         }
         snapAnimation = null;
       }
-      const target = coverTilt.getBoundingClientRect();
-      if (!target.width || !target.height || !sourceRect.width) return;
-      const dx = sourceRect.left + sourceRect.width / 2 - (target.left + target.width / 2);
-      const dy = sourceRect.top + sourceRect.height / 2 - (target.top + target.height / 2);
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
       const animation = coverFly.animate(
         [
           {
-            transform: `translate3d(${dx}px, ${dy}px, 0) rotateY(-72deg) rotateX(9deg) scale(0.42)`,
-            opacity: 0.18,
-            filter: 'blur(1.5px)',
+            transform: 'translate3d(0, 22px, -60px) rotateY(78deg) rotateX(6deg) scale(0.9)',
+            opacity: 0.34,
+            offset: 0,
+            easing: 'cubic-bezier(0.25, 0.7, 0.25, 1)',
           },
           {
-            transform: 'translate3d(0, 0, 0) rotateY(4deg) rotateX(-2deg) scale(1.015)',
+            transform: 'translate3d(0, -8px, 40px) rotateY(-16deg) rotateX(-5deg) scale(1.055)',
             opacity: 1,
-            filter: 'blur(0px)',
-            offset: 0.78,
+            offset: 0.58,
+            easing: 'cubic-bezier(0.2, 0.8, 0.25, 1)',
+          },
+          {
+            transform: 'translate3d(0, 0, 12px) rotateY(6deg) rotateX(0deg) scale(1.02)',
+            opacity: 1,
+            offset: 0.8,
+            easing: 'cubic-bezier(0.2, 0.8, 0.25, 1)',
           },
           {
             transform: 'translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1)',
             opacity: 1,
-            filter: 'blur(0px)',
+            offset: 1,
           },
         ],
-        { duration: 720, easing: 'cubic-bezier(0.16, 1.08, 0.3, 1)' }
+        { duration: 880, easing: 'linear' }
       );
       snapAnimation = animation;
       animation.addEventListener('finish', () => {
@@ -518,8 +545,6 @@
         syncBookStates();
         return;
       }
-      let sourceRect = options.sourceRect || null;
-      if (!sourceRect && options.source) sourceRect = options.source.getBoundingClientRect();
       if (snapAnimation) {
         try {
           snapAnimation.cancel();
@@ -531,13 +556,13 @@
       selectedIndex = index;
       applyBook(data.books[index]);
       syncBookStates();
-      if (options.animate !== false) animateSnap(sourceRect);
+      if (options.animate !== false) animateSnap();
     }
 
     function focusBook(index) {
       const button = bookButtons[index];
       if (!button) return;
-      selectBook(index, { source: button });
+      selectBook(index);
       button.focus({ preventScroll: true });
       button.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
@@ -631,8 +656,9 @@
       const rect = coverTilt.getBoundingClientRect();
       const px = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
       const py = Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height)));
-      coverTilt.style.setProperty('--wk-tilt-y', `${(px - 0.5) * 16}deg`);
-      coverTilt.style.setProperty('--wk-tilt-x', `${(0.5 - py) * 12}deg`);
+      coverTilt.style.setProperty('--wk-tilt-y', `${(px - 0.5) * 20}deg`);
+      coverTilt.style.setProperty('--wk-tilt-x', `${(0.5 - py) * 13}deg`);
+      coverTilt.style.setProperty('--wk-tilt-z', '10px');
       cover.style.setProperty('--wk-glare-x', `${px * 100}%`);
       cover.style.setProperty('--wk-glare-y', `${py * 100}%`);
       coverTilt.classList.add('is-tilting');
@@ -665,12 +691,24 @@
       button.addEventListener('pointerenter', (event) => {
         if (managing || event.pointerType !== 'mouse') return;
         preloadCover(data.books[index]);
-        if (selectedIndex !== index) selectBook(index, { source: button });
+        if (selectedIndex !== index) selectBook(index);
+      });
+      button.addEventListener('pointermove', (event) => {
+        if (managing || event.pointerType !== 'mouse') return;
+        const rect = button.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
+        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height)));
+        button.style.setProperty('--wk-spine-ry', `${(x - 0.5) * 12}deg`);
+        button.style.setProperty('--wk-spine-rx', `${(0.5 - y) * 5}deg`);
+      });
+      button.addEventListener('pointerleave', () => {
+        button.style.removeProperty('--wk-spine-ry');
+        button.style.removeProperty('--wk-spine-rx');
       });
       button.addEventListener('focus', () => {
         if (managing) return;
         if (lastPointerTypes[index] === 'touch' || lastPointerTypes[index] === 'pen') return;
-        if (selectedIndex !== index) selectBook(index, { source: button });
+        if (selectedIndex !== index) selectBook(index);
       });
       button.addEventListener('click', () => {
         if (managing) {
@@ -679,7 +717,7 @@
         }
         const touchLike = lastPointerTypes[index] === 'touch' || lastPointerTypes[index] === 'pen';
         if (touchLike && selectedIndex !== index) {
-          selectBook(index, { source: button });
+          selectBook(index);
           return;
         }
         openBook(data.books[index]);

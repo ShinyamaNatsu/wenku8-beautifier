@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "纸间 · 轻小说文库",
   "short_name": "纸间",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "为轻小说文库重做一套安静、克制的阅读界面：全站美化、深色模式与沉浸阅读器。",
   "minimum_chrome_version": "111",
   "icons": {

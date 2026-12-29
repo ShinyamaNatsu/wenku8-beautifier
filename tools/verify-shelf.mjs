@@ -3,7 +3,7 @@ import path from 'node:path';
 import { VERIFY, delay, goto, launch, newPage, openPopup, setSettings, shot, useLocalFixtures } from './harness.mjs';
 
 /**
- * 我的书架：拟真 3D 书架、选中吸附、整理与导航动效回归。
+ * 我的书架：现代 3D 书架、真本书翻出吸附、整理与导航动效回归。
  * 使用合成书架夹具（32 本、两个分组），不包含真实用户书名。
  */
 const OUT = path.join(VERIFY, 'verify-shelf');
@@ -77,9 +77,24 @@ try {
       initial.stageDetail.includes('/book/3057.htm'),
     JSON.stringify({ title: initial.displayedTitle, cover: initial.coverSrc, read: initial.stageRead, detail: initial.stageDetail })
   );
+  const volume = await page.evaluate(() => {
+    const cover = document.querySelector('.wk-shelf-cover');
+    const fly = document.querySelector('.wk-shelf-cover-fly');
+    return {
+      transformStyle: cover ? getComputedStyle(cover).transformStyle : '',
+      faces: Array.from(document.querySelectorAll('.wk-book3d-face')).map((f) => f.className.split(' ').pop()),
+      body: Boolean(document.querySelector('.wk-shelf-cabinet')),
+    };
+  });
+  check(
+    '书本是真 3D 体积（六面，非平面卡片）',
+    volume.transformStyle === 'preserve-3d' &&
+      ['wk-book3d-front', 'wk-book3d-back', 'wk-book3d-spine', 'wk-book3d-pages', 'wk-book3d-top', 'wk-book3d-bottom'].every((name) => volume.faces.includes(name)),
+    JSON.stringify(volume)
+  );
   await shot(page, OUT, 'shelf-light.png', { fullPage: true });
 
-  // 悬停选中：封面从书脊吸附到展示区
+  // 悬停选中：展示区的真 3D 书本绕 Y 轴翻出并吸附
   const books = await page.$$('.wk-shelf-book');
   const target = books[4];
   const targetBox = await target.boundingBox();
@@ -111,12 +126,23 @@ try {
       hovered.overflow <= 1,
     JSON.stringify(hovered)
   );
+  const snap3d = await page.evaluate(() => {
+    const fly = document.querySelector('.wk-shelf-cover-fly');
+    const anim = fly?.getAnimations()[0];
+    const frames = anim?.effect?.getKeyframes?.().map((frame) => frame.transform || '') || [];
+    return { flying: Boolean(anim), first: frames[0] || '', hasFlip: frames.some((frame) => /rotateY\((?:[6-9]\d)deg\)/.test(frame)), lateral: frames[0] ? /translate3d\((?!0px,)/.test(frames[0]) : false };
+  });
+  check(
+    '选中吸附是绕 Y 轴的 3D 翻书动画，不是横向平移',
+    snap3d.flying && snap3d.hasFlip && !snap3d.lateral,
+    JSON.stringify(snap3d)
+  );
   await shot(page, OUT, 'shelf-hover.png', { fullPage: true });
 
   // 封面跟随指针的 3D 倾斜
   const cover = await page.$('.wk-shelf-cover-tilt');
   const coverBox = await cover.boundingBox();
-  await page.mouse.move(coverBox.x + coverBox.width * 0.78, coverBox.y + coverBox.height * 0.24);
+  await page.mouse.move(coverBox.x + coverBox.width * 0.9, coverBox.y + coverBox.height * 0.12);
   await delay(180);
   const tilt = await page.evaluate(() => {
     const node = document.querySelector('.wk-shelf-cover-tilt');
@@ -131,6 +157,7 @@ try {
     tilt.tilting && tilt.tiltX !== '' && tilt.tiltY !== '' && tilt.tiltX !== '0deg' && tilt.tiltY !== '0deg',
     JSON.stringify(tilt)
   );
+  await shot(page, OUT, 'shelf-tilt.png', { fullPage: true });
 
   // 方向键在书脊间移动选中
   await page.focus('.wk-shelf-book.is-selected');

@@ -2,7 +2,7 @@
 
 > 把轻小说文库，重新排成一本书。
 
-给 [轻小说文库（wenku8.net）](https://www.wenku8.net/index.php) 做的一套 Chrome / Edge 扩展：**全站界面重写 + 深色模式 + 沉浸式阅读器 + 本地阅读足迹 + 拟真书架**。不改站点后端、不搬运内容，只是一个安静、克制的界面层。
+给 [轻小说文库（wenku8.net）](https://www.wenku8.net/index.php) 做的一套 Chrome / Edge 扩展：**全站界面重写 + 深色模式 + 沉浸式阅读器 + 本地阅读足迹 + 现代 3D 书架**。不改站点后端、不搬运内容，只是一个安静、克制的界面层。
 
 GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
@@ -22,7 +22,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 ![我的书架](docs/preview/shelf.png)
 
-> 我的书架（样例数据）：悬停书脊抽出封面，封面跟随指针倾斜并吸附到展示区；分组与整理入口保留在页头。
+> 我的书架（样例数据）：现代金属 / 玻璃书架；悬停书脊，展示区的真 3D 书本绕 Y 轴翻出，封面随指针倾斜并带回弹吸附。
 
 ## 它解决什么
 
@@ -32,7 +32,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 - **深色模式**：跟随系统 / 浅色 / 深色三档，全站即时切换，不刷新页面；阅读器另有纸白、暖黄、护眼、夜间四种纸张主题。
 - **阅读器**：真正为长文阅读做的版面——可调字号、行高、字距、字重、版心宽度、段落间距、字体（宋体 / 黑体 / 楷体）、首行缩进与缩进量、两端对齐；支持滚动阅读与左右分页，分页可切滑动 / 淡入 / 无动画；自适应工具栏（可关闭自动隐藏）、进度条、`← →` 翻页、插图灯箱。章节阅读位置、百分比与翻页页码都保存在本机，刷新或下次打开会回到上次位置；目录和书页会显示逐章已读百分比。
 - **本地阅读足迹**：每次打开章节在本机记 1 次；首页用全年热力图（可切换年份）、按月 / 作品统计的频次和「最近打开」记录展示。颜色深浅代表当天打开章节的次数，数据只存在当前浏览器，不上传、不同步。
-- **拟真书架**：我的书架页改成暖木书架与 3D 书脊；悬停书脊会抽出封面，封面跟随指针倾斜并吸附到展示区；支持方向键切换、封面预载、窄屏书层横向滚动。整理模式下保留分组切换、批量移动与移出书架。
+- **现代 3D 书架**：我的书架页改成磨砂玻璃 / 金属书架与 3D 书脊；展示区是一本有封面、封底、书脊、书页、顶底六面的真 3D 书本，选中时绕 Y 轴翻出并带回弹吸附，封面随指针倾斜，鼠标在书脊上也会跟随倾斜；支持方向键切换、封面预载、窄屏书层横向滚动。整理模式下保留分组切换、批量移动与移出书架。
 - **清爽**：用 declarativeNetRequest 在网络层拦掉站点广告脚本、百度统计、Clarity 与广告跳转域名，同时在 DOM 层移除广告位。
 
 扩展本身零运行时依赖、不收集数据、不需要构建即可加载。
@@ -43,7 +43,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 1. 打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
 2. 打开右上角「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.2.5.zip` 后选择解压出的文件夹）。
+3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.2.6.zip` 后选择解压出的文件夹）。
 4. 正常登录 `www.wenku8.net`。扩展沿用当前站点的登录态，不接触账号密码。
 
 > 如果已经开着文库页面，安装后刷新一次即可。
@@ -56,7 +56,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 | 顶栏 `Aa` | 打开阅读设置面板；`Esc` 关闭 |
 | 阅读器 | 滚动模式 `←` `→` 上一章 / 下一章；左右分页模式 `←` `→` / `PageUp` `PageDown` / 空格 / 触摸左右滑动翻页，页边按钮也可翻页；滚动时顶栏与底栏自动收起（可在设置中关闭），向上滚动或移到顶部恢复 |
 | 顶栏 `Tags 云集` | 进入标签云；点击任意标签后，可按更新 / 热门 / 完结 / 动画化查看该标签下的作品 |
-| 顶栏 `书架` | 进入拟真书架；悬停 / 方向键选书，点选书脊或“继续阅读”打开章节，整理模式可批量管理 |
+| 顶栏 `书架` | 进入现代 3D 书架；悬停 / 方向键选书，点选书脊或“继续阅读”打开章节，整理模式可批量管理 |
 | 首页阅读足迹 | 打开章节自动记录；可切换年份查看热力图、按月 / 作品统计的阅读频次和最近打开的章节 |
 | 顶栏搜索 | 点击搜索图标，或按 `/`、`Ctrl+K`；支持书名 / 作者，提交到原站 `/so.php` |
 | 目录页 | 展开 / 收起卷、章节搜索、全部展开、全部收起；上次读到的章节自动展开并标记 |
@@ -89,7 +89,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 - 热度排名页
 - Tags 云集（标签云 + 折叠使用说明与释义）与标签筛选结果（按更新 / 热门 / 完结 / 动画化）
 - 书评吐槽列表
-- 我的书架（分组、3D 书脊、悬停抽书与封面吸附、整理模式）
+- 我的书架（现代玻璃 / 金属书架、真 3D 书本翻出吸附、分组与整理模式）
 - 书籍书评页（保留发表书评表单与 UBB 编辑器）
 - 书籍详情页（封面、元信息、标签、简介、下载、最新章、书评、相关推荐、继续阅读）
 - 小说目录页（卷 / 章、搜索、继续阅读、上次读到）
@@ -113,7 +113,7 @@ pnpm install            # 仅测试工具需要，扩展本身没有依赖
 # 本地真实页面夹具回归（夹具含登录后页面快照，不在公开仓库中）
 node tools/verify.mjs        # 核心流程 / 阅读器 / 弹窗 / 开关，86 项
 node tools/verify-pages.mjs  # 首页 / 阅读足迹 / 书库 / 榜单 / Tags / Tag 结果 / 书评，47 项
-node tools/verify-shelf.mjs  # 3D 书架 / 封面吸附 / 整理 / 导航动效，12 项
+node tools/verify-shelf.mjs  # 3D 书架 / 真书翻出 / 整理 / 导航动效，14 项
 
 # 阅读器自定义 / 本地章节进度 / 翻页样式（独立 reader-profile）
 node tools/verify-reader.mjs
@@ -166,7 +166,7 @@ docs/                     说明与脱敏预览图
 | --- | --- | --- |
 | 核心流程（本地真实页面夹具） | 86 / 86 通过 | [verification/verify-local/results.md](verification/verify-local/results.md) |
 | 登录后页面（本地真实页面夹具） | 47 / 47 通过 | [verification/verify-pages/results.md](verification/verify-pages/results.md) |
-| 我的书架 · 3D 书架 / 吸附 / 整理 / 导航动效 | 12 / 12 通过 | [verification/verify-shelf/results.md](verification/verify-shelf/results.md) |
+| 我的书架 · 现代 3D 书架 / 真书翻出 / 整理 / 导航动效 | 14 / 14 通过 | [verification/verify-shelf/results.md](verification/verify-shelf/results.md) |
 | 真实站点（Chrome + 已登录） | 28 / 28 通过 | [verification/verify-live/results.md](verification/verify-live/results.md) |
 | GitHub Releases 更新检查（单元 + Chrome） | 16 / 16 通过 | [verification/verify-update/results.md](verification/verify-update/results.md) |
 | 真实更新链路（旧版本 0.1.0 → 最新 v0.2.5） | 7 / 7 通过 | [verification/verify-update-live/results.md](verification/verify-update-live/results.md) |

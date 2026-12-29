@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-29T10:31:09.213Z",
+  "at": "2026-12-29T10:55:29.842Z",
   "failures": 0,
   "results": [
     {
@@ -13,14 +13,24 @@
       "detail": "{\"title\":\"败北女角太多了！(败犬女主太多了！)\",\"cover\":\"https://img.wenku8.com/image/3/3057/3057s.jpg\",\"read\":\"https://www.wenku8.net/modules/article/readbookcase.php?aid=3057&bid=9000000&cid=100000\",\"detail\":\"https://www.wenku8.net/book/3057.htm\"}"
     },
     {
+      "name": "书本是真 3D 体积（六面，非平面卡片）",
+      "pass": true,
+      "detail": "{\"transformStyle\":\"preserve-3d\",\"faces\":[\"wk-book3d-front\",\"wk-book3d-back\",\"wk-book3d-spine\",\"wk-book3d-pages\",\"wk-book3d-top\",\"wk-book3d-bottom\"],\"body\":true}"
+    },
+    {
       "name": "悬停书脊触发选中与 3D 吸附",
       "pass": true,
-      "detail": "{\"selectedIndex\":4,\"title\":\"崩坏世界的魔杖匠人\",\"expectedTitle\":\"崩坏世界的魔杖匠人\",\"selectedCount\":1,\"selectedTransform\":\"matrix3d(0.995015, 0, 0.0997249, -7.0464e-05, 0, 1, 0, 0, -0.0997249, 0, 0.995015, -0.000703062, 0, -6.35926, 11.4467, 0.991912)\",\"flying\":1,\"meta\":\"Selected05 / 32崩坏世界的魔杖匠人作者 · 虚渊玄连载中更新 26-08-10最新章节 · 第5章继续阅读书籍详情\",\"overflow\":0}"
+      "detail": "{\"selectedIndex\":4,\"title\":\"崩坏世界的魔杖匠人\",\"expectedTitle\":\"崩坏世界的魔杖匠人\",\"selectedCount\":1,\"selectedTransform\":\"matrix3d(0.997227, 0, 0.18287, -0.000140761, 0, 1.01386, 0, 0, -0.180371, 0, 0.983599, -0.000757106, 0, -9.00585, 23.5537, 0.98187)\",\"flying\":1,\"meta\":\"Selected05 / 32崩坏世界的魔杖匠人作者 · 虚渊玄连载中更新 26-08-10最新章节 · 第5章继续阅读书籍详情\",\"overflow\":0}"
+    },
+    {
+      "name": "选中吸附是绕 Y 轴的 3D 翻书动画，不是横向平移",
+      "pass": true,
+      "detail": "{\"flying\":true,\"first\":\"translate3d(0px, 22px, -60px) rotateY(78deg) rotateX(6deg) scale(0.9)\",\"hasFlip\":true,\"lateral\":false}"
     },
     {
       "name": "展示封面随指针 3D 倾斜",
       "pass": true,
-      "detail": "{\"tiltX\":\"3.1200001466878646deg\",\"tiltY\":\"4.480000205359762deg\",\"tilting\":true}"
+      "detail": "{\"tiltX\":\"4.9399974731477325deg\",\"tiltY\":\"8.00000057056563deg\",\"tilting\":true}"
     },
     {
       "name": "书脊方向键切换选中与焦点",
