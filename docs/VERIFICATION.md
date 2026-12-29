@@ -2,9 +2,9 @@
 
 日期：2026-12-27 至 2026-12-29（Asia/Shanghai）  
 浏览器：Google Chrome 159.0.8154.113（官方版，Windows）  
-被测扩展：`extension/`，版本 0.2.6
+被测扩展：`extension/`，版本 0.2.7
 
-> 公开仓库只保留本报告、八份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
+> 公开仓库只保留本报告、九份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
 
 ## 1. 结论
 
@@ -12,7 +12,8 @@
 | --- | --- | --- | --- | --- |
 | `tools/verify.mjs` | 真实 Chrome + 本地真实页面夹具（登录页、书籍、目录、文本章节、插图章节） | **86 / 86 通过** | 0 | `verification/verify-local/results.md` |
 | `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、阅读足迹、书库、排行榜、热度、Tags、Tag 结果、书评） | **47 / 47 通过** | 0 | `verification/verify-pages/results.md` |
-| `tools/verify-shelf.mjs` | 真实 Chrome + 合成书架夹具（32 本、6 个分组含空组）+ 深色 / 移动端 | **14 / 14 通过** | 0 | `verification/verify-shelf/results.md` |
+| `tools/verify-shelf.mjs` | 真实 Chrome + 合成书架夹具（32 本、6 个分组含空组）+ 深色 / 移动端 | **19 / 19 通过** | 0 | `verification/verify-shelf/results.md` |
+| `tools/verify-polish.mjs` | 真实 Chrome + 本地页面夹具（首页 / 书库 / 书籍 + 合成旧搜索页） | **8 / 8 通过** | 0 | `verification/verify-polish/results.md` |
 | `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **28 / 28 通过** | 0 | `verification/verify-live/results.md` |
 | `tools/verify-update.mjs` | Node 单元 + 真实 Chrome + 全新 profile；通过真实 GitHub API 取 latest release，并注入可控版本状态测弹窗与页面提示 | **16 / 16 通过** | 0 | `verification/verify-update/results.md` |
 | `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.5 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
@@ -55,7 +56,7 @@
 对应验收：
 
 - `tools/verify-update.mjs`（16 项）：版本解析 / 比较、Release 规范化、恶意链接丢弃、Markdown 清理；真实 Chrome 中后台真连 GitHub API、注册 12 小时 alarm、无新版本提示、注入假版本 v9.9.9 验证弹窗与页面头部标记、错误状态、清空测试状态等。
-- `tools/verify-update-live.mjs`（7 项）：读取真实 latest release（v0.2.5），临时把扩展副本的 manifest 版本改回 0.1.0 并在全新 profile 中加载，验证后台真的拉到 v0.2.5、弹窗显示「发现新版本 v0.2.5」与对应 zip 下载链接。
+- `tools/verify-update-live.mjs`（7 项）：读取真实 latest release（v0.2.5，历史验证），临时把扩展副本的 manifest 版本改回 0.1.0 并在全新 profile 中加载，验证后台真的拉到 v0.2.5、弹窗显示「发现新版本 v0.2.5」与对应 zip 下载链接。
 - 证据截图（本地）：`verification/verify-update/popup-update-light.png`、`verification/verify-update/page-update-chip.png`、`verification/verify-update-live/popup-real-update.png`。
 
 ## 2.2 链接按钮化
@@ -124,11 +125,18 @@
 
 - 路由：`main.js` 新增 `isBookcasePath()`，顶部导航新增 `书架`（默认在首页之后，书架页高亮）。`bookcase.php` 不再走通用外壳，改由 `bookcase.js` 解析原站表单与表格。
 - 解析：读取 `form#checkform table.grid` 的每一行：书架记录 id、书籍 id、标题、作者、完结 / 新标签、最新章、更新日期、分组与总计；封面地址按原站规则从 `img.wenku8.com/image/{floor(aid/1000)}/{aid}/{aid}s.jpg` 生成，加载失败时显示纸质占位封面。
-- 视觉：磨砂玻璃 / 金属现代书架、每层 28 本的 3D 书脊、顶部展示区、封面投影与高光；书脊采用高饱和现代配色，稳定随机的宽度、高度，并保留分组切换、馆藏统计与「整理书架」入口。
-- 交互：展示区使用真正的 3D 书本体积（封面、封底、书脊、书页、顶、底六面，`transform-style: preserve-3d` + 实际厚度）；鼠标悬停书脊立即选中，书本绕 Y 轴从侧脊姿态翻出并带轻微前后景深与回弹吸附（不是把平面封面从书架平移到展示区）；封面在指针下做 3D 倾斜，鼠标在书脊上移动也会带动书脊 3D 跟手；方向键 / Home / End 在书脊间切换并移动焦点；桌面点击书脊或展示区按钮打开继续阅读 / 书籍详情，触屏第一次点选、第二次打开。
+- 视觉：磨砂玻璃 / 金属现代书架、每层 28 本的 3D 书脊、当前书位附近的浮层预览、封面投影与高光；书脊默认统一颜色与高度，顶部「外观」面板可自定义并保存在 `wk8.shelf.appearance`。
+- 交互：顶部详情区已移除。鼠标悬停书脊时在当前书位附近展开书本预览（封面、封底、书脊、书页、顶、底六面，`transform-style: preserve-3d` + 实际厚度；绕 Y 轴翻出并带回弹吸附）。点击书脊固定预览，随后滑到别的书不会改变展示内容；再点固定中的书或“继续阅读”进入阅读，`Esc` / 关闭按钮 / 点空白可取消固定。方向键 / Home / End 在书脊间切换预览与焦点，快捷键操作同样保留。
 - 整理：进入整理模式后每本书显示勾选标记，支持全选 / 清空、选择移动目标或移出书架（移出会确认）；提交表单沿用原站字段 `newclassid`、`clsssid`、`classlist`、`btnsubmit` 与 `checkid[]`。切换分组后空组显示空书架。
 - 导航动效：导航链接增加指针追光、悬停胶囊高亮与轻量上浮；品牌标记悬停做 3D 倾斜，搜索 / 主题图标旋转，搜索面板带下拉入场动画。实现都在 CSS / 少量 JS 内，无新增依赖。
-- 验证：`tools/verify-shelf.mjs` 14 项覆盖 32 本渲染、2 层书架、初始选中、六面真 3D 书本、悬停选中、绕 Y 轴翻书动画且非横向平移、封面指针倾斜、方向键、整理模式进入 / 勾选 / 退出、分组切换空态、导航追光、移动端内部横向滚动、深色主题与无溢出；`verify-links` 的通用页测试改用 `/other/help.php`，仍 6/6。真实书架页探测确认 44 本解析、封面加载与批量表单字段。本地截图在 `verification/verify-shelf/`，脱敏预览为 `docs/preview/shelf.png`。
+- 验证：`tools/verify-shelf.mjs` 19 项覆盖 32 本渲染、2 层书架、默认不显示顶部详情、书脊统一颜色 / 高度与外观自定义持久化、悬停本地展开、点击固定后滑到其他书内容不变、六面真 3D 书本、绕 Y 轴翻书动画且非横向平移、封面指针倾斜、方向键、整理模式进入 / 勾选 / 退出、分组切换空态、导航追光、移动端内部横向滚动、深色主题与无溢出；`verify-links` 的通用页测试改用 `/other/help.php`，仍 6/6。真实书架页探测确认 44 本解析、封面加载与批量表单字段。本地截图在 `verification/verify-shelf/`，脱敏预览为 `docs/preview/shelf.png`。
+
+## 2.7 搜索结果修复、全站封面 3D 与随机推荐
+
+- 搜索结果修复：旧页面把每条结果写成内联 `height:136px;float:left`，纸间的字号与行高会撑破固定高度，浮动条目便叠到下一行。现在仅对这些旧结果条目放开高度（`height:auto !important; min-height:136px`），真实登录态下搜索“可”不再出现标题压字。
+- 全站封面 3D：`hover3d.js` 通过 `MutationObserver` 绑定所有封面容器（首页卡片、书库、书籍详情、随机推荐）与通用旧页中的书本图片；鼠标移动时写入按指针位置计算的 `rotateX / rotateY`、轻抬升与缩放，移出恢复。书架页自己的书脊 / 3D 书本由 `bookcase.js` 接管，避免重复变换。
+- 随机推荐：首页底部新增 `explore.js` 区块，随机读取原站书库列表页，解析后以 CSS columns 铺成瀑布流；`IntersectionObserver` 触底继续随机翻页、去重并自动追加，一轮翻完可继续续上。加载失败或未登录时显示重试和登录提示，不让空瀑布长期停留。
+- 验证：`tools/verify-polish.mjs` 8 项覆盖随机推荐首屏多列与首屏卡片、首页 / 书库 / 详情 / 随机推荐 / 通用旧页封面悬停 3D、合成旧搜索结果的 136px 条目自动撑高且无溢出；真实站点另验证随机推荐可触底从 20 本追加到 40 本、真实搜索页标题不再重叠。本地证据在 `verification/verify-polish/` 与 `verification/verify-shelf/`。
 
 ## 3. 关键证据截图
 
@@ -152,7 +160,8 @@
 - 插图灯箱：`illust-lightbox.png`
 - 更新检查：`verification/verify-update/popup-update-light.png`、`verification/verify-update/page-update-chip.png`、`verification/verify-update-live/popup-real-update.png`
 - 链接按钮化：`verification/verify-links/login-link-buttons.png`、`book-author-button.png`、`toc-side-buttons.png`、`generic-help-hover.png`
-- 我的书架：`verification/verify-shelf/shelf-light.png`、`shelf-hover.png`、`shelf-tilt.png`、`shelf-manage.png`、`shelf-empty.png`、`shelf-dark.png`、`shelf-mobile.png`
+- 我的书架：`verification/verify-shelf/shelf-light.png`、`shelf-hover.png`、`shelf-pinned.png`、`shelf-tilt.png`、`shelf-appearance.png`、`shelf-manage.png`、`shelf-empty.png`、`shelf-dark.png`、`shelf-mobile.png`
+- 搜索 / 全站 3D / 随机推荐：`verification/verify-polish/home-explore.png`、`search-generic.png`
 
 ### 本地回归（登录页、弹窗等）
 
@@ -197,7 +206,8 @@ pnpm install
 # 本地夹具（登录后页面快照）不随公开仓库发布；需要时请用自己抓取的页面准备 verification/fixtures/
 node tools/verify.mjs                 # 86 项
 node tools/verify-pages.mjs           # 47 项
-node tools/verify-shelf.mjs           # 14 项，现代 3D 书架 / 真书翻出 / 整理 / 导航动效
+node tools/verify-shelf.mjs           # 19 项，书架 / 本地预览 / 固定 / 外观自定义 / 整理 / 导航
+node tools/verify-polish.mjs          # 8 项，旧搜索修复 / 全站封面 3D / 随机推荐瀑布流
 node tools/verify-update.mjs          # 16 项，更新检查单元 + Chrome UI
 node tools/verify-reader.mjs          # 22 项，阅读器自定义 / 本地进度 / 翻页 / 阅读足迹写入
 node tools/verify-links.mjs           # 6 项，悬停无下划线 + 按钮态

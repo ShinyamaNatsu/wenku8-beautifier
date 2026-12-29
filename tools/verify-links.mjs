@@ -75,6 +75,7 @@ try {
 
   // 登录页：注册 / 找回密码链接与返回链接改成按钮态
   await goto(page, `${BASE}/login.php`, { extension: true });
+  await delay(650);
   const authLinks = await style(page, '.wk-auth-links a');
   await hover(page, '.wk-auth-links a');
   const authHover = await style(page, '.wk-auth-links a');

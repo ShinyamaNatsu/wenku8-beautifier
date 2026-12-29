@@ -785,6 +785,15 @@
     columns.append(aside);
     main.append(columns);
 
+    if (WK.explore) {
+      try {
+        const explore = WK.explore.buildSection();
+        if (explore) main.append(explore);
+      } catch (error) {
+        console.warn('[纸间] 随机推荐初始化失败：', error);
+      }
+    }
+
     WK.shell.mountRebuilt(main);
   }
 

@@ -15,6 +15,11 @@
       ),
     moon: (s) => stroke('<path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8a8.4 8.4 0 1 0 10.6 10.6Z"/>', s),
     monitor: (s) => stroke('<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>', s),
+    palette: (s) =>
+      stroke(
+        '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 2.1-.8 2.1-1.9 0-.6-.2-1.1-.5-1.5-.4-.4-.6-.9-.6-1.4 0-1 .8-1.9 1.9-1.9h1.7a3.4 3.4 0 0 0 3.4-3.4c0-3.9-3.5-6.9-8-6.9Z"/><circle cx="8" cy="9" r=".7" fill="currentColor" stroke="none"/><circle cx="11.4" cy="6.9" r=".7" fill="currentColor" stroke="none"/><circle cx="15.1" cy="8" r=".7" fill="currentColor" stroke="none"/>',
+        s
+      ),
     sliders: (s) => stroke('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', s),
     close: (s) => stroke('<path d="m6 6 12 12M18 6 6 18"/>', s),
     menu: (s) => stroke('<path d="M4 7h16M4 12h16M4 17h16"/>', s),

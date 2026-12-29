@@ -235,6 +235,14 @@ html[data-wk-enabled="1"] body.wk-shell .main img {
   height: auto;
 }
 
+/* 旧搜索结果把每条书目标题写死成 136px 高的浮动块；纸间的字号/行高会把它撑破，下一行便叠上来。
+   只释放这些旧条目的固定高度，不改动正常卡片。 */
+html[data-wk-enabled="1"] body.wk-shell .main div[style*="height:136px"][style*="float:left"],
+html[data-wk-enabled="1"] body.wk-shell .main div[style*="height: 136px"][style*="float:left"] {
+  height: auto !important;
+  min-height: 136px;
+}
+
 html[data-wk-enabled="1"] body.wk-shell .main a {
   color: var(--wk-accent);
   text-decoration: none !important;

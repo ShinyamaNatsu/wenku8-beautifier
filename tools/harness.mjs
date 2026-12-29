@@ -219,6 +219,15 @@ export async function useLocalFixtures(page) {
         await request.abort();
         return;
       }
+      // 首页随机推荐会 fetch 书库列表；本地夹具模式下同样按路径返回对应夹具。
+      if (request.resourceType() === 'fetch' || request.resourceType() === 'xhr') {
+        const file = fixtureFor(request.url());
+        if (file) {
+          if (!cache.has(file)) cache.set(file, await fs.readFile(path.join(FIXTURE_DIR, file), 'utf8'));
+          await request.respond({ status: 200, contentType: 'text/html; charset=utf-8', body: cache.get(file) });
+          return;
+        }
+      }
       if (request.resourceType() === 'image' && /^https:\/\/(?:img\.wenku8\.com|pic\.777743\.xyz|avatar\.wenku8\.com)\//.test(request.url())) {
         await request.continue();
         return;

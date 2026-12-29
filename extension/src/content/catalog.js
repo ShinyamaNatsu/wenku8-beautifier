@@ -396,5 +396,5 @@
     WK.shell.mountRebuilt(main);
   }
 
-  WK.catalog = { isCatalogPath, mount, _parse: parseCatalog };
+  WK.catalog = { isCatalogPath, mount, _parse: parseCatalog, _parseItems: parseItems };
 })();

@@ -3,20 +3,8 @@
   'use strict';
   const WK = (window.WK = window.WK || {});
   const ROW_SIZE = 28;
-  const SPINE_COLORS = [
-    { bg: '#0f766e', ink: '#f0fdfa', band: '#99f6e4' },
-    { bg: '#be123c', ink: '#fff1f2', band: '#fda4af' },
-    { bg: '#c2410c', ink: '#fff7ed', band: '#fdba74' },
-    { bg: '#1d4ed8', ink: '#eff6ff', band: '#93c5fd' },
-    { bg: '#4d7c0f', ink: '#f7fee7', band: '#bef264' },
-    { bg: '#6d28d9', ink: '#f5f3ff', band: '#c4b5fd' },
-    { bg: '#e5e7eb', ink: '#111827', band: '#0f766e' },
-    { bg: '#0e7490', ink: '#ecfeff', band: '#67e8f9' },
-    { bg: '#334155', ink: '#f8fafc', band: '#94a3b8' },
-    { bg: '#047857', ink: '#ecfdf5', band: '#6ee7b7' },
-    { bg: '#9f1239', ink: '#fff1f2', band: '#fecdd3' },
-    { bg: '#eab308', ink: '#1c1917', band: '#a16207' },
-  ];
+  const APPEARANCE_KEY = 'wk8.shelf.appearance';
+  const DEFAULT_APPEARANCE = { color: '#1f6a63', height: 228 };
 
   const clean = (value) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
 
@@ -55,12 +43,33 @@
 
   function bookLook(book) {
     const hash = hashString(`${book.aid}:${book.title}`);
-    const color = SPINE_COLORS[hash % SPINE_COLORS.length];
     return {
-      color,
       width: 24 + (hash % 13),
-      height: 202 + ((hash >> 4) % 7) * 5 + ((hash >> 9) % 3) * 4,
     };
+  }
+
+  function readAppearance() {
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(APPEARANCE_KEY) || 'null');
+    } catch (_) {
+      /* 读取失败时使用默认外观 */
+    }
+    const color = saved && /^#[0-9a-f]{6}$/i.test(String(saved.color || '')) ? String(saved.color).toLowerCase() : DEFAULT_APPEARANCE.color;
+    const rawHeight = saved && Number.isFinite(Number(saved.height)) ? Number(saved.height) : DEFAULT_APPEARANCE.height;
+    const height = Math.max(190, Math.min(258, Math.round(rawHeight / 2) * 2));
+    return { color, height };
+  }
+
+  function colorInk(hex) {
+    const value = String(hex || '').replace('#', '');
+    const r = parseInt(value.slice(0, 2), 16) || 0;
+    const g = parseInt(value.slice(2, 4), 16) || 0;
+    const b = parseInt(value.slice(4, 6), 16) || 0;
+    const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    return luminance > 0.62
+      ? { ink: '#111827', band: 'rgba(15, 23, 42, 0.38)' }
+      : { ink: '#f8fafc', band: 'rgba(255, 255, 255, 0.46)' };
   }
 
   function parseBookcase() {
@@ -172,12 +181,22 @@
     };
 
     let managing = false;
-    let selectedIndex = -1;
+    let pinnedIndex = -1;
+    let previewIndex = -1;
+    let hideTimer = 0;
+    let appearance = readAppearance();
     const manageSelection = new Set();
-    const lastPointerTypes = [];
     const bookButtons = [];
     const coverCache = new Map();
     let snapAnimation = null;
+    let room = null;
+    let stage = null;
+    let metaKicker = null;
+    let pinClose = null;
+    let appearanceWrap = null;
+    let appearanceToggle = null;
+    let appearancePanel = null;
+    let appearanceInputs = null;
     let cover = null;
     let coverFly = null;
     let coverTilt = null;
@@ -211,7 +230,7 @@
     heading.append(
       el('span', { class: 'wk-kicker' }, 'My library'),
       el('h1', { class: 'wk-page-title', id: 'wk-shelf-title' }, '我的书架'),
-      el('p', { class: 'wk-page-sub' }, '悬停或点选书脊，3D 翻出封面；打开章节，继续读下去。')
+      el('p', { class: 'wk-page-sub' }, '悬停展开预览，点击固定；再点一次翻开阅读。')
     );
 
     const side = el('div', { class: 'wk-shelf-page-head-side' });
@@ -240,6 +259,24 @@
       stat.append(' · 本组 ', el('strong', {}, String(data.groupCount)), ' 本');
     }
     headActions.append(stat);
+
+    if (data.books.length) {
+      appearanceWrap = el('div', { class: 'wk-shelf-appearance-wrap' });
+      appearanceToggle = el(
+        'button',
+        {
+          class: 'wk-btn wk-shelf-appearance-toggle',
+          type: 'button',
+          'aria-expanded': 'false',
+          'aria-controls': 'wk-shelf-appearance-panel',
+        },
+        el('span', { class: 'wk-icon', html: WK.icon('palette', 16) }),
+        el('span', {}, '外观')
+      );
+      appearancePanel = buildAppearancePanel();
+      appearanceWrap.append(appearanceToggle, appearancePanel);
+      headActions.append(appearanceWrap);
+    }
 
     if (data.hasForm && data.books.length) {
       manageIcon = el('span', { class: 'wk-icon', html: WK.icon('sliders', 16) });
@@ -303,10 +340,10 @@
       return;
     }
 
-    const room = el('section', { class: 'wk-shelf-room', 'aria-label': '3D 书架' });
+    room = el('section', { class: 'wk-shelf-room', 'aria-label': '3D 书架' });
     cabinet = el('div', { class: 'wk-shelf-cabinet' });
 
-    const stage = el('div', { class: 'wk-shelf-stage' });
+    stage = el('div', { class: 'wk-shelf-stage wk-shelf-popover', role: 'dialog', 'aria-label': '书籍预览', 'aria-hidden': 'true' });
     const coverScene = el('div', { class: 'wk-shelf-cover-scene' });
     coverFly = el('div', { class: 'wk-shelf-cover-fly' });
     coverTilt = el('div', { class: 'wk-shelf-cover-tilt' });
@@ -344,7 +381,11 @@
     const meta = el('div', { class: 'wk-shelf-meta' });
     const metaTop = el('div', { class: 'wk-shelf-meta-top' });
     metaIndex = el('span', { class: 'wk-shelf-index' });
-    metaTop.append(el('span', { class: 'wk-kicker' }, 'Selected'), metaIndex);
+    metaKicker = el('span', { class: 'wk-kicker' }, 'Preview');
+    pinClose = el('button', { class: 'wk-shelf-pin-close', type: 'button', 'aria-label': '取消固定' },
+      el('span', { class: 'wk-icon', html: WK.icon('close', 14) })
+    );
+    metaTop.append(metaKicker, metaIndex, pinClose);
     metaTitle = el('h2', { class: 'wk-shelf-title' });
     metaAuthor = el('p', { class: 'wk-shelf-author' });
     metaBadges = el('div', { class: 'wk-shelf-badges' });
@@ -357,7 +398,7 @@
     openLink = el('a', { class: 'wk-shelf-open', 'aria-label': '打开书籍' },
       el('span', { class: 'wk-icon', html: WK.icon('arrowUpRight', 19) })
     );
-    stage.append(coverScene, meta, openLink);
+    stage.append(coverScene, meta, openLink, el('span', { class: 'wk-shelf-popover-tip', 'aria-hidden': 'true' }));
 
     const rows = el('div', { class: 'wk-shelf-rows' });
     for (let start = 0; start < data.books.length; start += ROW_SIZE) {
@@ -379,20 +420,15 @@
           el('span', { class: 'wk-shelf-book-title' }, book.primaryTitle || book.title)
         );
         button.style.setProperty('--wk-spine-w', `${look.width}px`);
-        button.style.setProperty('--wk-spine-h', `${look.height}px`);
-        button.style.setProperty('--wk-spine-bg', look.color.bg);
-        button.style.setProperty('--wk-spine-ink', look.color.ink);
-        button.style.setProperty('--wk-spine-band', look.color.band);
         bookButtons.push(button);
-        lastPointerTypes.push('mouse');
         rowBooks.append(button);
       });
       row.append(rowBooks, el('div', { class: 'wk-shelf-row-board', 'aria-hidden': 'true' }));
       rows.append(row);
     }
 
-    cabinet.append(stage, rows);
-    room.append(cabinet);
+    cabinet.append(rows);
+    room.append(cabinet, stage);
     main.append(room);
 
     function preloadCover(book) {
@@ -414,10 +450,10 @@
     }
 
     function applyBook(book) {
-      const look = bookLook(book);
-      cover.style.setProperty('--wk-cover-bg', look.color.bg);
-      cover.style.setProperty('--wk-cover-ink', look.color.ink);
-      cover.style.setProperty('--wk-cover-band', look.color.band);
+      const tone = colorInk(appearance.color);
+      cover.style.setProperty('--wk-cover-bg', appearance.color);
+      cover.style.setProperty('--wk-cover-ink', tone.ink);
+      cover.style.setProperty('--wk-cover-band', tone.band);
       coverFallbackTitle.textContent = book.title;
       coverFallbackAuthor.textContent = book.author || '轻小说文库';
       coverBackTitle.textContent = book.title;
@@ -470,13 +506,87 @@
       metaIndex.textContent = `${String(book.index + 1).padStart(2, '0')} / ${String(data.books.length).padStart(2, '0')}`;
     }
 
+    function buildAppearancePanel() {
+      const panel = el('div', { class: 'wk-shelf-appearance', id: 'wk-shelf-appearance-panel', hidden: true });
+      const colorInput = el('input', { type: 'color', class: 'wk-shelf-color-input', value: appearance.color, 'aria-label': '书脊统一颜色' });
+      const heightInput = el('input', {
+        type: 'range',
+        class: 'wk-shelf-height-input',
+        min: '190',
+        max: '258',
+        step: '2',
+        value: String(appearance.height),
+        'aria-label': '书脊统一高度',
+      });
+      const colorValue = el('span', { class: 'wk-shelf-appearance-value' }, appearance.color.toUpperCase());
+      const heightValue = el('span', { class: 'wk-shelf-appearance-value' }, `${appearance.height}px`);
+      appearanceInputs = { color: colorInput, height: heightInput, colorValue, heightValue };
+      const reset = el('button', { class: 'wk-text-btn wk-shelf-appearance-reset', type: 'button' }, '恢复默认');
+      panel.append(
+        el('div', { class: 'wk-shelf-appearance-title' }, '书架外观', el('span', {}, '统一书脊')),
+        el('label', { class: 'wk-shelf-appearance-row' }, el('span', { class: 'wk-shelf-appearance-label' }, '书脊颜色'), colorInput, colorValue),
+        el('label', { class: 'wk-shelf-appearance-row' }, el('span', { class: 'wk-shelf-appearance-label' }, '书脊高度'), heightInput, heightValue),
+        el('p', { class: 'wk-shelf-appearance-hint' }, '所有书脊使用同一颜色与高度；可随时改回默认。'),
+        reset
+      );
+      colorInput.addEventListener('input', () => setAppearance({ color: colorInput.value }));
+      heightInput.addEventListener('input', () => setAppearance({ height: Number(heightInput.value) }));
+      reset.addEventListener('click', () => {
+        setAppearance({ ...DEFAULT_APPEARANCE });
+        if (appearanceInputs) {
+          appearanceInputs.color.value = DEFAULT_APPEARANCE.color;
+          appearanceInputs.height.value = String(DEFAULT_APPEARANCE.height);
+        }
+      });
+      return panel;
+    }
+
+    function setAppearance(patch) {
+      appearance = { ...appearance, ...patch };
+      try {
+        localStorage.setItem(APPEARANCE_KEY, JSON.stringify(appearance));
+      } catch (_) {
+        /* ignore */
+      }
+      applyAppearance();
+      if (appearanceInputs) {
+        appearanceInputs.color.value = appearance.color;
+        appearanceInputs.height.value = String(appearance.height);
+        appearanceInputs.colorValue.textContent = appearance.color.toUpperCase();
+        appearanceInputs.heightValue.textContent = `${appearance.height}px`;
+      }
+    }
+
+    function applyAppearance() {
+      if (!room) return;
+      const tone = colorInk(appearance.color);
+      room.style.setProperty('--wk-shelf-book-bg', appearance.color);
+      room.style.setProperty('--wk-shelf-book-ink', tone.ink);
+      room.style.setProperty('--wk-shelf-book-band', tone.band);
+      room.style.setProperty('--wk-shelf-book-h', `${appearance.height}px`);
+      if (previewIndex >= 0) {
+        const book = data.books[previewIndex];
+        if (book) applyBook(book);
+      }
+    }
+
+    function closeAppearance() {
+      if (!appearancePanel || appearancePanel.hidden) return;
+      appearancePanel.hidden = true;
+      if (appearanceToggle) {
+        appearanceToggle.setAttribute('aria-expanded', 'false');
+        appearanceToggle.classList.remove('is-active');
+      }
+    }
+
     function syncBookStates() {
+      const active = pinnedIndex >= 0 ? pinnedIndex : previewIndex;
       bookButtons.forEach((button, index) => {
-        const selected = index === selectedIndex;
+        const selected = index === active;
         const checked = manageSelection.has(data.books[index].bid);
         button.classList.toggle('is-selected', selected);
         button.classList.toggle('is-checked', checked);
-        button.tabIndex = selected ? 0 : -1;
+        button.tabIndex = index === (active >= 0 ? active : 0) ? 0 : -1;
         if (managing) {
           button.setAttribute('role', 'checkbox');
           button.setAttribute('aria-checked', checked ? 'true' : 'false');
@@ -487,6 +597,33 @@
           button.setAttribute('aria-pressed', selected ? 'true' : 'false');
         }
       });
+    }
+
+    function positionPopover(index = previewIndex) {
+      if (!stage || !room) return;
+      const button = bookButtons[index];
+      if (!button) return;
+      const roomRect = room.getBoundingClientRect();
+      const buttonRect = button.getBoundingClientRect();
+      const width = stage.offsetWidth;
+      const height = stage.offsetHeight;
+      if (!width || !height) return;
+      const gap = 16;
+      const edge = 12;
+      const centerAbs = buttonRect.left + buttonRect.width / 2;
+      const leftAbs = Math.min(Math.max(edge, centerAbs - width / 2), Math.max(edge, window.innerWidth - width - edge));
+      const left = leftAbs - roomRect.left;
+      let top = buttonRect.top - roomRect.top - height - gap;
+      let below = false;
+      if (top < 8) {
+        below = true;
+        top = buttonRect.bottom - roomRect.top + gap;
+      }
+      stage.style.left = `${Math.round(left)}px`;
+      stage.style.top = `${Math.round(top)}px`;
+      stage.classList.toggle('is-below', below);
+      const tipX = Math.max(22, Math.min(width - 22, centerAbs - leftAbs));
+      stage.style.setProperty('--wk-pop-tip-x', `${Math.round(tipX)}px`);
     }
 
     function animateSnap() {
@@ -539,32 +676,63 @@
       });
     }
 
-    function selectBook(index, options = {}) {
-      if (index < 0 || index >= data.books.length) return;
-      if (index === selectedIndex) {
-        syncBookStates();
-        return;
+    function showPreview(index, options = {}) {
+      if (managing || index < 0 || index >= data.books.length || !stage) return;
+      const changed = previewIndex !== index;
+      if (options.pin) {
+        pinnedIndex = index;
+        clearTimeout(hideTimer);
       }
-      if (snapAnimation) {
-        try {
-          snapAnimation.cancel();
-        } catch (_) {
-          /* ignore */
-        }
-        snapAnimation = null;
-      }
-      selectedIndex = index;
+      previewIndex = index;
       applyBook(data.books[index]);
+      stage.classList.add('is-visible');
+      stage.classList.toggle('is-pinned', pinnedIndex === index);
+      stage.setAttribute('aria-hidden', 'false');
+      if (metaKicker) metaKicker.textContent = pinnedIndex === index ? 'Pinned' : 'Preview';
       syncBookStates();
-      if (options.animate !== false) animateSnap();
+      positionPopover(index);
+      requestAnimationFrame(() => positionPopover(index));
+      if (changed && options.animate !== false) animateSnap();
+    }
+
+    function hidePreview() {
+      if (pinnedIndex >= 0 || !stage) return;
+      clearTimeout(hideTimer);
+      previewIndex = -1;
+      stage.classList.remove('is-visible', 'is-pinned');
+      stage.setAttribute('aria-hidden', 'true');
+      syncBookStates();
+    }
+
+    function clearPin() {
+      clearTimeout(hideTimer);
+      pinnedIndex = -1;
+      previewIndex = -1;
+      if (stage) {
+        stage.classList.remove('is-visible', 'is-pinned', 'is-below');
+        stage.setAttribute('aria-hidden', 'true');
+      }
+      if (metaKicker) metaKicker.textContent = 'Preview';
+      syncBookStates();
+    }
+
+    function scheduleHide() {
+      if (pinnedIndex >= 0) return;
+      clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => hidePreview(), 200);
+    }
+
+    function pinBook(index) {
+      if (index < 0 || index >= data.books.length) return;
+      showPreview(index, { pin: true, animate: previewIndex !== index });
     }
 
     function focusBook(index) {
       const button = bookButtons[index];
       if (!button) return;
-      selectBook(index);
       button.focus({ preventScroll: true });
       button.scrollIntoView({ block: 'nearest', inline: 'center' });
+      if (pinnedIndex < 0) showPreview(index);
     }
 
     function updateManageBar() {
@@ -576,6 +744,10 @@
     function setManaging(next) {
       if (!manageBar || !cabinet) return;
       managing = Boolean(next);
+      if (managing) {
+        clearPin();
+        closeAppearance();
+      }
       if (!managing) manageSelection.clear();
       cabinet.classList.toggle('is-managing', managing);
       manageBar.hidden = !managing;
@@ -637,7 +809,6 @@
       if (next === null) return;
       event.preventDefault();
       next = Math.max(0, Math.min(data.books.length - 1, next));
-      lastPointerTypes[index] = 'keyboard';
       focusBook(next);
     }
 
@@ -665,6 +836,22 @@
     });
     coverTilt.addEventListener('pointerleave', resetTilt);
 
+    stage.addEventListener('pointerenter', () => clearTimeout(hideTimer));
+    stage.addEventListener('pointerleave', () => {
+      resetTilt();
+      if (pinnedIndex < 0) scheduleHide();
+    });
+    pinClose.addEventListener('click', clearPin);
+
+    if (appearanceToggle) {
+      appearanceToggle.addEventListener('click', () => {
+        const open = appearancePanel.hidden;
+        appearancePanel.hidden = !open;
+        appearanceToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        appearanceToggle.classList.toggle('is-active', open);
+      });
+    }
+
     if (manageToggle) {
       manageToggle.addEventListener('click', () => setManaging(!managing));
     }
@@ -685,13 +872,12 @@
     if (manageApply) manageApply.addEventListener('click', applyManage);
 
     bookButtons.forEach((button, index) => {
-      button.addEventListener('pointerdown', (event) => {
-        lastPointerTypes[index] = event.pointerType || 'mouse';
-      });
       button.addEventListener('pointerenter', (event) => {
         if (managing || event.pointerType !== 'mouse') return;
+        clearTimeout(hideTimer);
         preloadCover(data.books[index]);
-        if (selectedIndex !== index) selectBook(index);
+        if (pinnedIndex >= 0) return;
+        showPreview(index);
       });
       button.addEventListener('pointermove', (event) => {
         if (managing || event.pointerType !== 'mouse') return;
@@ -701,34 +887,57 @@
         button.style.setProperty('--wk-spine-ry', `${(x - 0.5) * 12}deg`);
         button.style.setProperty('--wk-spine-rx', `${(0.5 - y) * 5}deg`);
       });
-      button.addEventListener('pointerleave', () => {
+      button.addEventListener('pointerleave', (event) => {
         button.style.removeProperty('--wk-spine-ry');
         button.style.removeProperty('--wk-spine-rx');
+        if (event.pointerType && event.pointerType !== 'mouse') return;
+        if (pinnedIndex >= 0) return;
+        scheduleHide();
       });
       button.addEventListener('focus', () => {
-        if (managing) return;
-        if (lastPointerTypes[index] === 'touch' || lastPointerTypes[index] === 'pen') return;
-        if (selectedIndex !== index) selectBook(index);
+        if (managing || pinnedIndex >= 0) return;
+        showPreview(index);
       });
       button.addEventListener('click', () => {
         if (managing) {
           toggleManage(index);
           return;
         }
-        const touchLike = lastPointerTypes[index] === 'touch' || lastPointerTypes[index] === 'pen';
-        if (touchLike && selectedIndex !== index) {
-          selectBook(index);
+        if (pinnedIndex === index) {
+          openBook(data.books[index]);
           return;
         }
-        openBook(data.books[index]);
+        pinBook(index);
       });
       button.addEventListener('keydown', (event) => handleBookKeydown(event, index));
     });
 
-    syncBookStates();
-    selectBook(0, { animate: false });
-    data.books.slice(0, 48).forEach(preloadCover);
+    room.addEventListener('pointerdown', (event) => {
+      if (pinnedIndex < 0) return;
+      if (event.target.closest('.wk-shelf-book, .wk-shelf-popover')) return;
+      clearPin();
+    });
 
+    document.addEventListener('pointerdown', (event) => {
+      if (!appearancePanel || appearancePanel.hidden) return;
+      if (appearanceWrap && appearanceWrap.contains(event.target)) return;
+      closeAppearance();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (appearancePanel && !appearancePanel.hidden) {
+        closeAppearance();
+        return;
+      }
+      if (pinnedIndex >= 0 || previewIndex >= 0) {
+        clearPin();
+      }
+    });
+
+    applyAppearance();
+    syncBookStates();
+    data.books.slice(0, 48).forEach(preloadCover);
     WK.shell.mountRebuilt(main);
   }
 

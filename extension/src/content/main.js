@@ -111,6 +111,15 @@
         fallbackToShell(error);
       }
 
+      // 全站封面 3D 悬停（书架页自己的书脊/封面由 bookcase 控制）。
+      if (WK.hover3d) {
+        try {
+          WK.hover3d.start();
+        } catch (error) {
+          console.warn('[纸间] 3D 悬停初始化失败：', error);
+        }
+      }
+
       // 挂载后刷新一次主题图标与页头元信息。
       WK.settings.applyAppearance(settings);
 
