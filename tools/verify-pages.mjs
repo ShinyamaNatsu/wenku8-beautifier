@@ -62,6 +62,14 @@ try {
     tabs: Array.from(document.querySelectorAll('.wk-rank-tab')).map((b) => b.textContent.trim()),
     awards: document.querySelectorAll('.wk-award-years a').length,
     bulletin: document.querySelectorAll('.wk-bulletin-list li').length,
+    activityExists: Boolean(document.querySelector('.wk-activity')),
+    activityCells: document.querySelectorAll('.wk-activity-cell[data-date]').length,
+    activityDaysInYear: (() => {
+      const year = new Date().getFullYear();
+      return new Date(year, 1, 29).getMonth() === 1 ? 366 : 365;
+    })(),
+    activityYears: Array.from(document.querySelectorAll('.wk-activity-year')).map((b) => b.textContent.trim()),
+    activityEmpty: document.querySelector('.wk-activity-empty')?.textContent.replace(/\s+/g, ' ').trim() || '',
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     moreHref: document.querySelector('.wk-home-featured .wk-section-more')?.getAttribute('href') || '',
   }));
@@ -74,6 +82,15 @@ try {
   check('三组书封 + 最近更新 + 榜单/书架/大赏齐全', home.cards === 18 && home.featured === 6 && home.shelves === 3 && home.updates === 15 && home.bookshelf === 7 && home.tabs.length === 5 && home.awards >= 15 && home.bulletin === 5, JSON.stringify({ cards: home.cards, featured: home.featured, shelves: home.shelves, updates: home.updates, bookshelf: home.bookshelf, tabs: home.tabs.join('/'), awards: home.awards, bulletin: home.bulletin }));
   check('首页无横向溢出', home.overflow <= 1, `overflow=${home.overflow}px`);
   check('精选榜外链有效', home.moreHref.includes('/zt/sugoi/'), home.moreHref);
+  check(
+    '首页阅读足迹空状态与全年热力图',
+    home.activityExists &&
+      home.activityCells === home.activityDaysInYear &&
+      home.activityYears.length === 1 &&
+      home.activityYears[0] === String(new Date().getFullYear()) &&
+      /还没有留下阅读足迹/.test(home.activityEmpty),
+    JSON.stringify({ cells: home.activityCells, days: home.activityDaysInYear, years: home.activityYears, empty: home.activityEmpty })
+  );
   await shot(page, OUT, 'home-light.png');
   await shot(page, OUT, 'home-full-light.png', { fullPage: true });
 
@@ -91,6 +108,113 @@ try {
   await delay(200);
   const tabState2 = await page.evaluate(() => Array.from(document.querySelectorAll('.wk-rank-tab')).findIndex((t) => t.getAttribute('aria-selected') === 'true'));
   check('首页榜单 Tab 支持方向键', tabState2 === 2, `selected=${tabState2}`);
+
+  // 阅读足迹：读取本地数据、按年聚合、年份切换
+  const seeded = await page.evaluate(() => {
+    const pad = (n) => String(n).padStart(2, '0');
+    const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const now = new Date();
+    const year = now.getFullYear();
+    const prev = year - 1;
+    const today = key(now);
+    const data = {
+      v: 1,
+      days: {
+        [today]: { n: 8, b: { '3057': 5, '3058': 3 } },
+        [`${prev}-06-15`]: { n: 1, b: { '3057': 1 } },
+        [`${prev}-06-16`]: { n: 6, b: { '3057': 6 } },
+      },
+      books: {
+        '3057': { title: '狼与香辛料', href: '/book/3057.htm', count: 12, lastAt: Date.now() },
+        '3058': { title: '文学少女', href: '/book/3058.htm', count: 3, lastAt: Date.now() },
+      },
+      recent: [
+        { at: Date.now(), day: today, bookId: '3057', bookTitle: '狼与香辛料', chapterId: '184159', chapterTitle: '第一话 麦穗', href: '/novel/3/3057/184159.htm' },
+        { at: Date.now() - 1000, day: today, bookId: '3058', bookTitle: '文学少女', chapterId: '200001', chapterTitle: '序章', href: '/novel/3/3058/200001.htm' },
+      ],
+    };
+    localStorage.setItem('wk8.activity.v1', JSON.stringify(data));
+    return { year: String(year), prev: String(prev), today, month: `${now.getMonth() + 1} 月` };
+  });
+  await goto(page, `${BASE}/index.php`, { extension: true });
+  const activityView = await page.evaluate((seed) => {
+    const cell = document.querySelector(`.wk-activity-cell[data-date="${seed.today}"]`);
+    return {
+      summary: document.querySelector('.wk-activity-summary')?.textContent.replace(/\s+/g, ' ').trim() || '',
+      years: Array.from(document.querySelectorAll('.wk-activity-year')).map((b) => ({ text: b.textContent.trim(), active: b.getAttribute('aria-selected') === 'true' })),
+      cell: cell ? { level: cell.dataset.level, count: cell.dataset.count, title: cell.title } : null,
+      months: Array.from(document.querySelectorAll('.wk-activity-month')).map((month) => ({
+        head: month.querySelector('.wk-activity-month-head')?.textContent.replace(/\s+/g, ' ').trim() || '',
+        books: Array.from(month.querySelectorAll('.wk-activity-book')).map((book) => book.textContent.replace(/\s+/g, ' ').trim()),
+      })),
+      recent: Array.from(document.querySelectorAll('.wk-activity-recent-item')).map((item) => item.textContent.replace(/\s+/g, ' ').trim()),
+      chartLabel: document.querySelector('.wk-activity-chart')?.getAttribute('aria-label') || '',
+      empty: Boolean(document.querySelector('.wk-activity-empty')),
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  }, seeded);
+  check(
+    '阅读足迹读取本地数据并渲染热力图',
+    activityView.summary.includes('共阅读 8 次') &&
+      activityView.summary.includes('活跃 1 天') &&
+      activityView.years.some((year) => year.text === seeded.year && year.active) &&
+      activityView.years.some((year) => year.text === seeded.prev && !year.active) &&
+      activityView.cell &&
+      activityView.cell.level === '4' &&
+      activityView.cell.count === '8' &&
+      activityView.cell.title.includes('阅读 8 次') &&
+      activityView.chartLabel.includes('共阅读 8 次') &&
+      !activityView.empty &&
+      activityView.overflow <= 1,
+    JSON.stringify({ summary: activityView.summary, years: activityView.years, cell: activityView.cell, chartLabel: activityView.chartLabel, empty: activityView.empty })
+  );
+  check(
+    '阅读活动按月份与作品统计频次，最近打开保留章节记录',
+    activityView.months.length === 1 &&
+      activityView.months[0].head.includes(seeded.month) &&
+      activityView.months[0].head.includes('8 次 · 2 本') &&
+      activityView.months[0].books.some((book) => book.includes('狼与香辛料') && book.includes('5 次')) &&
+      activityView.months[0].books.some((book) => book.includes('文学少女') && book.includes('3 次')) &&
+      activityView.recent.length === 2 &&
+      activityView.recent.some((item) => item.includes('第一话 麦穗')) &&
+      activityView.recent.some((item) => item.includes('序章')),
+    JSON.stringify({ months: activityView.months, recent: activityView.recent })
+  );
+  await page.click(`.wk-activity-year[data-year="${seeded.prev}"]`);
+  await delay(180);
+  const previousActivity = await page.evaluate((seed) => {
+    const cell = document.querySelector(`.wk-activity-cell[data-date="${seed.prev}-06-16"]`);
+    return {
+      summary: document.querySelector('.wk-activity-summary')?.textContent.replace(/\s+/g, ' ').trim() || '',
+      active: document.querySelector('.wk-activity-year[aria-selected="true"]')?.textContent.trim() || '',
+      months: Array.from(document.querySelectorAll('.wk-activity-month')).map((month) => ({
+        head: month.querySelector('.wk-activity-month-head')?.textContent.replace(/\s+/g, ' ').trim() || '',
+        books: Array.from(month.querySelectorAll('.wk-activity-book')).map((book) => book.textContent.replace(/\s+/g, ' ').trim()),
+      })),
+      cell: cell ? { level: cell.dataset.level, count: cell.dataset.count } : null,
+      chartLabel: document.querySelector('.wk-activity-chart')?.getAttribute('aria-label') || '',
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  }, seeded);
+  check(
+    '阅读足迹年份切换重新聚合数据',
+    previousActivity.summary.includes('共阅读 7 次') &&
+      previousActivity.summary.includes('活跃 2 天') &&
+      previousActivity.active === seeded.prev &&
+      previousActivity.months.length === 1 &&
+      previousActivity.months[0].head.includes('6 月') &&
+      previousActivity.months[0].books.some((book) => book.includes('狼与香辛料') && book.includes('7 次')) &&
+      previousActivity.cell &&
+      previousActivity.cell.level === '3' &&
+      previousActivity.cell.count === '6' &&
+      previousActivity.chartLabel.includes(seeded.prev) &&
+      previousActivity.overflow <= 1,
+    JSON.stringify(previousActivity)
+  );
+  await page.click(`.wk-activity-year[data-year="${seeded.year}"]`);
+  await delay(160);
+  const activityShot = await page.$('.wk-activity');
+  if (activityShot) await activityShot.screenshot({ path: path.join(OUT, 'activity-light.png') });
 
   // 深色截图
   await page.click('.wk-header [data-wk-theme-toggle]');

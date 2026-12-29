@@ -89,6 +89,31 @@ try {
   await goto(page, `${BASE}${CHAPTER}`, { extension: true });
   await openPanel(page);
   await shot(page, OUT, 'panel-top.png');
+  const activity = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('wk8.activity.v1') || 'null');
+    const recent = data && Array.isArray(data.recent) ? data.recent[0] : null;
+    const day = recent && recent.day;
+    return {
+      recent,
+      dayCount: data && day && data.days && data.days[day] ? data.days[day].n : 0,
+      total: data && data.days ? Object.values(data.days).reduce((sum, entry) => sum + (Number(entry.n) || 0), 0) : 0,
+    };
+  });
+  check(
+    '打开章节写入本地阅读足迹',
+    Boolean(
+      activity.recent &&
+        activity.recent.bookId === '3057' &&
+        activity.recent.chapterId === '184159' &&
+        activity.recent.bookTitle &&
+        activity.recent.chapterTitle &&
+        /\/novel\/3\/3057\/184159\.htm$/.test(activity.recent.href) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(activity.recent.day) &&
+        activity.dayCount === 1 &&
+        activity.total === 1
+    ),
+    JSON.stringify(activity)
+  );
   const panel = await page.evaluate(() => ({
     weights: Array.from(document.querySelectorAll('[data-reader-weight-value]')).map((b) => b.dataset.readerWeightValue),
     pageModes: Array.from(document.querySelectorAll('[data-reader-pagemode-value]')).map((b) => b.dataset.readerPagemodeValue),

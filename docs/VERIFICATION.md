@@ -1,8 +1,8 @@
 # 验证记录
 
-日期：2026-12-27 至 2026-12-28（Asia/Shanghai）  
+日期：2026-12-27 至 2026-12-29（Asia/Shanghai）  
 浏览器：Google Chrome 159.0.8154.113（官方版，Windows）  
-被测扩展：`extension/`，版本 0.2.3
+被测扩展：`extension/`，版本 0.2.4
 
 > 公开仓库只保留本报告、七份验证结果与 `docs/preview/` 下的脱敏预览图。原始抓取 HTML、页面夹具、基线截图、完整验收截图与运行日志包含登录后页面，不随仓库发布；文中提到的这些本地证据路径仅用于说明。验证结果不含登录用户名。
 
@@ -11,11 +11,11 @@
 | 套件 | 运行环境 | 结果 | 退出码 | 报告 |
 | --- | --- | --- | --- | --- |
 | `tools/verify.mjs` | 真实 Chrome + 本地真实页面夹具（登录页、书籍、目录、文本章节、插图章节） | **86 / 86 通过** | 0 | `verification/verify-local/results.md` |
-| `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、书库、排行榜、热度、Tags、Tag 结果、书评） | **43 / 43 通过** | 0 | `verification/verify-pages/results.md` |
+| `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、阅读足迹、书库、排行榜、热度、Tags、Tag 结果、书评） | **47 / 47 通过** | 0 | `verification/verify-pages/results.md` |
 | `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **28 / 28 通过** | 0 | `verification/verify-live/results.md` |
 | `tools/verify-update.mjs` | Node 单元 + 真实 Chrome + 全新 profile；通过真实 GitHub API 取 latest release，并注入可控版本状态测弹窗与页面提示 | **16 / 16 通过** | 0 | `verification/verify-update/results.md` |
 | `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.3 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
-| `tools/verify-reader.mjs` | 真实 Chrome + 本地真实页面夹具 + 独立 `reader-profile`（不共享登录态与既有进度） | **21 / 21 通过** | 0 | `verification/verify-reader/results.md` |
+| `tools/verify-reader.mjs` | 真实 Chrome + 本地真实页面夹具 + 独立 `reader-profile`（不共享登录态与既有进度） | **22 / 22 通过** | 0 | `verification/verify-reader/results.md` |
 | `tools/verify-links.mjs` | 真实 Chrome + 本地真实页面夹具 + 合成通用外壳页（登录 / 作者 / 目录侧链 / 旧表格书链；深色主题） | **6 / 6 通过** | 0 | `verification/verify-links/results.md` |
 | `tools/capture-baseline.mjs` | 真实 Chrome、不加载扩展、真实站点（已登录） | 完成 5 页基线 | 0 | `verification/baseline-live/summary.json` |
 
@@ -94,7 +94,7 @@
 - `翻页方式`：滚动阅读 / 左右分页。左右分页使用 CSS 多列把整章排成连续列，外层 `.wk-reader-viewport` 只显示一页宽；页边箭头、键盘 `←` `→`、`PageUp` `PageDown`、空格 / `Shift+空格` 与触摸左右滑动都可翻页；首末页继续翻会进入上一章 / 下一章。
 - `翻页动画`：滑动（transform 过渡）/ 淡入（opacity 过渡）/ 无动画（即时切换）。窗口尺寸、字号、版心宽度变化或插图加载后会自动重新分页，并用当前阅读比例定位到最接近的新页。
 - 桌面 1440×1000 下，测试章节（真实 184159 夹具）分为 6 页，分页视口 760px；390×844 下分为 13 页，视口 354px，无横向溢出，并隐藏占用宽度的页边按钮，保留滑动与键盘翻页。
-- `tools/verify-reader.mjs`（21 项）在独立 `reader-profile` 中验证：新增控件存在与默认隐藏、字距 0.08em / 缩进量 2.5em / 字重 600 的计算样式、关闭自动隐藏后滚动不收起工具栏、滚动→分页切换与单页裁剪、页按钮与方向键翻页、滑动 / 淡入 / 无动画三条实时动效、分页保存与刷新恢复、滚动锚点与百分比保存与刷新恢复、目录 / 书页进度展示、切回滚动、设置持久化、移动端分页无溢出、无 `[纸间]` 自身报错。
+- `tools/verify-reader.mjs`（22 项）在独立 `reader-profile` 中验证：打开章节写入本地阅读足迹、新增控件存在与默认隐藏、字距 0.08em / 缩进量 2.5em / 字重 600 的计算样式、关闭自动隐藏后滚动不收起工具栏、滚动→分页切换与单页裁剪、页按钮与方向键翻页、滑动 / 淡入 / 无动画三条实时动效、分页保存与刷新恢复、滚动锚点与百分比保存与刷新恢复、目录 / 书页进度展示、切回滚动、设置持久化、移动端分页无溢出、无 `[纸间]` 自身报错。
 - 本地证据截图：`verification/verify-reader/panel-top.png`、`paged-default.png`、`mobile-paged.png`；脱敏副本为 `docs/preview/reader-panel.png`、`reader-paged.png`。
 
 ## 2.4 Tags 云集入口与标签结果页
@@ -106,7 +106,16 @@
 - 结果页保留原站的四个排序：按更新查看 / 按热门查看 / 只看已完结 / 只看动画化。
 - 中文标签查询串按原页面已经解析好的绝对 URL 保留（真实站点当前是 GBK / Big5）；不在 UTF-8 的重建页面里重新编码，否则服务端找不到对应标签。分页链接同样处理。
 - `parseItems` 同时兼容原站繁体页面的字段：`分類`、`字數`、`簡介`、`已動畫化`。
-- 验证：`verify-pages` 覆盖导航入口、标签入口、结果页、排序切换等，共 43 项；`verify-live` 覆盖真实标签点击。真实站点已验证「校园」结果页显示 20 本作品，排序链接中的 `t` 保持 `%D0%A3%D4%B0`（GBK）编码。
+- 验证：`verify-pages` 覆盖导航入口、标签入口、结果页、排序切换等，共 47 项；`verify-live` 覆盖真实标签点击。真实站点已验证「校园」结果页显示 20 本作品，排序链接中的 `t` 保持 `%D0%A3%D4%B0`（GBK）编码。
+
+## 2.5 首页阅读足迹（本地记录与频次）
+
+这一项来自用户的新需求：在主页做一个类似贡献热力图的功能，在本地保存自己的阅读记录与频次。
+
+- 新增 `activity.js` 与本地存储 `wk8.activity.v1`：`days` 保存每天打开章节的次数和按作品的计数，`books` 保存作品标题、链接与累计次数，`recent` 保存最近 40 次章节打开记录。每次章节在阅读器挂载完成后调用 `recordChapter` 记 1 次；不写网络，也不使用 Chrome 同步存储。
+- 首页新增「阅读足迹」卡片：年份切换（当前年份 + 有记录的年份）、全年日历热力图（按当天次数分 5 级）、按月与作品的频次列表（月份内最多显示 5 本，长列表在卡片内纵向滚动）和「最近打开」章节列表。自动兼容深浅色；热力图在窄屏卡片内横向滚动，不造成页面横向溢出。
+- 数据为空时显示空状态；从阅读页返回时通过 `pageshow (persisted)` 刷新，其他标签页写入时监听 `storage` 事件刷新。
+- 验证：`verify-pages` 覆盖空状态、本地数据读取、每日次数 / 分级、月份与作品统计、最近打开、年份切换与无溢出，共 47 项；`verify-reader` 覆盖真实读者路径写入 1 条足迹，共 22 项。测试使用合成样例数据，不包含真实用户名；本地证据截图在 `verification/verify-pages/activity-light.png`、`home-dark.png` 与 `mobile-home.png`。
 
 ## 3. 关键证据截图
 
@@ -173,9 +182,9 @@ Chrome 127+ 在 Windows 上使用 **App-Bound Encryption (v20)** 加密 Cookie�
 pnpm install
 # 本地夹具（登录后页面快照）不随公开仓库发布；需要时请用自己抓取的页面准备 verification/fixtures/
 node tools/verify.mjs                 # 86 项
-node tools/verify-pages.mjs           # 43 项
+node tools/verify-pages.mjs           # 47 项
 node tools/verify-update.mjs          # 16 项，更新检查单元 + Chrome UI
-node tools/verify-reader.mjs          # 21 项，阅读器自定义 / 本地进度 / 翻页
+node tools/verify-reader.mjs          # 22 项，阅读器自定义 / 本地进度 / 翻页 / 阅读足迹写入
 node tools/verify-links.mjs           # 6 项，悬停无下划线 + 按钮态
 node tools/live-login.mjs             # 仅在验证配置没有登录态时需要；窗口内人工登录一次
 node tools/verify-live.mjs            # 28 项，真实站点

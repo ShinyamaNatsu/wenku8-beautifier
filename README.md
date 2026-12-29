@@ -2,7 +2,7 @@
 
 > 把轻小说文库，重新排成一本书。
 
-给 [轻小说文库（wenku8.net）](https://www.wenku8.net/index.php) 做的一套 Chrome / Edge 扩展：**全站界面重写 + 深色模式 + 沉浸式阅读器**。不改站点后端、不搬运内容，只是一个安静、克制的界面层。
+给 [轻小说文库（wenku8.net）](https://www.wenku8.net/index.php) 做的一套 Chrome / Edge 扩展：**全站界面重写 + 深色模式 + 沉浸式阅读器 + 本地阅读足迹**。不改站点后端、不搬运内容，只是一个安静、克制的界面层。
 
 GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
@@ -16,13 +16,18 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 ![左右分页阅读](docs/preview/reader-paged.png)
 
+![首页阅读足迹](docs/preview/activity.png)
+
+> 首页阅读足迹（样例数据）：每次打开章节在本机记 1 次，热力图按天着色，下方按月与作品统计频次。
+
 ## 它解决什么
 
-原站是十几年前的表格式页面：信息拥挤、广告抢眼、没有深色模式，长篇正文的排版也不适合久读。纸间把页面结构和视觉体系整个重排，重点是四件事：
+原站是十几年前的表格式页面：信息拥挤、广告抢眼、没有深色模式，长篇正文的排版也不适合久读。纸间把页面结构和视觉体系整个重排，重点是五件事：
 
 - **界面**：暖纸 / 墨色 / 潮汐绿的编辑设计体系，衬线标题 + 克制留白，去掉原站导航、横幅广告与统计脚本；首页、书库、榜单、Tags、书评、书籍详情、目录、阅读器统一设计语言。超链接不使用下划线，悬停时以圆角按钮态呈现；作者、目录侧栏等行动链接直接做成按钮。
 - **深色模式**：跟随系统 / 浅色 / 深色三档，全站即时切换，不刷新页面；阅读器另有纸白、暖黄、护眼、夜间四种纸张主题。
 - **阅读器**：真正为长文阅读做的版面——可调字号、行高、字距、字重、版心宽度、段落间距、字体（宋体 / 黑体 / 楷体）、首行缩进与缩进量、两端对齐；支持滚动阅读与左右分页，分页可切滑动 / 淡入 / 无动画；自适应工具栏（可关闭自动隐藏）、进度条、`← →` 翻页、插图灯箱。章节阅读位置、百分比与翻页页码都保存在本机，刷新或下次打开会回到上次位置；目录和书页会显示逐章已读百分比。
+- **本地阅读足迹**：每次打开章节在本机记 1 次；首页用全年热力图（可切换年份）、按月 / 作品统计的频次和「最近打开」记录展示。颜色深浅代表当天打开章节的次数，数据只存在当前浏览器，不上传、不同步。
 - **清爽**：用 declarativeNetRequest 在网络层拦掉站点广告脚本、百度统计、Clarity 与广告跳转域名，同时在 DOM 层移除广告位。
 
 扩展本身零运行时依赖、不收集数据、不需要构建即可加载。
@@ -33,7 +38,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 
 1. 打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
 2. 打开右上角「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.2.3.zip` 后选择解压出的文件夹）。
+3. 点「加载已解压的扩展程序」，选择本目录下的 `extension/` 文件夹（或解压 `dist/zhijian-wenku8-v0.2.4.zip` 后选择解压出的文件夹）。
 4. 正常登录 `www.wenku8.net`。扩展沿用当前站点的登录态，不接触账号密码。
 
 > 如果已经开着文库页面，安装后刷新一次即可。
@@ -46,12 +51,13 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 | 顶栏 `Aa` | 打开阅读设置面板；`Esc` 关闭 |
 | 阅读器 | 滚动模式 `←` `→` 上一章 / 下一章；左右分页模式 `←` `→` / `PageUp` `PageDown` / 空格 / 触摸左右滑动翻页，页边按钮也可翻页；滚动时顶栏与底栏自动收起（可在设置中关闭），向上滚动或移到顶部恢复 |
 | 顶栏 `Tags 云集` | 进入标签云；点击任意标签后，可按更新 / 热门 / 完结 / 动画化查看该标签下的作品 |
+| 首页阅读足迹 | 打开章节自动记录；可切换年份查看热力图、按月 / 作品统计的阅读频次和最近打开的章节 |
 | 顶栏搜索 | 点击搜索图标，或按 `/`、`Ctrl+K`；支持书名 / 作者，提交到原站 `/so.php` |
 | 目录页 | 展开 / 收起卷、章节搜索、全部展开、全部收起；上次读到的章节自动展开并标记 |
 | 插图 | 点击插图打开灯箱，再点图片放大，`Esc` 关闭 |
 | 弹窗开关 | 关闭「全站美化」会立刻回到原站界面；再打开即恢复 |
 
-阅读器设置会保存在 `chrome.storage.local`，并在所有标签页同步。章节阅读位置（滚动模式的段落锚点与比例、分页模式的页码与比例）、逐章百分比与「上次读到」只保存在当前浏览器的站点本地存储里，不上传、不跨设备同步；清除站点数据会一并清除这些记录。
+阅读器设置会保存在 `chrome.storage.local`，并在所有标签页同步。章节阅读位置（滚动模式的段落锚点与比例、分页模式的页码与比例）、逐章百分比与「上次读到」，以及首页阅读足迹（每天打开章节的次数、按作品的频次和最近打开的章节）只保存在当前浏览器的站点本地存储里，不上传、不跨设备同步；清除站点数据会一并清除这些记录。
 
 ## 更新
 
@@ -71,7 +77,7 @@ GitHub 仓库：<https://github.com/ShinyamaNatsu/wenku8-beautifier>
 **完整重写**
 
 - 登录页（保留原站表单接口与「站点历史公告」，默认折叠）
-- 首页（问候、公告、精选榜、新书榜、会员推荐、最近更新、我的书架、可切换榜单、轻小说大赏）
+- 首页（问候、公告、阅读足迹、精选榜、新书榜、会员推荐、最近更新、我的书架、可切换榜单、轻小说大赏）
 - 书库列表（分类 / 首字母 / 完结筛选、分页、跳页）
 - 总排行榜等全部榜单页（排序芯片）
 - 热度排名页
@@ -99,7 +105,7 @@ pnpm install            # 仅测试工具需要，扩展本身没有依赖
 
 # 本地真实页面夹具回归（夹具含登录后页面快照，不在公开仓库中）
 node tools/verify.mjs        # 核心流程 / 阅读器 / 弹窗 / 开关，86 项
-node tools/verify-pages.mjs  # 首页 / 书库 / 榜单 / Tags / Tag 结果 / 书评，43 项
+node tools/verify-pages.mjs  # 首页 / 阅读足迹 / 书库 / 榜单 / Tags / Tag 结果 / 书评，47 项
 
 # 阅读器自定义 / 本地章节进度 / 翻页样式（独立 reader-profile）
 node tools/verify-reader.mjs
@@ -135,9 +141,9 @@ extension/                可直接加载的扩展
   rules/ads.json          网络层广告 / 追踪拦截规则
   src/
     styles/               设计变量、基础层、外壳、页面、阅读器
-    content/              early / settings / updates / shell / home / catalog /
-                          top / tags / reviews / reader / book / toc / login /
-                          generic / main
+    content/              early / settings / updates / activity / shell / home /
+                          catalog / top / tags / reviews / reader / book / toc /
+                          login / generic / main
     background/           GitHub Releases 更新检查（MV3 service worker）
     popup/                弹窗
 tools/                    验证、夹具生成与截图工具
@@ -151,11 +157,11 @@ docs/                     说明与脱敏预览图
 | 套件 | 结果 | 报告 |
 | --- | --- | --- |
 | 核心流程（本地真实页面夹具） | 86 / 86 通过 | [verification/verify-local/results.md](verification/verify-local/results.md) |
-| 登录后页面（本地真实页面夹具） | 43 / 43 通过 | [verification/verify-pages/results.md](verification/verify-pages/results.md) |
+| 登录后页面（本地真实页面夹具） | 47 / 47 通过 | [verification/verify-pages/results.md](verification/verify-pages/results.md) |
 | 真实站点（Chrome + 已登录） | 28 / 28 通过 | [verification/verify-live/results.md](verification/verify-live/results.md) |
 | GitHub Releases 更新检查（单元 + Chrome） | 16 / 16 通过 | [verification/verify-update/results.md](verification/verify-update/results.md) |
 | 真实更新链路（旧版本 0.1.0 → 最新 v0.2.3） | 7 / 7 通过 | [verification/verify-update-live/results.md](verification/verify-update-live/results.md) |
-| 阅读器自定义 / 本地进度 / 翻页样式 | 21 / 21 通过 | [verification/verify-reader/results.md](verification/verify-reader/results.md) |
+| 阅读器自定义 / 本地进度 / 翻页样式 | 22 / 22 通过 | [verification/verify-reader/results.md](verification/verify-reader/results.md) |
 | 链接按钮化（悬停无下划线） | 6 / 6 通过 | [verification/verify-links/results.md](verification/verify-links/results.md) |
 
 真实站点验收覆盖：登录态首页、书库、排行榜、Tags（含点击标签进入筛选结果）、书籍书评页、书籍详情、目录、文本章节、插图章节、真实阅读设置、深色模式、广告拦截，以及 0 横向溢出。原站基线截图保存在本地 `verification/baseline-live/`，因含登录后页面，不随公开仓库发布。
@@ -165,6 +171,7 @@ docs/                     说明与脱敏预览图
 - 主要浏览与阅读链路是完整重写；注册、用户面板、书架、消息、帖子详情等仍走轻量外壳 —— 功能保留，但视觉上沿用原站结构做重排，不是逐页重写。
 - 阅读器不包含原站的「繁體化」按钮（原站字体/繁简脚本依赖旧 DOM，重写页面不保证兼容）；登录 / 原站其他页面仍可走原站「繁體版」入口。
 - 左右分页会按当前字号、字距、版心宽度与窗口尺寸重新分页；修改这些设置或旋转设备后，会用阅读比例定位到最接近的新页，不保证和旧页完全同一行。
+- 首页阅读足迹只统计章节打开（每次打开计 1 次，含插图章节），不统计书籍详情页浏览；记录保存在当前浏览器的站点本地存储，清除站点数据、换浏览器或换域名后不会同步。
 - 扩展只匹配 `https://www.wenku8.net/*` 与 `https://wenku8.net/*`，不处理 `.cc` / `.com` 镜像。
 - 站点若调整模板导致解析失败会回退到轻量外壳；此时功能仍在，只是该页没有专属设计。
 - 插件标题里的「纸间」是第三方界面增强，与轻小说文库官方无关。

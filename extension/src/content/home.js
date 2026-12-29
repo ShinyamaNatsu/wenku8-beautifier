@@ -251,6 +251,333 @@
     return section;
   }
 
+  function activityLevel(count) {
+    const n = Math.max(0, Math.floor(Number(count) || 0));
+    if (!n) return 0;
+    if (n <= 2) return 1;
+    if (n <= 4) return 2;
+    if (n <= 7) return 3;
+    return 4;
+  }
+
+  function activityStats(snapshot, year) {
+    const prefix = `${year}-`;
+    const daily = {};
+    const months = new Map();
+    let total = 0;
+    let activeDays = 0;
+
+    for (const [day, entry] of Object.entries(snapshot.days || {})) {
+      if (!day.startsWith(prefix) || !entry || typeof entry !== 'object') continue;
+      const n = Math.max(0, Math.floor(Number(entry.n) || 0));
+      if (!n) continue;
+      daily[day] = n;
+      total += n;
+      activeDays += 1;
+      const month = day.slice(5, 7);
+      let group = months.get(month);
+      if (!group) {
+        group = { month: Number(month), total: 0, books: new Map() };
+        months.set(month, group);
+      }
+      group.total += n;
+      if (entry.b && typeof entry.b === 'object' && !Array.isArray(entry.b)) {
+        for (const [bookId, value] of Object.entries(entry.b)) {
+          const count = Math.max(0, Math.floor(Number(value) || 0));
+          if (!bookId || !count) continue;
+          group.books.set(bookId, (group.books.get(bookId) || 0) + count);
+        }
+      }
+    }
+
+    const list = Array.from(months.values())
+      .sort((a, b) => b.month - a.month)
+      .map((group) => ({
+        month: group.month,
+        total: group.total,
+        books: Array.from(group.books.entries())
+          .map(([bookId, count]) => {
+            const book = (snapshot.books && snapshot.books[bookId]) || {};
+            return {
+              id: bookId,
+              title: book.title || '未命名作品',
+              href: book.href || '',
+              count,
+            };
+          })
+          .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, 'zh-Hans-CN')),
+      }));
+
+    return { total, activeDays, daily, months: list };
+  }
+
+  function activityCalendar(year, daily) {
+    const first = new Date(year, 0, 1, 12);
+    const start = new Date(first);
+    start.setDate(start.getDate() - start.getDay());
+    const last = new Date(year, 11, 31, 12);
+    const end = new Date(last);
+    end.setDate(end.getDate() + (6 - end.getDay()));
+    const today = WK.activity.dayKey(new Date());
+    const cells = [];
+    let cursor = new Date(start);
+    let index = 0;
+
+    while (cursor <= end) {
+      const key = WK.activity.dayKey(cursor);
+      const outside = cursor.getFullYear() !== year;
+      const future = key > today;
+      cells.push({
+        key,
+        week: Math.floor(index / 7),
+        day: index % 7,
+        outside,
+        future,
+        count: outside || future ? 0 : daily[key] || 0,
+      });
+      cursor.setDate(cursor.getDate() + 1);
+      index += 1;
+    }
+
+    const janFirst = new Date(year, 0, 1, 12);
+    const labels = [];
+    for (let month = 0; month < 12; month += 1) {
+      const offset = Math.round((Date.UTC(year, month, 1) - Date.UTC(year, 0, 1)) / 86400000);
+      labels.push({
+        week: Math.floor((janFirst.getDay() + offset) / 7),
+        text: `${month + 1}月`,
+      });
+    }
+
+    return { weeks: Math.ceil(cells.length / 7), cells, labels };
+  }
+
+  function buildActivitySection() {
+    const activity = WK.activity;
+    if (!activity || typeof activity.read !== 'function') return null;
+    const { el, safeHref } = WK.dom;
+    const snapshot = activity.read();
+    const years = activity.years(snapshot);
+    const now = new Date();
+    let selectedYear = String(now.getFullYear());
+    if (!years.includes(selectedYear)) years.unshift(selectedYear);
+    const booklistHref = new URL('/modules/article/articlelist.php', location.origin).href;
+    const panelId = 'wk-activity-panel';
+    const buttons = [];
+
+    const section = el('section', { class: 'wk-activity', 'aria-labelledby': 'wk-activity-title' });
+    const head = el('div', { class: 'wk-activity-head' });
+    const heading = el('div', { class: 'wk-activity-heading' });
+    heading.append(
+      el('span', { class: 'wk-kicker' }, 'Reading activity'),
+      el('h2', { class: 'wk-section-title', id: 'wk-activity-title' }, '阅读足迹'),
+      el('p', { class: 'wk-activity-sub' }, '每次打开章节记 1 次；只保存在当前浏览器，不上传、不同步。')
+    );
+    const yearTabs = el('div', { class: 'wk-activity-years', role: 'tablist', 'aria-label': '选择年份' });
+    head.append(heading, yearTabs);
+
+    const panel = el('div', { class: 'wk-activity-panel', id: panelId, role: 'tabpanel' });
+    const bar = el('div', { class: 'wk-activity-topline' });
+    const summary = el('div', { class: 'wk-activity-summary' });
+    const legend = el('div', { class: 'wk-activity-legend', 'aria-label': '颜色越深，当天阅读次数越多' });
+    legend.append(el('span', {}, '少'));
+    for (let level = 0; level <= 4; level += 1) {
+      legend.append(el('span', { class: 'wk-activity-cell wk-activity-legend-cell', dataset: { level: String(level) }, 'aria-hidden': 'true' }));
+    }
+    legend.append(el('span', {}, '多'));
+    bar.append(summary, legend);
+    const chart = el('div', { class: 'wk-activity-chart', role: 'img' });
+    const lists = el('div', { class: 'wk-activity-lists' });
+    panel.append(bar, chart, lists);
+    section.append(head, panel);
+
+    function selectYear(year, focus = false) {
+      selectedYear = String(year);
+      render();
+      if (focus) {
+        const button = buttons.find((item) => item.dataset.year === selectedYear);
+        if (button) button.focus();
+      }
+    }
+
+    years.forEach((year) => {
+      const button = el(
+        'button',
+        {
+          type: 'button',
+          class: 'wk-activity-year',
+          role: 'tab',
+          id: `wk-activity-tab-${year}`,
+          'aria-controls': panelId,
+          'aria-selected': 'false',
+          tabindex: '-1',
+          dataset: { year },
+        },
+        year
+      );
+      button.addEventListener('click', () => selectYear(year));
+      button.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const index = years.indexOf(year);
+        let next = index;
+        if (event.key === 'ArrowRight') next = (index + 1) % years.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + years.length) % years.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = years.length - 1;
+        selectYear(years[next], true);
+      });
+      buttons.push(button);
+      yearTabs.append(button);
+    });
+
+    function renderHeatmap(stats) {
+      const calendar = activityCalendar(Number(selectedYear), stats.daily);
+      const scroll = el('div', { class: 'wk-activity-scroll' });
+      const cal = el('div', { class: 'wk-activity-cal' });
+      cal.style.setProperty('--wk-act-weeks', String(calendar.weeks));
+
+      const monthRow = el('div', { class: 'wk-activity-months', 'aria-hidden': 'true' });
+      calendar.labels.forEach((label) => {
+        monthRow.append(el('span', { style: { gridColumn: String(label.week + 1) } }, label.text));
+      });
+
+      const weekdays = el('div', { class: 'wk-activity-weekdays', 'aria-hidden': 'true' });
+      ['', '一', '', '三', '', '五', ''].forEach((label) => weekdays.append(el('span', {}, label)));
+
+      const weeks = el('div', { class: 'wk-activity-weeks' });
+      calendar.cells.forEach((cell) => {
+        if (cell.outside) {
+          weeks.append(el('span', { class: 'wk-activity-cell is-outside', 'aria-hidden': 'true' }));
+          return;
+        }
+        const [y, m, d] = cell.key.split('-').map(Number);
+        const attrs = {
+          class: `wk-activity-cell${cell.future ? ' is-future' : ''}`,
+          dataset: {
+            level: String(activityLevel(cell.count)),
+            date: cell.key,
+            count: String(cell.count),
+          },
+          'aria-hidden': 'true',
+        };
+        if (!cell.future) attrs.title = `${y}年${m}月${d}日 · ${cell.count ? `阅读 ${cell.count} 次` : '没有阅读记录'}`;
+        weeks.append(el('span', attrs));
+      });
+
+      cal.append(monthRow, weekdays, weeks);
+      scroll.append(cal);
+      return scroll;
+    }
+
+    function renderMonths(stats) {
+      const wrap = el('div', { class: 'wk-activity-list wk-activity-month-list' });
+      wrap.append(el('div', { class: 'wk-activity-list-title' }, el('h3', {}, '阅读活动'), el('span', {}, '按月份 · 按作品')));
+      if (!stats.months.length) {
+        wrap.append(el('p', { class: 'wk-activity-empty' }, '这一年还没有留下阅读足迹。', el('a', { href: booklistHref }, '去书库逛逛')));
+        return wrap;
+      }
+
+      const scroll = el('div', {
+        class: 'wk-activity-month-scroll',
+        tabindex: '0',
+        role: 'group',
+        'aria-label': '按月份统计的阅读活动',
+      });
+      stats.months.forEach((month) => {
+        const card = el('div', { class: 'wk-activity-month' });
+        card.append(
+          el(
+            'div',
+            { class: 'wk-activity-month-head' },
+            el('h4', {}, `${month.month} 月`),
+            el('span', {}, `${month.total} 次 · ${month.books.length} 本`)
+          )
+        );
+        const shown = month.books.slice(0, 5);
+        const max = shown[0] ? shown[0].count : 1;
+        shown.forEach((book) => {
+          const rawHref = book.href || (/^\d+$/.test(book.id) ? `/book/${book.id}.htm` : '');
+          const href = rawHref ? safeHref(rawHref, '') : '';
+          const title = href
+            ? el('a', { class: 'wk-activity-book-title', href, title: book.title }, book.title)
+            : el('span', { class: 'wk-activity-book-title' }, book.title);
+          card.append(
+            el(
+              'div',
+              { class: 'wk-activity-book' },
+              el('div', { class: 'wk-activity-book-line' }, title, el('span', { class: 'wk-activity-book-count' }, `${book.count} 次`)),
+              el(
+                'div',
+                { class: 'wk-activity-bar' },
+                el('span', { style: { width: `${Math.max(6, Math.round((book.count / max) * 100))}%` } })
+              )
+            )
+          );
+        });
+        if (month.books.length > shown.length) {
+          card.append(el('p', { class: 'wk-activity-more' }, `另有 ${month.books.length - shown.length} 本`));
+        }
+        scroll.append(card);
+      });
+      wrap.append(scroll);
+      if (stats.months.length > 2) wrap.append(el('p', { class: 'wk-activity-more' }, '上下滚动查看更早月份'));
+      return wrap;
+    }
+
+    function renderRecent() {
+      const wrap = el('div', { class: 'wk-activity-list wk-activity-recent' });
+      wrap.append(el('div', { class: 'wk-activity-list-title' }, el('h3', {}, '最近打开'), el('span', {}, '全部年份')));
+      const recent = (snapshot.recent || []).slice(0, 6);
+      if (!recent.length) {
+        wrap.append(el('p', { class: 'wk-activity-empty' }, '还没有打开过章节。'));
+        return wrap;
+      }
+      const list = el('ol', { class: 'wk-activity-recent-list' });
+      recent.forEach((record) => {
+        const href = record.href ? safeHref(record.href, '') : '';
+        const attrs = { class: 'wk-activity-recent-item' };
+        if (href) attrs.href = href;
+        const item = el(
+          href ? 'a' : 'div',
+          attrs,
+          el(
+            'span',
+            { class: 'wk-activity-recent-line' },
+            el('span', { class: 'wk-activity-recent-title' }, record.chapterTitle || '未命名章节'),
+            el('span', { class: 'wk-activity-recent-date' }, record.day.replace(/-/g, '.'))
+          ),
+          el('span', { class: 'wk-activity-recent-book' }, record.bookTitle || '轻小说文库')
+        );
+        list.append(el('li', {}, item));
+      });
+      wrap.append(list);
+      return wrap;
+    }
+
+    function render() {
+      const stats = activityStats(snapshot, Number(selectedYear));
+      buttons.forEach((button) => {
+        const active = button.dataset.year === selectedYear;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-selected', active ? 'true' : 'false');
+        button.tabIndex = active ? 0 : -1;
+      });
+      panel.setAttribute('aria-labelledby', `wk-activity-tab-${selectedYear}`);
+      summary.replaceChildren(
+        el('span', { class: 'wk-activity-year-label' }, `${selectedYear} 年`),
+        el('span', { class: 'wk-activity-summary-item' }, '共阅读 ', el('strong', {}, String(stats.total)), ' 次'),
+        el('span', { class: 'wk-activity-summary-item' }, '活跃 ', el('strong', {}, String(stats.activeDays)), ' 天')
+      );
+      chart.setAttribute('aria-label', `${selectedYear} 年阅读热力图：共阅读 ${stats.total} 次，活跃 ${stats.activeDays} 天`);
+      chart.replaceChildren(renderHeatmap(stats));
+      lists.replaceChildren(renderMonths(stats), renderRecent());
+    }
+
+    render();
+    return section;
+  }
+
   function mount(settings) {
     const data = parseHome();
     const { el, safeHref } = WK.dom;
@@ -297,6 +624,24 @@
       });
       bulletin.append(list);
       main.append(bulletin);
+    }
+
+    // ---------- 阅读足迹 ----------
+    let activityCard = buildActivitySection();
+    if (activityCard) {
+      main.append(activityCard);
+      const refreshActivity = () => {
+        const next = buildActivitySection();
+        if (!next || !activityCard) return;
+        activityCard.replaceWith(next);
+        activityCard = next;
+      };
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) refreshActivity();
+      });
+      window.addEventListener('storage', (event) => {
+        if (WK.activity && event.key === WK.activity.KEY) refreshActivity();
+      });
     }
 
     // ---------- 主列 + 侧栏 ----------

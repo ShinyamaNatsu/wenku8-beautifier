@@ -1328,6 +1328,17 @@
       }
     }
 
+    if (WK.activity && typeof WK.activity.recordChapter === 'function') {
+      WK.activity.recordChapter({
+        bookId: data.info.bookId,
+        bookTitle: data.bookTitle,
+        chapterId: data.info.chapterId,
+        chapterTitle: data.title,
+        bookHref: data.bookHref,
+        href: location.href,
+      });
+    }
+
     return {
       applySettings: (next) => applyReaderSettings(next),
     };
