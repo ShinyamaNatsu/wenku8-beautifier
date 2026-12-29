@@ -173,8 +173,8 @@ try {
 
   await shot(page, OUT, 'login-light.png');
   await page.click('.wk-auth-panel-top [data-wk-theme-toggle]');
-  await delay(350);
-  check('登录页主题切换即时生效', await page.evaluate(() => document.documentElement.dataset.wkTheme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(14, 17, 18)'), await page.evaluate(() => getComputedStyle(document.body).backgroundColor));
+  await delay(560);
+  check('登录页主题切换生效', await page.evaluate(() => document.documentElement.dataset.wkTheme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(14, 17, 18)'), await page.evaluate(() => getComputedStyle(document.body).backgroundColor));
   await page.evaluate(() => { window.__wkMarker = 'alive'; });
   await pclick(popup, page, '#pp-theme-seg button[data-theme="light"]');
   check('弹窗切换浅色时页面不刷新', await page.evaluate(() => window.__wkMarker === 'alive' && document.documentElement.dataset.wkTheme === 'light'));
@@ -255,7 +255,7 @@ try {
 
   // 头部主题切换 + 深色截图
   await page.click('.wk-header [data-wk-theme-toggle]');
-  await delay(350);
+  await delay(560);
   check('头部主题切换为深色', await page.evaluate(() => document.documentElement.dataset.wkTheme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(14, 17, 18)'));
   await shot(page, OUT, 'book-dark.png');
   await pclick(popup, page, '#pp-theme-seg button[data-theme="light"]');

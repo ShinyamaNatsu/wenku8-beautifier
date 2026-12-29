@@ -12,6 +12,8 @@
   const els = {
     enabled: $('#pp-enabled'),
     enabledHint: $('#pp-enabled-hint'),
+    pointer: $('#pp-pointer'),
+    pointerHint: $('#pp-pointer-hint'),
     themeSeg: $('#pp-theme-seg'),
     themeToggle: $('#pp-theme-toggle'),
     previewText: $('#pp-preview-text'),
@@ -41,6 +43,16 @@
     }
     if (els.enabledHint) {
       els.enabledHint.textContent = enabled ? '关闭后恢复轻小说文库原始界面' : '当前显示为原始界面 · 已暂停美化';
+    }
+    if (els.pointer) {
+      const pointer = settings.pointer !== false;
+      els.pointer.setAttribute('aria-checked', pointer ? 'true' : 'false');
+      els.pointer.classList.toggle('is-on', pointer);
+    }
+    if (els.pointerHint) {
+      els.pointerHint.textContent = enabled
+        ? '隐藏系统鼠标，用随动的圆环作为指针；关闭后恢复系统鼠标'
+        : '当前已暂停美化 · 鼠标光圆也不会生效';
     }
     if (els.themeToggle) {
       els.themeToggle.innerHTML = `<span class="wk-icon">${WK.icon(theme === 'dark' ? 'sun' : 'moon', 18)}</span>`;
@@ -94,6 +106,12 @@
       els.enabled.addEventListener('click', () => {
         const cur = WK.settings.current;
         WK.settings.save({ enabled: !(cur && cur.enabled) }).catch(() => {});
+      });
+
+    els.pointer &&
+      els.pointer.addEventListener('click', () => {
+        const cur = WK.settings.current;
+        WK.settings.save({ pointer: !(cur && cur.pointer !== false) }).catch(() => {});
       });
 
     els.themeToggle &&

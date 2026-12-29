@@ -7,7 +7,7 @@
 - PASS 表单有可访问的标签 — 3 labels
 - PASS 站点历史公告被保留且默认折叠
 - PASS 密码可见性切换生效 — password → text
-- PASS 登录页主题切换即时生效 — rgb(14, 17, 18)
+- PASS 登录页主题切换生效 — rgb(14, 17, 18)
 - PASS 弹窗切换浅色时页面不刷新
 - PASS 书籍页进入重写模式
 - PASS 书名正确 — 败北女角太多了！(败犬女主太多了！)
@@ -55,7 +55,7 @@
 - PASS 阅读器设置写入 chrome.storage — {"align":"left","autoHideBars":true,"font":"kai","fontSize":22,"fontWeight":400,"indent":false,"indentSize":2,"letterSpacing":0.01,"lineHeight":2.2,"pageMode":"scroll","pageTurn":"slide","paragraphGap":0.8,"theme":"sepia","width":820}
 - PASS 设置面板打开时方向键不翻页
 - PASS Escape 关闭设置并归还焦点/滚动
-- PASS 滚动后保存阅读位置 — {"i":16,"off":0.6511,"at":1798559020137,"ratio":0.2609}
+- PASS 滚动后保存阅读位置 — {"i":16,"off":0.6511,"at":1798563468616,"ratio":0.2609}
 - PASS 刷新后阅读设置与位置恢复 — {"y":1400,"fsize":"22px","theme":"sepia","font":"kai"}
 - PASS 恢复默认重置全部阅读参数 — {"theme":"paper","font":"serif","fsize":"19px","indent":"true","align":"justify","ranges":[["fontSize","19"],["lineHeight","2"],["letterSpacing","0.01"],["width","760"],["paragraphGap","0.55"],["indentSize","2"]]}
 - PASS 键盘 ArrowLeft 导航到 /novel/3/3057/179980.htm — https://www.wenku8.net/novel/3/3057/179980.htm
@@ -75,7 +75,7 @@
 - PASS 向下滚动自动收起顶栏与底栏
 - PASS 阅读进度随滚动更新 — 25% (25%)
 - PASS 向上滚动恢复工具栏
-- PASS 弹窗品牌与控件完整 — {"name":"纸间","buttons":9,"enabled":"true","theme":"light","cover":true}
+- PASS 弹窗品牌与控件完整 — {"name":"纸间","buttons":10,"enabled":"true","theme":"light","cover":true}
 - PASS 弹窗切换深色：弹窗与当前页即时更新
 - PASS 弹窗阅读器速调写入存储
 - PASS 弹窗字体按钮切换并持久化

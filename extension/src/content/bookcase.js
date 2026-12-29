@@ -679,10 +679,8 @@
     function showPreview(index, options = {}) {
       if (managing || index < 0 || index >= data.books.length || !stage) return;
       const changed = previewIndex !== index;
-      if (options.pin) {
-        pinnedIndex = index;
-        clearTimeout(hideTimer);
-      }
+      clearTimeout(hideTimer);
+      if (options.pin) pinnedIndex = index;
       previewIndex = index;
       applyBook(data.books[index]);
       stage.classList.add('is-visible');

@@ -8,6 +8,16 @@
     root.classList.remove('wk-booting');
   }
 
+  function syncPointerFx(settings) {
+    if (!WK.pointerfx) return;
+    try {
+      if (settings && settings.enabled !== false && settings.pointer !== false) WK.pointerfx.start();
+      else WK.pointerfx.stop();
+    } catch (error) {
+      console.warn('[纸间] 鼠标动画初始化失败：', error);
+    }
+  }
+
   function clearRebuiltState() {
     document.body.classList.remove('wk-rebuilt', 'wk-reader-mode', 'wk-auth-mode');
     document.body.removeAttribute('data-wk-reader-theme');
@@ -120,6 +130,8 @@
         }
       }
 
+      syncPointerFx(settings);
+
       // 挂载后刷新一次主题图标与页头元信息。
       WK.settings.applyAppearance(settings);
 
@@ -136,7 +148,7 @@
             console.warn('[纸间] 应用设置失败：', error);
           }
         }
-        WK.settings.applyAppearance(next);
+        syncPointerFx(next);
       });
     } catch (error) {
       console.warn('[纸间] 初始化失败：', error);

@@ -10,8 +10,8 @@
 - PASS 首页阅读足迹空状态与全年热力图 — {"cells":365,"days":365,"years":["2026"],"empty":"这一年还没有留下阅读足迹。去书库逛逛"}
 - PASS 首页榜单 Tab 点击切换 — {"selected":1,"visiblePanels":1,"selectedLabel":"本月"}
 - PASS 首页榜单 Tab 支持方向键 — selected=2
-- PASS 阅读足迹读取本地数据并渲染热力图 — {"summary":"2026 年共阅读 8 次活跃 1 天","years":[{"text":"2026","active":true},{"text":"2025","active":false}],"cell":{"level":"4","count":"8","title":"2026年12月29日 · 阅读 8 次"},"chartLabel":"2026 年阅读热力图：共阅读 8 次，活跃 1 天","empty":false}
-- PASS 阅读活动按月份与作品统计频次，最近打开保留章节记录 — {"months":[{"head":"12 月8 次 · 2 本","books":["狼与香辛料5 次","文学少女3 次"]}],"recent":["第一话 麦穗2026.12.29狼与香辛料","序章2026.12.29文学少女"]}
+- PASS 阅读足迹读取本地数据并渲染热力图 — {"summary":"2026 年共阅读 8 次活跃 1 天","years":[{"text":"2026","active":true},{"text":"2025","active":false}],"cell":{"level":"4","count":"8","title":"2026年12月30日 · 阅读 8 次"},"chartLabel":"2026 年阅读热力图：共阅读 8 次，活跃 1 天","empty":false}
+- PASS 阅读活动按月份与作品统计频次，最近打开保留章节记录 — {"months":[{"head":"12 月8 次 · 2 本","books":["狼与香辛料5 次","文学少女3 次"]}],"recent":["第一话 麦穗2026.12.30狼与香辛料","序章2026.12.30文学少女"]}
 - PASS 阅读足迹年份切换重新聚合数据 — {"summary":"2025 年共阅读 7 次活跃 2 天","active":"2025","months":[{"head":"6 月7 次 · 1 本","books":["狼与香辛料7 次"]}],"cell":{"level":"3","count":"6"},"chartLabel":"2025 年阅读热力图：共阅读 7 次，活跃 2 天","overflow":0}
 - PASS 书库进入纸间重写版
 - PASS 书库标题、卡片、封面 — 轻小说书库 / 20 本 / 20 封面

@@ -1,6 +1,6 @@
 {
   "mode": "local-fixtures",
-  "at": "2026-12-29T15:44:04.163Z",
+  "at": "2026-12-29T16:58:14.443Z",
   "failures": 0,
   "results": [
     {
@@ -39,7 +39,7 @@
       "detail": "password → text"
     },
     {
-      "name": "登录页主题切换即时生效",
+      "name": "登录页主题切换生效",
       "pass": true,
       "detail": "rgb(14, 17, 18)"
     },
@@ -281,7 +281,7 @@
     {
       "name": "滚动后保存阅读位置",
       "pass": true,
-      "detail": "{\"i\":16,\"off\":0.6511,\"at\":1798559020137,\"ratio\":0.2609}"
+      "detail": "{\"i\":16,\"off\":0.6511,\"at\":1798563468616,\"ratio\":0.2609}"
     },
     {
       "name": "刷新后阅读设置与位置恢复",
@@ -381,7 +381,7 @@
     {
       "name": "弹窗品牌与控件完整",
       "pass": true,
-      "detail": "{\"name\":\"纸间\",\"buttons\":9,\"enabled\":\"true\",\"theme\":\"light\",\"cover\":true}"
+      "detail": "{\"name\":\"纸间\",\"buttons\":10,\"enabled\":\"true\",\"theme\":\"light\",\"cover\":true}"
     },
     {
       "name": "弹窗切换深色：弹窗与当前页即时更新",

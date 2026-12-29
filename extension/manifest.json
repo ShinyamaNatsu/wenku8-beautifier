@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "纸间 · 轻小说文库",
   "short_name": "纸间",
-  "version": "0.2.7",
+  "version": "0.3.0",
   "description": "为轻小说文库重做一套安静、克制的阅读界面：全站美化、深色模式与沉浸阅读器。",
   "minimum_chrome_version": "111",
   "icons": {
@@ -56,6 +56,7 @@
         "src/styles/explore.css",
         "src/styles/shelf.css",
         "src/styles/hover3d.css",
+        "src/styles/pointerfx.css",
         "src/styles/reader.css"
       ],
       "js": ["src/content/early.js"],
@@ -81,6 +82,7 @@
         "src/content/toc.js",
         "src/content/bookcase.js",
         "src/content/hover3d.js",
+        "src/content/pointerfx.js",
         "src/content/login.js",
         "src/content/generic.js",
         "src/content/main.js"

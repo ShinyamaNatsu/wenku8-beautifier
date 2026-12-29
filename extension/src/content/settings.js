@@ -7,6 +7,7 @@
   const DEFAULTS = Object.freeze({
     enabled: true,
     theme: 'auto',
+    pointer: true,
     reader: Object.freeze({
       theme: 'auto',
       font: 'serif',
@@ -27,7 +28,74 @@
 
   let state = null;
   let storageAttached = false;
+  let lastAppliedTheme = null;
+  let lastPointer = null;
+  let themeFxTimer = 0;
+  let themeFallbackTimer = 0;
   const listeners = new Set();
+
+  if (!window.__wkThemePointerBound) {
+    window.__wkThemePointerBound = true;
+    window.addEventListener('pointerdown', (event) => {
+      lastPointer = { x: event.clientX, y: event.clientY, at: Date.now() };
+    }, true);
+  }
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function themeOrigin() {
+    if (lastPointer && Date.now() - lastPointer.at < 1800) {
+      return { x: lastPointer.x, y: lastPointer.y };
+    }
+    const active = document.activeElement instanceof Element ? document.activeElement : null;
+    const button = (active && active.closest('[data-wk-theme-toggle]')) || document.querySelector('[data-wk-theme-toggle]');
+    if (button) {
+      const rect = button.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    }
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  }
+
+  function spinThemeIcon() {
+    document.querySelectorAll('[data-wk-theme-toggle] svg').forEach((icon) => {
+      if (!icon.animate) return;
+      icon.animate(
+        [
+          { transform: 'rotate(0deg) scale(0.82)', opacity: 0.72 },
+          { transform: 'rotate(200deg) scale(1.14)', opacity: 1, offset: 0.62 },
+          { transform: 'rotate(360deg) scale(1)', opacity: 1 },
+        ],
+        { duration: 620, easing: 'cubic-bezier(0.2, 0.85, 0.2, 1)' }
+      );
+    });
+  }
+
+  function launchThemeFx(origin) {
+    if (!document.body) return;
+    const previous = document.querySelector('.wk-theme-fx');
+    if (previous) previous.remove();
+    if (themeFxTimer) window.clearTimeout(themeFxTimer);
+    const fx = document.createElement('div');
+    fx.className = 'wk-theme-fx';
+    fx.setAttribute('aria-hidden', 'true');
+    fx.style.setProperty('--wk-theme-fx-x', `${Math.round(origin.x)}px`);
+    fx.style.setProperty('--wk-theme-fx-y', `${Math.round(origin.y)}px`);
+    const glow = document.createElement('span');
+    glow.className = 'wk-theme-glow';
+    const waves = ['wk-theme-wave', 'wk-theme-wave wk-theme-wave-gold', 'wk-theme-wave wk-theme-wave-late'].map((className) => {
+      const wave = document.createElement('span');
+      wave.className = className;
+      return wave;
+    });
+    fx.append(glow, ...waves);
+    document.body.append(fx);
+    themeFxTimer = window.setTimeout(() => {
+      fx.remove();
+      themeFxTimer = 0;
+    }, 1100);
+  }
 
   const clampNumber = (value, fallback, min, max, decimals = 0) => {
     const n = Number(value);
@@ -45,6 +113,7 @@
       ...src,
       enabled: src.enabled !== false,
       theme: ['auto', 'light', 'dark'].includes(src.theme) ? src.theme : 'auto',
+      pointer: src.pointer !== false,
       reader: {
         theme: ['auto', 'paper', 'sepia', 'green', 'night'].includes(r.theme) ? r.theme : 'auto',
         font: ['serif', 'sans', 'kai'].includes(r.font) ? r.font : 'serif',
@@ -151,18 +220,40 @@
     const root = document.documentElement;
     if (s.enabled === false) return;
     const theme = resolveTheme(s.theme);
-    root.dataset.wkTheme = theme;
-    root.style.colorScheme = theme;
+    const previousTheme = lastAppliedTheme;
+    const animate = previousTheme !== null && previousTheme !== theme && !prefersReducedMotion();
+    lastAppliedTheme = theme;
 
-    if (document.body && document.body.classList.contains('wk-reader-mode')) {
-      const rt = resolvedReaderTheme(s);
-      document.body.dataset.wkReaderTheme = rt;
-      syncThemeMeta(READER_THEME_COLOR[rt] || READER_THEME_COLOR.paper);
-    } else {
-      syncThemeMeta(theme === 'dark' ? '#0e1112' : '#f2efe7');
+    const applyNow = () => {
+      root.dataset.wkTheme = theme;
+      root.style.colorScheme = theme;
+
+      if (document.body && document.body.classList.contains('wk-reader-mode')) {
+        const rt = resolvedReaderTheme(s);
+        document.body.dataset.wkReaderTheme = rt;
+        syncThemeMeta(READER_THEME_COLOR[rt] || READER_THEME_COLOR.paper);
+      } else {
+        syncThemeMeta(theme === 'dark' ? '#0e1112' : '#f2efe7');
+      }
+      updateToggleButtons(theme);
+      document.dispatchEvent(new CustomEvent('wk:appearance', { detail: s }));
+    };
+
+    if (!animate) {
+      applyNow();
+      return;
     }
-    updateToggleButtons(theme);
-    document.dispatchEvent(new CustomEvent('wk:appearance', { detail: s }));
+
+    const origin = themeOrigin();
+    root.classList.add('wk-theme-fallback');
+    if (themeFallbackTimer) window.clearTimeout(themeFallbackTimer);
+    themeFallbackTimer = window.setTimeout(() => {
+      root.classList.remove('wk-theme-fallback');
+      themeFallbackTimer = 0;
+    }, 640);
+    applyNow();
+    launchThemeFx(origin);
+    window.setTimeout(spinThemeIcon, 80);
   }
 
   async function load() {

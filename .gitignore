@@ -26,6 +26,7 @@ verification/verify-links/*.png
 verification/verify-reader/*.png
 verification/verify-shelf/*.png
 verification/verify-polish/*.png
+verification/verify-motion/*.png
 verification/update-profile/
 verification/update-live-profile/
 verification/update-old-version/
@@ -33,6 +34,7 @@ verification/link-profile/
 verification/reader-profile/
 verification/shelf-profile/
 verification/polish-profile/
+verification/motion-profile/
 verification/**/*.html
 verification/**/*.txt
 verification/*.txt
