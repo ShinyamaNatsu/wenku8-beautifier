@@ -11,6 +11,9 @@
     ['serif', '宋体'],
     ['sans', '黑体'],
     ['kai', '楷体'],
+    ['fang', '仿宋'],
+    ['round', '圆体'],
+    ['mono', '等宽'],
   ];
   let layer = null;
   let sheet = null;
@@ -39,6 +42,86 @@
     }
   }
 
+  function toast(message) {
+    if (WK.shell && typeof WK.shell.toast === 'function') WK.shell.toast(message);
+  }
+
+  async function exportBackup() {
+    let storage = {};
+    try {
+      storage = (await chrome.storage.local.get(null)) || {};
+    } catch (_) {
+      /* ignore */
+    }
+    const site = {};
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('wk8.')) site[key] = localStorage.getItem(key);
+      }
+    } catch (_) {
+      /* ignore */
+    }
+    let version = '';
+    try {
+      version = chrome.runtime.getManifest().version || '';
+    } catch (_) {
+      /* ignore */
+    }
+    const payload = {
+      format: 'zhijian-backup',
+      version,
+      exportedAt: new Date().toISOString(),
+      storage,
+      site,
+    };
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `zhijian-backup-${stamp}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('已导出全部纸间数据');
+  }
+
+  async function importBackup(file) {
+    if (!file) return;
+    let data;
+    try {
+      data = JSON.parse(await file.text());
+    } catch (_) {
+      toast('备份文件不是有效 JSON');
+      return;
+    }
+    if (!data || data.format !== 'zhijian-backup') {
+      toast('备份文件格式不匹配');
+      return;
+    }
+    if (!window.confirm('导入备份会覆盖当前设置、阅读进度与阅读历史，继续吗？')) return;
+    try {
+      if (data.site && typeof data.site === 'object') {
+        for (const [key, value] of Object.entries(data.site)) {
+          if (key.startsWith('wk8.') && typeof value === 'string') localStorage.setItem(key, value);
+        }
+      }
+      if (data.storage && typeof data.storage === 'object') {
+        const storage = {};
+        for (const [key, value] of Object.entries(data.storage)) {
+          if (key.startsWith('wk8.')) storage[key] = value;
+        }
+        if (Object.keys(storage).length) await chrome.storage.local.set(storage);
+      }
+      toast('备份已导入，页面即将刷新');
+      window.setTimeout(() => location.reload(), 350);
+    } catch (_) {
+      toast('导入备份失败');
+    }
+  }
+
   function updateOutputs(settings) {
     if (!els || !settings) return;
     const r = settings.reader || {};
@@ -58,6 +141,22 @@
     }
     setSwitch(els.pointerSwitch, s.pointer !== false);
     setSwitch(els.enabledSwitch, s.enabled !== false);
+    const ps = s.pointerStyle || {};
+    setSwitch(els.pointerParticles, ps.particles !== false);
+    const paint = (range, value) => {
+      const v = Number(value);
+      range.input.value = String(v);
+      range.output.textContent = range.suffix === ' px' && range.decimals === 0 ? `${Math.round(v)} px` : `${v.toFixed(range.decimals)}${range.suffix}`;
+    };
+    paint(els.pointerRest, ps.restSize ?? 26);
+    paint(els.pointerMin, ps.minSize ?? 14);
+    paint(els.pointerThickness, ps.thickness ?? 1);
+    paint(els.pointerBrightness, ps.brightness ?? 1.7);
+    const autoColor = !ps.color || ps.color === 'auto';
+    els.pointerColorAuto.classList.toggle('is-active', autoColor);
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--wk-accent').trim() || '#7fc8c0';
+    els.pointerColor.value = autoColor ? accent : ps.color;
+    els.pointerColorHint.textContent = autoColor ? '跟随主题' : `自定义 ${ps.color.toUpperCase()}`;
     for (const btn of els.fontButtons) {
       const active = btn.dataset.wkSettingsFont === (s.reader && s.reader.font);
       btn.classList.toggle('is-active', active);
@@ -119,15 +218,50 @@
       { class: 'wk-settings-switch', id: 'wk-settings-pointer', type: 'button', role: 'switch', 'aria-checked': 'true', 'aria-label': '鼠标光圆' },
       el('span', { class: 'wk-settings-switch-knob' })
     );
+    const pointerColor = el('input', { id: 'wk-settings-pointer-color', type: 'color', value: '#7fc8c0', 'aria-label': '自定义光圈颜色' });
+    const pointerColorAuto = el('button', { class: 'wk-settings-mini', id: 'wk-settings-pointer-color-auto', type: 'button', title: '跟随主题色' }, '主题色');
+    const pointerColorHint = el('span', { class: 'wk-settings-hint', id: 'wk-settings-pointer-color-hint' }, '跟随主题');
+    const makePointerRange = (id, label, min, max, step, suffix = ' px', decimals = 0) => {
+      const input = el('input', { id, type: 'range', min: String(min), max: String(max), step: String(step) });
+      const output = el('output', { id: `${id}-out`, for: id }, '');
+      const row = el('div', { class: 'wk-settings-slider-row is-long' }, el('label', { for: id }, label), input, output);
+      return { row, input, output, suffix, decimals };
+    };
+    const pointerRest = makePointerRange('wk-settings-pointer-rest', '静止大小', 16, 48, 1);
+    const pointerMin = makePointerRange('wk-settings-pointer-min', '高速缩小', 8, 32, 1);
+    const pointerThickness = makePointerRange('wk-settings-pointer-thickness', '描边粗细', 1, 4, 0.5, ' px', 1);
+    const pointerBrightness = makePointerRange('wk-settings-pointer-brightness', '高速亮度', 1, 2.4, 0.1, '×', 1);
+    const pointerParticles = el(
+      'button',
+      { class: 'wk-settings-switch', id: 'wk-settings-pointer-particles', type: 'button', role: 'switch', 'aria-checked': 'true', 'aria-label': '光圈粒子拖尾' },
+      el('span', { class: 'wk-settings-switch-knob' })
+    );
     const pointerCard = el(
       'section',
       { class: 'wk-settings-card' },
       el('div', { class: 'wk-settings-row' },
         el('div', { class: 'wk-settings-copy' },
           el('div', { class: 'wk-settings-label' }, '鼠标光圆', el('span', { class: 'wk-settings-badge' }, '试验')),
-          el('div', { class: 'wk-settings-hint' }, '隐藏系统鼠标，用圆环作为指针；移动时缩小提亮，悬停按钮时磁吸变形')
+          el('div', { class: 'wk-settings-hint' }, '隐藏系统鼠标，用圆环作为指针；速度越快缩得越小，悬停按钮时磁吸变形')
         ),
         pointerSwitch
+      ),
+      el('div', { class: 'wk-settings-color-row' },
+        el('div', { class: 'wk-settings-copy' },
+          el('div', { class: 'wk-settings-label' }, '光圈颜色'),
+          pointerColorHint
+        ),
+        el('div', { class: 'wk-settings-color-actions' }, pointerColorAuto, pointerColor)
+      ),
+      el('div', { class: 'wk-settings-style-grid' },
+        pointerRest.row,
+        pointerMin.row,
+        pointerThickness.row,
+        pointerBrightness.row
+      ),
+      el('div', { class: 'wk-settings-row wk-settings-particle-row' },
+        el('div', { class: 'wk-settings-label' }, '粒子拖尾'),
+        pointerParticles
       )
     );
 
@@ -175,7 +309,22 @@
       )
     );
 
-    const body = el('div', { class: 'wk-settings-body' }, themeCard, pointerCard, readerCard, enabledCard);
+    const backupInput = el('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+    const backupCard = el(
+      'section',
+      { class: 'wk-settings-card' },
+      el('div', { class: 'wk-settings-card-head' },
+        el('h3', { class: 'wk-settings-card-title' }, '数据备份'),
+        el('span', { class: 'wk-settings-card-note' }, '仅保存在当前浏览器')
+      ),
+      el('p', { class: 'wk-settings-hint' }, '导出设置、书架外观、阅读进度与阅读历史；导入会覆盖当前数据。'),
+      el('div', { class: 'wk-settings-backup-actions' },
+        el('button', { class: 'wk-settings-btn', type: 'button', 'data-wk-backup-export': '' }, '导出全部数据'),
+        el('button', { class: 'wk-settings-btn', type: 'button', 'data-wk-backup-import': '' }, '导入备份'),
+        backupInput
+      )
+    );
+    const body = el('div', { class: 'wk-settings-body' }, themeCard, pointerCard, readerCard, enabledCard, backupCard);
     const foot = el('p', { class: 'wk-settings-foot' }, '更改即时保存。更新检查与安装信息在工具栏弹窗中。');
     sheet.append(head, body, foot);
     layer.append(scrim, sheet);
@@ -208,7 +357,52 @@
     bindRange(size, sizeOut, 'fontSize', (v) => `${Math.round(v)} px`);
     bindRange(leading, leadingOut, 'lineHeight', (v) => v.toFixed(2));
 
-    els = { closeBtn, themeButtons, pointerSwitch, enabledSwitch, size, leading, sizeOut, leadingOut, fontButtons };
+    const bindPointerRange = (range, key) => {
+      range.input.addEventListener('input', () => {
+        const v = Number(range.input.value);
+        range.output.textContent = range.suffix === ' px' && range.decimals === 0 ? `${Math.round(v)} px` : `${v.toFixed(range.decimals)}${range.suffix}`;
+      });
+      range.input.addEventListener('change', () => save({ pointerStyle: { [key]: Number(range.input.value) } }));
+    };
+    bindPointerRange(pointerRest, 'restSize');
+    bindPointerRange(pointerMin, 'minSize');
+    bindPointerRange(pointerThickness, 'thickness');
+    bindPointerRange(pointerBrightness, 'brightness');
+    pointerColor.addEventListener('change', () => save({ pointerStyle: { color: pointerColor.value } }));
+    pointerColorAuto.addEventListener('click', () => save({ pointerStyle: { color: 'auto' } }));
+    pointerParticles.addEventListener('click', () => {
+      const s = currentSettings();
+      save({ pointerStyle: { particles: !(s.pointerStyle && s.pointerStyle.particles !== false) } });
+    });
+    const backupExport = backupCard.querySelector('[data-wk-backup-export]');
+    const backupImport = backupCard.querySelector('[data-wk-backup-import]');
+    backupExport.addEventListener('click', () => exportBackup().catch(() => toast('导出失败')));
+    backupImport.addEventListener('click', () => backupInput.click());
+    backupInput.addEventListener('change', () => {
+      const file = backupInput.files && backupInput.files[0];
+      backupInput.value = '';
+      importBackup(file).catch(() => toast('导入失败'));
+    });
+
+    els = {
+      closeBtn,
+      themeButtons,
+      pointerSwitch,
+      pointerParticles,
+      pointerRest,
+      pointerMin,
+      pointerThickness,
+      pointerBrightness,
+      pointerColor,
+      pointerColorAuto,
+      pointerColorHint,
+      enabledSwitch,
+      size,
+      leading,
+      sizeOut,
+      leadingOut,
+      fontButtons,
+    };
     document.body.append(layer);
     render(currentSettings());
     built = true;

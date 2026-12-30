@@ -26,23 +26,18 @@ html.wk-custom-cursor * {
   box-sizing: border-box;
   width: var(--wk-pointer-w, 26px);
   height: var(--wk-pointer-h, 26px);
-  border: 1px solid var(--wk-accent);
+  border: var(--wk-pointer-thickness, 1px) solid var(--wk-pointer-color, var(--wk-accent));
   border-radius: var(--wk-pointer-r, 50%);
   background: transparent;
   opacity: 0;
   filter: brightness(1);
   transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
-  transition: border-color 0.16s ease, filter 0.14s ease;
+  transition: border-color 0.16s ease;
   will-change: transform, opacity;
-}
-
-.wk-pointer-ring.is-moving {
-  filter: brightness(1.7) saturate(1.2);
 }
 
 .wk-pointer-ring.is-pressed {
   border-color: var(--wk-gold);
-  filter: brightness(1.35) saturate(1.1);
 }
 
 @media (prefers-reduced-motion: reduce) {

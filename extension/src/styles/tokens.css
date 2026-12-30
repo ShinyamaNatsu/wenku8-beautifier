@@ -3,7 +3,9 @@
   --wk-font-ui: "Avenir Next", "Segoe UI", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --wk-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Songti TC", serif;
   --wk-font-kai: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "楷体", "FangSong", serif;
-  --wk-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+  --wk-font-fang: "FangSong", "FangSong_GB2312", "STFangsong", "仿宋", "FangSong TC", serif;
+  --wk-font-round: "Yuanti SC", "YouYuan", "幼圆", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --wk-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", "Noto Sans Mono CJK SC", monospace;
 
   --wk-radius-xs: 8px;
   --wk-radius-sm: 12px;

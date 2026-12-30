@@ -328,6 +328,15 @@ html[data-wk-enabled="1"] body.wk-reader-mode ::selection {
 .wk-reader[data-reader-font="kai"] .wk-article {
   font-family: var(--wk-font-kai);
 }
+.wk-reader[data-reader-font="fang"] .wk-article {
+  font-family: var(--wk-font-fang);
+}
+.wk-reader[data-reader-font="round"] .wk-article {
+  font-family: var(--wk-font-round);
+}
+.wk-reader[data-reader-font="mono"] .wk-article {
+  font-family: var(--wk-font-mono);
+}
 .wk-reader[data-reader-weight="400"] .wk-article {
   font-weight: 400;
 }
@@ -851,6 +860,15 @@ html[data-wk-enabled="1"] body.wk-reader-mode ::selection {
 }
 .wk-font-preview-kai {
   font-family: var(--wk-font-kai);
+}
+.wk-font-preview-fang {
+  font-family: var(--wk-font-fang);
+}
+.wk-font-preview-round {
+  font-family: var(--wk-font-round);
+}
+.wk-font-preview-mono {
+  font-family: var(--wk-font-mono);
 }
 
 .wk-choice-options {

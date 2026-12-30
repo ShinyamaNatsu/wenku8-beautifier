@@ -3,7 +3,7 @@
   'use strict';
   const WK = (window.WK = window.WK || {});
   const KEY = 'wk8.activity.v1';
-  const RECENT_LIMIT = 40;
+  const RECENT_LIMIT = 200;
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -66,6 +66,7 @@
           chapterId: String(item.chapterId || ''),
           chapterTitle: clean(item.chapterTitle),
           href: typeof item.href === 'string' ? item.href : '',
+          percent: Math.min(100, Math.max(0, Math.round(Number(item.percent) || 0))),
         }));
     }
 
@@ -126,6 +127,7 @@
       chapterId: String(source.chapterId == null ? '' : source.chapterId),
       chapterTitle,
       href: typeof source.href === 'string' ? source.href : '',
+      percent: Math.min(100, Math.max(0, Math.round(Number(source.percent) || 0))),
     });
     data.recent = data.recent.slice(0, RECENT_LIMIT);
 

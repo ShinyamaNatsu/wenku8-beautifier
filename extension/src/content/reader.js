@@ -19,6 +19,9 @@
     { value: 'serif', label: '宋体', cls: 'wk-font-preview-serif' },
     { value: 'sans', label: '黑体', cls: 'wk-font-preview-sans' },
     { value: 'kai', label: '楷体', cls: 'wk-font-preview-kai' },
+    { value: 'fang', label: '仿宋', cls: 'wk-font-preview-fang' },
+    { value: 'round', label: '圆体', cls: 'wk-font-preview-round' },
+    { value: 'mono', label: '等宽', cls: 'wk-font-preview-mono' },
   ];
 
   function getPathInfo(pathname = location.pathname) {

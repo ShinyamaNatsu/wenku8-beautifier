@@ -28,6 +28,9 @@
     serif: 'var(--wk-font-serif)',
     sans: 'var(--wk-font-ui)',
     kai: 'var(--wk-font-kai)',
+    fang: 'var(--wk-font-fang)',
+    round: 'var(--wk-font-round)',
+    mono: 'var(--wk-font-mono)',
   };
 
   function render(settings) {
@@ -51,7 +54,7 @@
     }
     if (els.pointerHint) {
       els.pointerHint.textContent = enabled
-        ? '隐藏系统鼠标，用随动的圆环作为指针；关闭后恢复系统鼠标'
+        ? '隐藏系统鼠标，用随动的圆环作为指针；外观可在页面顶栏「纸间设置」中自定义'
         : '当前已暂停美化 · 鼠标光圆也不会生效';
     }
     if (els.themeToggle) {

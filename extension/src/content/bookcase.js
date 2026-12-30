@@ -134,6 +134,7 @@
         .map((node) => clean(node.textContent))
         .filter(Boolean);
       const update = clean(cells[5]?.textContent || '');
+      const localRead = WK.reader && typeof WK.reader.readLastRead === 'function' ? WK.reader.readLastRead(aid) : null;
 
       books.push({
         index: books.length,
@@ -146,7 +147,8 @@
         titleHref,
         latestChapter: clean(chapterAnchor?.textContent || ''),
         latestChapterHref,
-        readHref: latestChapterHref || titleHref,
+        localRead,
+        readHref: (localRead && localRead.url) || latestChapterHref || titleHref,
         bookHref: WK.dom.safeHref(`/book/${encodeURIComponent(aid)}.htm`, ''),
         cover: coverUrl(aid),
         badges,
@@ -493,16 +495,20 @@
         metaLatest.replaceChildren('暂无最新章节');
       }
 
-      const primaryHref = book.latestChapterHref || book.readHref || book.bookHref;
+      const hasLocalRead = Boolean(book.localRead && book.localRead.url);
+      const primaryHref = (hasLocalRead ? book.localRead.url : '') || book.latestChapterHref || book.readHref || book.bookHref;
       readLink.href = primaryHref;
+      if (hasLocalRead) {
+        readLink.title = `上次读到：${book.localRead.chapterTitle || '继续阅读'}${book.localRead.percent ? ` · ${book.localRead.percent}%` : ''}`;
+      }
       readLink.replaceChildren(
         el('span', { class: 'wk-icon', html: WK.icon('bookOpen', 17) }),
-        book.latestChapterHref ? '继续阅读' : '查看书籍'
+        hasLocalRead || book.latestChapterHref ? '继续阅读' : '查看书籍'
       );
       detailLink.href = book.bookHref;
       openLink.href = primaryHref;
       openLink.setAttribute('aria-label', `打开《${book.title}》`);
-      openLink.title = book.latestChapterHref ? '继续阅读' : '查看书籍';
+      openLink.title = hasLocalRead ? `继续阅读 · ${book.localRead.chapterTitle || '上次位置'}` : book.latestChapterHref ? '继续阅读' : '查看书籍';
       metaIndex.textContent = `${String(book.index + 1).padStart(2, '0')} / ${String(data.books.length).padStart(2, '0')}`;
     }
 

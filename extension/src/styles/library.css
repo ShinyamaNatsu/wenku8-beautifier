@@ -669,6 +669,42 @@ a.wk-activity-book-title:hover {
   font-size: 10.5px;
 }
 
+.wk-activity-history-head {
+  align-items: center;
+}
+
+.wk-activity-history-tabs {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--wk-surface-2);
+}
+
+.wk-activity-history-tab {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wk-muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.wk-activity-history-tab.is-active {
+  background: var(--wk-surface);
+  color: var(--wk-ink);
+  box-shadow: var(--wk-shadow-sm);
+}
+
+.wk-activity-history-list {
+  max-height: 420px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
 .wk-activity-recent-list {
   display: flex;
   flex-direction: column;

@@ -8,6 +8,14 @@
     enabled: true,
     theme: 'auto',
     pointer: true,
+    pointerStyle: Object.freeze({
+      color: 'auto',
+      restSize: 26,
+      minSize: 14,
+      thickness: 1,
+      brightness: 1.7,
+      particles: true,
+    }),
     reader: Object.freeze({
       theme: 'auto',
       font: 'serif',
@@ -108,15 +116,26 @@
   function normalize(input) {
     const src = input || {};
     const r = src.reader || {};
+    const ps = src.pointerStyle && typeof src.pointerStyle === 'object' ? src.pointerStyle : {};
+    const restSize = clampNumber(ps.restSize, 26, 16, 48, 1);
+    const minSize = clampNumber(ps.minSize, 14, 8, restSize, 1);
     const out = {
       ...DEFAULTS,
       ...src,
       enabled: src.enabled !== false,
       theme: ['auto', 'light', 'dark'].includes(src.theme) ? src.theme : 'auto',
       pointer: src.pointer !== false,
+      pointerStyle: {
+        color: ps.color === 'auto' || (typeof ps.color === 'string' && /^#[0-9a-f]{6}$/i.test(ps.color)) ? String(ps.color).toLowerCase() : 'auto',
+        restSize,
+        minSize,
+        thickness: clampNumber(ps.thickness, 1, 1, 4, 1),
+        brightness: clampNumber(ps.brightness, 1.7, 1, 2.4, 1),
+        particles: ps.particles !== false,
+      },
       reader: {
         theme: ['auto', 'paper', 'sepia', 'green', 'night'].includes(r.theme) ? r.theme : 'auto',
-        font: ['serif', 'sans', 'kai'].includes(r.font) ? r.font : 'serif',
+        font: ['serif', 'sans', 'kai', 'fang', 'round', 'mono'].includes(r.font) ? r.font : 'serif',
         fontSize: clampNumber(r.fontSize, DEFAULTS.reader.fontSize, 16, 30, 0),
         lineHeight: clampNumber(r.lineHeight, DEFAULTS.reader.lineHeight, 1.5, 2.4, 2),
         width: clampNumber(r.width, DEFAULTS.reader.width, 600, 920, 0),
@@ -140,6 +159,7 @@
     return normalize({
       ...b,
       ...p,
+      pointerStyle: { ...(b.pointerStyle || {}), ...(p.pointerStyle || {}) },
       reader: { ...(b.reader || {}), ...(p.reader || {}) },
     });
   }

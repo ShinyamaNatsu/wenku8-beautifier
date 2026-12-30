@@ -14,7 +14,7 @@
 | `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、阅读足迹、书库、排行榜、热度、Tags、Tag 结果、书评） | **47 / 47 通过** | 0 | `verification/verify-pages/results.md` |
 | `tools/verify-shelf.mjs` | 真实 Chrome + 合成书架夹具（32 本、6 个分组含空组）+ 深色 / 移动端 | **19 / 19 通过** | 0 | `verification/verify-shelf/results.md` |
 | `tools/verify-polish.mjs` | 真实 Chrome + 本地页面夹具（首页 / 书库 / 书籍 + 合成旧搜索页） | **8 / 8 通过** | 0 | `verification/verify-polish/results.md` |
-| `tools/verify-motion.mjs` | 真实 Chrome + 本地首页夹具 + 独立 `motion-profile`（主题轻量波环、磁吸鼠标光圆、跨按钮过渡、页内设置面板） | **20 / 20 通过** | 0 | `verification/verify-motion/results.md` |
+| `tools/verify-motion.mjs` | 真实 Chrome + 本地首页夹具 + 独立 `motion-profile`（主题轻量波环、速度鼠标光圆、磁吸、自定义外观、字体、页内设置、数据备份入口） | **24 / 24 通过** | 0 | `verification/verify-motion/results.md` |
 | `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **28 / 28 通过** | 0 | `verification/verify-live/results.md` |
 | `tools/verify-update.mjs` | Node 单元 + 真实 Chrome + 全新 profile；通过真实 GitHub API 取 latest release，并注入可控版本状态测弹窗与页面提示 | **16 / 16 通过** | 0 | `verification/verify-update/results.md` |
 | `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.5 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
@@ -142,12 +142,14 @@
 ## 2.8 主题切换性能、磁吸鼠标光圆与页内设置
 
 - 主题切换性能：原实现用 `html.wk-theme-fallback *` 给全站元素加颜色 transition；切换时实测会产生数百个 CSSTransition，这正是卡顿来源。现在切换期间临时加 `.wk-theme-switching` 以 `transition: none !important` 关掉组件自身/原站过渡，主题色即时生效，只保留两圈没有阴影的波环与一个合成层柔光罩；`prefers-reduced-motion` 下仍直接切换。验证中主题切换瞬间 `document.getAnimations()` 从 364 个降到 4 个。
-- 鼠标光圆：弹窗与页内设置都提供「鼠标光圆 · 试验」独立开关，默认开启，存入 `wk8.settings.pointer`。开启且有精细指针时，页面隐藏系统鼠标，仅保留无光晕的圆环与粒子拖尾；移动时圆环 26px → 14px 且提亮，停止 140ms 后恢复，静止时圆环持续可见。
-- 磁吸与过渡：进入按钮 / 链接 / 下拉 / 复选框等控件后，圆环的位置与尺寸按缓动曲线向目标靠拢，宽高取目标外接矩形 + 8px，圆角取目标圆角 + 4px 并收口为胶囊 / 圆形；过大的目标（>460×200）不吸附。离开时保留 16px 磁吸边距与 90ms 停留，再按逐渐加速的回弹曲线慢慢回拉，而不是一离开按钮就瞬移。相邻按钮之间的间隙只要在吸附窗口内，就直接从 A 过渡到 B，不会掉回指针造成抖动。
+- 鼠标光圆：弹窗与页内设置都提供「鼠标光圆 · 试验」独立开关，默认开启，存入 `wk8.settings.pointer`。开启且有精细指针时，页面隐藏系统鼠标，仅保留无光晕的圆环与粒子拖尾；圆环大小按指针速度连续变化，小于 220px/s 时保持静止大小，速度越快越缩小并提亮，而不是一移动就缩小。外观（颜色、静止 / 高速尺寸、描边粗细、高速亮度、粒子拖尾）存入 `wk8.settings.pointerStyle`，可在页内设置中实时调整。
+- 磁吸与过渡：进入按钮 / 链接 / 下拉 / 复选框等控件后，圆环的位置与尺寸按缓动曲线向目标靠拢，宽高取目标外接矩形 + 8px，圆角取目标圆角 + 4px 并收口为胶囊 / 圆形；顶部导航 `wk-nav-link` 使用可见胶囊尺寸（宽 +20px、高 -8px），不再套用整块 40px 点击区域。过大的目标（>460×200）不吸附。离开时保留 16px 磁吸边距与 90ms 停留，再按逐渐加速的回弹曲线慢慢回拉。相邻按钮之间的间隙只要在吸附窗口内，就直接从 A 过渡到 B。
 - 独立关闭：关闭开关会立即移除圆环与粒子，撤掉 `html.wk-custom-cursor`，系统鼠标恢复；设置会持久化。触屏 / 粗指针或「减少动态效果」环境不启用，保留原生鼠标。
-- 页内设置：顶栏深浅模式切换右侧新增滑杆按钮，打开「纸间设置」面板（`#wk-settings-layer`，`role="dialog"`）。面板含界面主题、鼠标光圆、阅读器字号 / 行高 / 字体、全站美化；Escape 关闭并归还焦点，设置即时保存；登录页的主题按钮右侧也提供同一入口。
+- 页内设置：顶栏深浅模式切换右侧新增滑杆按钮，打开「纸间设置」面板（`#wk-settings-layer`，`role="dialog"`）。面板含界面主题、鼠标光圆及光圈外观自定义、阅读器字号 / 行高 / 字体（宋体 / 黑体 / 楷体 / 仿宋 / 圆体 / 等宽）、全站美化；Escape 关闭并归还焦点，设置即时保存；登录页的主题按钮右侧也提供同一入口。
+- 阅读记忆与历史：书页 / 目录 / 书架继续阅读优先使用本地 `wk8.last.<bookId>` 记住的章节与进度，书架不再用原站最新章节/书签逻辑作为主入口。首页阅读足迹右下角新增「最近 / 历史」切换，历史视图使用本地 `wk8.activity.v1.recent`（上限提升到 200 条）展示全部阅读历史。
+- 数据备份：页内设置「数据备份」卡片可导出全部纸间数据为 JSON（`chrome.storage.local` 中 `wk8.*` 设置与 `localStorage` 中 `wk8.*` 阅读进度、历史、书架外观等），也支持导入覆盖并刷新。
 - 相关修复：重写页的 `body > *` 隐藏规则放行 `.wk-settings-layer / .wk-pointer-fx / .wk-pointer-ring / .wk-theme-fx` 与 `.wk-toast`；书架预览的旧隐藏定时器不再误关键盘预览。
-- 验证：`tools/verify-motion.mjs` 20 项覆盖主题轻量化（4 个动画）、无光晕、移动缩小提亮、吸附过渡、相邻按钮直接过渡、离开回弹、页内设置面板打开 / 关闭 / 焦点归还、面板内开关与系统鼠标恢复、无报错。证据：`verification/verify-motion/theme-fx.png`、`settings-panel.png`。
+- 验证：`tools/verify-motion.mjs` 24 项覆盖主题轻量化（4 个动画）、无光晕、慢速保持 / 高速缩小、导航胶囊尺寸、吸附过渡、相邻按钮直接过渡、离开回弹、页内设置面板打开 / 关闭 / 焦点归还、光圈自定义颜色、6 种字体、备份入口、系统鼠标恢复、无报错。证据：`verification/verify-motion/theme-fx.png`、`settings-panel.png`。
 
 ## 3. 关键证据截图
 
@@ -220,7 +222,7 @@ node tools/verify.mjs                 # 86 项
 node tools/verify-pages.mjs           # 47 项
 node tools/verify-shelf.mjs           # 19 项，书架 / 本地预览 / 固定 / 外观自定义 / 整理 / 导航
 node tools/verify-polish.mjs          # 8 项，旧搜索修复 / 全站封面 3D / 随机推荐瀑布流
-node tools/verify-motion.mjs          # 20 项，轻量主题波环 / 磁吸鼠标光圆 / 页内设置
+node tools/verify-motion.mjs          # 24 项，轻量主题波环 / 速度光圈 / 磁吸自定义 / 页内设置 / 备份入口
 node tools/verify-update.mjs          # 16 项，更新检查单元 + Chrome UI
 node tools/verify-reader.mjs          # 22 项，阅读器自定义 / 本地进度 / 翻页 / 阅读足迹写入
 node tools/verify-links.mjs           # 6 项，悬停无下划线 + 按钮态

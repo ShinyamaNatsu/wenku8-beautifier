@@ -364,6 +364,7 @@
     const booklistHref = new URL('/modules/article/articlelist.php', location.origin).href;
     const panelId = 'wk-activity-panel';
     const buttons = [];
+    let recentMode = 'recent';
 
     const section = el('section', { class: 'wk-activity', 'aria-labelledby': 'wk-activity-title' });
     const head = el('div', { class: 'wk-activity-head' });
@@ -527,17 +528,35 @@
 
     function renderRecent() {
       const wrap = el('div', { class: 'wk-activity-list wk-activity-recent' });
-      wrap.append(el('div', { class: 'wk-activity-list-title' }, el('h3', {}, '最近打开'), el('span', {}, '全部年份')));
-      const recent = (snapshot.recent || []).slice(0, 6);
-      if (!recent.length) {
+      const recentTab = el('button', { type: 'button', class: `wk-activity-history-tab${recentMode === 'recent' ? ' is-active' : ''}`, 'aria-pressed': recentMode === 'recent' ? 'true' : 'false' }, '最近');
+      const historyTab = el('button', { type: 'button', class: `wk-activity-history-tab${recentMode === 'history' ? ' is-active' : ''}`, 'aria-pressed': recentMode === 'history' ? 'true' : 'false' }, '历史');
+      recentTab.addEventListener('click', () => {
+        recentMode = 'recent';
+        render();
+      });
+      historyTab.addEventListener('click', () => {
+        recentMode = 'history';
+        render();
+      });
+      wrap.append(
+        el(
+          'div',
+          { class: 'wk-activity-list-title wk-activity-history-head' },
+          el('h3', {}, recentMode === 'history' ? '阅读历史' : '最近打开'),
+          el('div', { class: 'wk-activity-history-tabs', role: 'group', 'aria-label': '阅读记录视图' }, recentTab, historyTab)
+        )
+      );
+      const records = recentMode === 'history' ? snapshot.recent || [] : (snapshot.recent || []).slice(0, 6);
+      if (!records.length) {
         wrap.append(el('p', { class: 'wk-activity-empty' }, '还没有打开过章节。'));
         return wrap;
       }
-      const list = el('ol', { class: 'wk-activity-recent-list' });
-      recent.forEach((record) => {
+      const list = el('ol', { class: `wk-activity-recent-list${recentMode === 'history' ? ' wk-activity-history-list' : ''}` });
+      records.forEach((record) => {
         const href = record.href ? safeHref(record.href, '') : '';
-        const attrs = { class: 'wk-activity-recent-item' };
+        const attrs = { class: `wk-activity-recent-item${recentMode === 'history' ? ' wk-activity-history-item' : ''}` };
         if (href) attrs.href = href;
+        const date = recentMode === 'history' ? new Date(record.at || record.day).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : record.day.replace(/-/g, '.');
         const item = el(
           href ? 'a' : 'div',
           attrs,
@@ -545,9 +564,9 @@
             'span',
             { class: 'wk-activity-recent-line' },
             el('span', { class: 'wk-activity-recent-title' }, record.chapterTitle || '未命名章节'),
-            el('span', { class: 'wk-activity-recent-date' }, record.day.replace(/-/g, '.'))
+            el('span', { class: 'wk-activity-recent-date' }, date)
           ),
-          el('span', { class: 'wk-activity-recent-book' }, record.bookTitle || '轻小说文库')
+          el('span', { class: 'wk-activity-recent-book' }, `${record.bookTitle || '轻小说文库'}${record.percent ? ` · ${record.percent}%` : ''}`)
         );
         list.append(el('li', {}, item));
       });

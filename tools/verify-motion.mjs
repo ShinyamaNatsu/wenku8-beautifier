@@ -87,15 +87,18 @@ try {
   );
   check('设置按钮位于顶端深浅模式切换之后', initial.settingsButton && initial.settingsAfterTheme, JSON.stringify({ settingsButton: initial.settingsButton, settingsAfterTheme: initial.settingsAfterTheme }));
 
+  // 慢速移动：光圈不应因为“动了”就立刻缩小。
+  await page.mouse.move(30, 300);
+  await delay(120);
   for (let i = 0; i < 5; i += 1) {
-    await page.mouse.move(480 + i * 50, 520);
+    await page.mouse.move(30, 303 + i * 3);
     await delay(40);
   }
-  const moving = await page.evaluate(() => {
+  await delay(40);
+  const slow = await page.evaluate(() => {
     const ring = document.querySelector('.wk-pointer-ring');
     const link = document.querySelector('.wk-header a, .wk-nav a, a');
     return {
-      moving: ring ? ring.classList.contains('is-moving') : false,
       width: ring ? parseFloat(getComputedStyle(ring).width) : 0,
       filter: ring ? getComputedStyle(ring).filter : '',
       customCursor: document.documentElement.classList.contains('wk-custom-cursor'),
@@ -104,8 +107,28 @@ try {
     };
   });
   check(
-    '移动时圆环缩小并提亮，系统鼠标隐藏',
-    moving.moving && moving.width < 20 && /brightness\(1\.[1-9]|brightness\([2-9]/.test(moving.filter) && moving.customCursor && moving.bodyCursor === 'none' && moving.linkCursor === 'none',
+    '慢速移动时圆环保持大小，系统鼠标隐藏',
+    slow.width > 24 && /brightness\(1(?:\.0+)?\)/.test(slow.filter) && slow.customCursor && slow.bodyCursor === 'none' && slow.linkCursor === 'none',
+    JSON.stringify(slow)
+  );
+
+  // 快速移动：速度越高，光圈越小、越亮。
+  for (let i = 0; i < 5; i += 1) {
+    await page.mouse.move(30, 375 + i * 60);
+    await delay(40);
+  }
+  await delay(70);
+  const moving = await page.evaluate(() => {
+    const ring = document.querySelector('.wk-pointer-ring');
+    return {
+      moving: ring ? ring.classList.contains('is-moving') : false,
+      width: ring ? parseFloat(getComputedStyle(ring).width) : 0,
+      filter: ring ? getComputedStyle(ring).filter : '',
+    };
+  });
+  check(
+    '高速移动时圆环缩小并提亮',
+    moving.moving && moving.width < 20 && /brightness\(1\.[3-9]|brightness\([2-9]/.test(moving.filter),
     JSON.stringify(moving)
   );
 
@@ -298,6 +321,53 @@ try {
   );
   await shot(page, OUT, 'settings-panel.png');
 
+  const customUi = await page.evaluate(() => ({
+    fonts: Array.from(document.querySelectorAll('[data-wk-settings-font]')).map((btn) => btn.dataset.wkSettingsFont),
+    color: Boolean(document.querySelector('#wk-settings-pointer-color')),
+    rest: Boolean(document.querySelector('#wk-settings-pointer-rest')),
+    fast: Boolean(document.querySelector('#wk-settings-pointer-min')),
+    thickness: Boolean(document.querySelector('#wk-settings-pointer-thickness')),
+    particles: Boolean(document.querySelector('#wk-settings-pointer-particles')),
+    backup: Boolean(document.querySelector('[data-wk-backup-export]') && document.querySelector('[data-wk-backup-import]')),
+  }));
+  check(
+    '设置面板提供光圈自定义、更多字体与数据备份',
+    customUi.fonts.length === 6 && ['serif', 'sans', 'kai', 'fang', 'round', 'mono'].every((font) => customUi.fonts.includes(font)) && customUi.color && customUi.rest && customUi.fast && customUi.thickness && customUi.particles && customUi.backup,
+    JSON.stringify(customUi)
+  );
+
+  await page.evaluate(() => {
+    const font = document.querySelector('[data-wk-settings-font="fang"]');
+    if (font) font.click();
+    const color = document.querySelector('#wk-settings-pointer-color');
+    if (color) {
+      color.value = '#ff5500';
+      color.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  await delay(180);
+  const customApplied = await page.evaluate(() => {
+    const ring = document.querySelector('.wk-pointer-ring');
+    return {
+      fontActive: Boolean(document.querySelector('[data-wk-settings-font="fang"].is-active')),
+      border: ring ? getComputedStyle(ring).borderTopColor : '',
+    };
+  });
+  const customStored = await popup.evaluate(async () => {
+    const stored = (await chrome.storage.local.get('wk8.settings'))['wk8.settings'] || {};
+    return {
+      font: stored.reader && stored.reader.font,
+      color: stored.pointerStyle && stored.pointerStyle.color,
+    };
+  });
+  customApplied.font = customStored.font;
+  customApplied.color = customStored.color;
+  check(
+    '更多字体与光圈自定义颜色实时生效',
+    customApplied.font === 'fang' && customApplied.fontActive && customApplied.color === '#ff5500' && customApplied.border === 'rgb(255, 85, 0)',
+    JSON.stringify(customApplied)
+  );
+
   await page.click('#wk-settings-pointer');
   await delay(500);
   const off = await page.evaluate(() => {
@@ -339,6 +409,41 @@ try {
     };
   });
   check('设置面板 Escape 关闭并归还焦点', !closed.open && closed.ariaHidden === 'true' && closed.focusReturned && closed.expanded === 'false', JSON.stringify(closed));
+
+  const navLink = await page.evaluate(() => {
+    const el = Array.from(document.querySelectorAll('.wk-nav-link')).find((node) => node.textContent.trim() === '书库') || document.querySelector('.wk-nav-link');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, width: r.width, height: r.height };
+  });
+  if (navLink) {
+    await page.mouse.move(navLink.x, navLink.y);
+    await page
+      .waitForFunction(
+        (point) => {
+          const ring = document.querySelector('.wk-pointer-ring');
+          if (!ring) return false;
+          const r = ring.getBoundingClientRect();
+          return Math.hypot(r.left + r.width / 2 - point.x, r.top + r.height / 2 - point.y) < 1.5;
+        },
+        { timeout: 2500 },
+        navLink
+      )
+      .catch(() => {});
+    await delay(100);
+    const navSnap = await page.evaluate(() => {
+      const ring = document.querySelector('.wk-pointer-ring');
+      const rr = ring.getBoundingClientRect();
+      return { width: rr.width, height: rr.height, cx: rr.left + rr.width / 2, cy: rr.top + rr.height / 2 };
+    });
+    check(
+      '顶部导航吸附框匹配可见胶囊尺寸',
+      Math.abs(navSnap.width - (navLink.width + 20)) < 2 &&
+        Math.abs(navSnap.height - (navLink.height - 8)) < 2 &&
+        Math.hypot(navSnap.cx - navLink.x, navSnap.cy - navLink.y) < 2,
+      JSON.stringify({ navLink, navSnap, expected: { width: navLink.width + 20, height: navLink.height - 8 } })
+    );
+  }
 
   const ownWarnings = browser.__wkErrors.filter((line) => /\[纸间\]/.test(line));
   check('没有纸间自身的运行时报错', ownWarnings.length === 0, ownWarnings.join(' || '));

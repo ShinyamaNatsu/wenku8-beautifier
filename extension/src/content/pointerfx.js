@@ -8,9 +8,10 @@
   const SNAP_PAD = 4;
   const SNAP_MAX_WIDTH = 460;
   const SNAP_MAX_HEIGHT = 200;
-  const REST_SIZE = 26;
-  const MOVE_SIZE = 14;
-  const MOVE_HOLD = 140;
+  const DEFAULT_REST_SIZE = 26;
+  const DEFAULT_MIN_SIZE = 14;
+  const SPEED_START = 220;
+  const SPEED_FULL = 1500;
   const RELEASE_MARGIN = 16;
   const RELEASE_HOLD = 90;
   const SNAP_POS_RATE = 15;
@@ -39,16 +40,73 @@
   let hoverNode = null;
   let snapNode = null;
   let snapRadius = 0;
-  let ringShape = { w: REST_SIZE, h: REST_SIZE, r: REST_SIZE / 2 };
+  let pointerStyle = {
+    color: 'auto',
+    restSize: DEFAULT_REST_SIZE,
+    minSize: DEFAULT_MIN_SIZE,
+    thickness: 1,
+    brightness: 1.7,
+    particles: true,
+  };
+  let ringShape = { w: DEFAULT_REST_SIZE, h: DEFAULT_REST_SIZE, r: DEFAULT_REST_SIZE / 2 };
   let shapeCache = { w: 0, h: 0, r: 0 };
   let mode = 'free';
   let releaseAt = 0;
   let releaseStarted = 0;
+  let speed = 0;
+  let lastSampleAt = 0;
+  let lastSampleX = 0;
+  let lastSampleY = 0;
 
   function currentColors() {
     const style = getComputedStyle(document.documentElement);
     colors.accent = style.getPropertyValue('--wk-accent').trim() || '#0f5f59';
     colors.gold = style.getPropertyValue('--wk-gold').trim() || '#a47b3c';
+  }
+
+  function applyStyle(settings) {
+    const source = (settings && settings.pointerStyle) || (WK.settings && WK.settings.current && WK.settings.current.pointerStyle) || {};
+    const restSize = Math.min(48, Math.max(16, Number(source.restSize) || DEFAULT_REST_SIZE));
+    const minSize = Math.min(restSize, Math.max(8, Number(source.minSize) || DEFAULT_MIN_SIZE));
+    pointerStyle = {
+      color: source.color === 'auto' || (typeof source.color === 'string' && /^#[0-9a-f]{6}$/i.test(source.color)) ? String(source.color).toLowerCase() : 'auto',
+      restSize,
+      minSize,
+      thickness: Math.min(4, Math.max(1, Number(source.thickness) || 1)),
+      brightness: Math.min(2.4, Math.max(1, Number(source.brightness) || 1.7)),
+      particles: source.particles !== false,
+    };
+    currentColors();
+    if (pointerStyle.color !== 'auto') colors.accent = pointerStyle.color;
+    if (ring) {
+      ring.style.setProperty('--wk-pointer-color', pointerStyle.color === 'auto' ? 'var(--wk-accent)' : pointerStyle.color);
+      ring.style.setProperty('--wk-pointer-thickness', `${pointerStyle.thickness}px`);
+    }
+  }
+
+  function onAppearance(event) {
+    applyStyle(event && event.detail);
+  }
+
+  function sampleSpeed(x, y, now) {
+    if (!lastSampleAt) {
+      lastSampleAt = now;
+      lastSampleX = x;
+      lastSampleY = y;
+      return;
+    }
+    const dt = Math.max(4, now - lastSampleAt);
+    const distance = Math.hypot(x - lastSampleX, y - lastSampleY);
+    const instant = (distance / dt) * 1000;
+    speed += (instant - speed) * 0.35;
+    lastSampleAt = now;
+    lastSampleX = x;
+    lastSampleY = y;
+  }
+
+  function speedFactor() {
+    const t = Math.min(1, Math.max(0, (speed - SPEED_START) / (SPEED_FULL - SPEED_START)));
+    return t * t * (3 - 2 * t);
   }
 
   function resize() {
@@ -60,6 +118,7 @@
   }
 
   function spawn(x, y, count, burst = false) {
+    if (!pointerStyle.particles) return;
     for (let i = 0; i < count; i += 1) {
       const angle = burst ? Math.random() * Math.PI * 2 : Math.PI * 0.5 + (Math.random() - 0.5) * 1.1;
       const speed = burst ? 50 + Math.random() * 150 : 10 + Math.random() * 46;
@@ -155,26 +214,47 @@
     return el;
   }
 
+  function snapBox(node) {
+    const rect = node.getBoundingClientRect();
+    if (node.matches && node.matches('.wk-nav-link')) {
+      const h = Math.max(8, rect.height - 8);
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        w: Math.max(8, rect.width + 20),
+        h,
+        r: h / 2,
+      };
+    }
+    const pad = SNAP_PAD;
+    const w = rect.width + pad * 2;
+    const h = rect.height + pad * 2;
+    const base = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0;
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      w,
+      h,
+      r: Math.min(w / 2, h / 2, base + pad),
+    };
+  }
+
   function withinMagnet(node) {
     if (!node || !node.isConnected) return false;
-    const rect = node.getBoundingClientRect();
+    const box = snapBox(node);
     return (
-      target.x >= rect.left - RELEASE_MARGIN &&
-      target.x <= rect.right + RELEASE_MARGIN &&
-      target.y >= rect.top - RELEASE_MARGIN &&
-      target.y <= rect.bottom + RELEASE_MARGIN
+      Math.abs(target.x - box.x) <= box.w / 2 + RELEASE_MARGIN &&
+      Math.abs(target.y - box.y) <= box.h / 2 + RELEASE_MARGIN
     );
   }
 
   function enterSnap(node, now) {
     if (!ring) return;
-    const rect = node.getBoundingClientRect();
-    const anchorX = rect.left + rect.width / 2;
-    const anchorY = rect.top + rect.height / 2;
-    offset.x = ringPos.x - anchorX;
-    offset.y = ringPos.y - anchorY;
+    const box = snapBox(node);
+    offset.x = ringPos.x - box.x;
+    offset.y = ringPos.y - box.y;
     snapNode = node;
-    snapRadius = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0;
+    snapRadius = box.r;
     mode = 'snap';
     releaseAt = 0;
     releaseStarted = 0;
@@ -209,6 +289,7 @@
   function syncTarget(event, now = performance.now()) {
     target.x = event.clientX;
     target.y = event.clientY;
+    sampleSpeed(target.x, target.y, now);
     if (!hasPointer) {
       hasPointer = true;
       ringPos.x = target.x;
@@ -240,8 +321,9 @@
     const dt = Math.min(34, lastFrame ? now - lastFrame : 16);
     lastFrame = now;
     const idle = now - lastMove;
-    const moving = hasPointer && idle < MOVE_HOLD;
-    ring.classList.toggle('is-moving', moving);
+    if (hasPointer && idle > 80) speed *= Math.exp(-dt / 100);
+    const fast = speedFactor();
+    ring.classList.toggle('is-moving', fast > 0.08);
 
     if (mode === 'snap' && snapNode) {
       if (!snapNode.isConnected) {
@@ -254,18 +336,19 @@
 
     let anchorX = target.x;
     let anchorY = target.y;
-    let desiredW = moving ? MOVE_SIZE : REST_SIZE;
-    let desiredH = moving ? MOVE_SIZE : REST_SIZE;
-    let desiredR = (moving ? MOVE_SIZE : REST_SIZE) / 2;
+    const baseSize = pointerStyle.restSize + (pointerStyle.minSize - pointerStyle.restSize) * fast;
+    let desiredW = baseSize;
+    let desiredH = baseSize;
+    let desiredR = baseSize / 2;
 
     if (mode === 'snap' && snapNode) {
-      const rect = snapNode.getBoundingClientRect();
-      if (rect.width >= 8 && rect.height >= 8) {
-        desiredW = rect.width + SNAP_PAD * 2;
-        desiredH = rect.height + SNAP_PAD * 2;
-        desiredR = Math.min(desiredW / 2, desiredH / 2, snapRadius + SNAP_PAD);
-        anchorX = rect.left + rect.width / 2;
-        anchorY = rect.top + rect.height / 2;
+      const box = snapBox(snapNode);
+      if (box.w >= 8 && box.h >= 8) {
+        desiredW = box.w;
+        desiredH = box.h;
+        desiredR = box.r;
+        anchorX = box.x;
+        anchorY = box.y;
       } else {
         beginRelease(now);
       }
@@ -294,6 +377,10 @@
 
     ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) translate(-50%, -50%)`;
     ring.style.opacity = hasPointer ? '1' : '0';
+    const bright = 1 + (pointerStyle.brightness - 1) * fast;
+    const saturation = 1 + 0.2 * fast;
+    const pressed = ring.classList.contains('is-pressed');
+    ring.style.filter = `brightness(${(pressed ? bright * 1.1 : bright).toFixed(3)}) saturate(${(pressed ? saturation * 1.1 : saturation).toFixed(3)})`;
 
     draw(now, dt);
 
@@ -356,6 +443,8 @@
     releaseStarted = 0;
     offset.x = 0;
     offset.y = 0;
+    speed = 0;
+    lastSampleAt = 0;
     if (ring) {
       ring.classList.remove('is-hover', 'is-snap', 'is-pressed', 'is-moving');
       ring.style.opacity = '0';
@@ -389,7 +478,7 @@
     window.addEventListener('blur', onLeave);
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true, capture: true });
-    document.addEventListener('wk:appearance', currentColors);
+    document.addEventListener('wk:appearance', onAppearance);
   }
 
   function start() {
@@ -405,14 +494,16 @@
     ring.setAttribute('aria-hidden', 'true');
     document.body.append(canvas, ring);
     ctx = canvas.getContext('2d');
-    ringShape = { w: REST_SIZE, h: REST_SIZE, r: REST_SIZE / 2 };
+    applyStyle();
+    ringShape = { w: pointerStyle.restSize, h: pointerStyle.restSize, r: pointerStyle.restSize / 2 };
     shapeCache = { w: 0, h: 0, r: 0 };
     mode = 'free';
     releaseAt = 0;
     releaseStarted = 0;
     offset.x = 0;
     offset.y = 0;
-    currentColors();
+    speed = 0;
+    lastSampleAt = 0;
     resize();
     bind();
     started = true;
@@ -433,11 +524,13 @@
     releaseStarted = 0;
     offset.x = 0;
     offset.y = 0;
+    speed = 0;
+    lastSampleAt = 0;
     releaseCursor();
     if (canvas) canvas.remove();
     if (ring) ring.remove();
     canvas = ctx = ring = null;
-    ringShape = { w: REST_SIZE, h: REST_SIZE, r: REST_SIZE / 2 };
+    ringShape = { w: pointerStyle.restSize, h: pointerStyle.restSize, r: pointerStyle.restSize / 2 };
     shapeCache = { w: 0, h: 0, r: 0 };
   }
 

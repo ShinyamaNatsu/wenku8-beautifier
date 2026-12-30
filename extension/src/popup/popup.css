@@ -421,6 +421,15 @@ body {
 .pp-font-kai {
   font-family: var(--wk-font-kai);
 }
+.pp-font-fang {
+  font-family: var(--wk-font-fang);
+}
+.pp-font-round {
+  font-family: var(--wk-font-round);
+}
+.pp-font-mono {
+  font-family: var(--wk-font-mono);
+}
 
 /* —— GitHub Releases 更新检查 —— */
 .pp-update {
