@@ -14,7 +14,7 @@
 | `tools/verify-pages.mjs` | 真实 Chrome + 登录后真实页面夹具（首页、阅读足迹、书库、排行榜、热度、Tags、Tag 结果、书评） | **47 / 47 通过** | 0 | `verification/verify-pages/results.md` |
 | `tools/verify-shelf.mjs` | 真实 Chrome + 合成书架夹具（32 本、6 个分组含空组）+ 深色 / 移动端 | **19 / 19 通过** | 0 | `verification/verify-shelf/results.md` |
 | `tools/verify-polish.mjs` | 真实 Chrome + 本地页面夹具（首页 / 书库 / 书籍 + 合成旧搜索页） | **8 / 8 通过** | 0 | `verification/verify-polish/results.md` |
-| `tools/verify-motion.mjs` | 真实 Chrome + 本地首页夹具 + 独立 `motion-profile`（鼠标光圆、系统鼠标隐藏、吸附与独立开关、主题波环） | **10 / 10 通过** | 0 | `verification/verify-motion/results.md` |
+| `tools/verify-motion.mjs` | 真实 Chrome + 本地首页夹具 + 独立 `motion-profile`（主题轻量波环、磁吸鼠标光圆、跨按钮过渡、页内设置面板） | **20 / 20 通过** | 0 | `verification/verify-motion/results.md` |
 | `tools/verify-live.mjs` | 真实 Chrome + 已登录验证配置 + 真实 `www.wenku8.net` | **28 / 28 通过** | 0 | `verification/verify-live/results.md` |
 | `tools/verify-update.mjs` | Node 单元 + 真实 Chrome + 全新 profile；通过真实 GitHub API 取 latest release，并注入可控版本状态测弹窗与页面提示 | **16 / 16 通过** | 0 | `verification/verify-update/results.md` |
 | `tools/verify-update-live.mjs` | 真实 Chrome + 全新 profile + 临时旧版本副本（manifest 0.1.0）+ 真实 GitHub Release v0.2.5 | **7 / 7 通过** | 0 | `verification/verify-update-live/results.md` |
@@ -139,14 +139,15 @@
 - 随机推荐：首页底部新增 `explore.js` 区块，随机读取原站书库列表页，解析后以 CSS columns 铺成瀑布流；`IntersectionObserver` 触底继续随机翻页、去重并自动追加，一轮翻完可继续续上。加载失败或未登录时显示重试和登录提示，不让空瀑布长期停留。
 - 验证：`tools/verify-polish.mjs` 8 项覆盖随机推荐首屏多列与首屏卡片、首页 / 书库 / 详情 / 随机推荐 / 通用旧页封面悬停 3D、合成旧搜索结果的 136px 条目自动撑高且无溢出；真实站点另验证随机推荐可触底从 20 本追加到 40 本、真实搜索页标题不再重叠。本地证据在 `verification/verify-polish/` 与 `verification/verify-shelf/`。
 
-## 2.8 主题切换动效与鼠标光圆（试验）
+## 2.8 主题切换性能、磁吸鼠标光圆与页内设置
 
-- 主题切换：点击主题按钮时，从指针落点扩散三重青色 / 金色波环与柔光，全站颜色约 420ms 过渡，图标旋转；不使用 View Transition API，在扩展内容脚本与普通页面中表现一致；`prefers-reduced-motion` 时直接切换。
-- 鼠标光圆：弹窗新增「鼠标光圆 · 试验」独立开关，默认开启，存入 `wk8.settings.pointer`。开启且有精细指针时，页面隐藏系统鼠标，仅保留跟随的圆环、光晕和粒子；移动时圆环 26px → 14px 且提亮，停止 140ms 后恢复，静止时圆环持续可见。
-- 吸附：悬停按钮、链接、下拉、复选框等可交互控件时，圆环对齐目标中心，宽高取目标外接矩形 + 8px，圆角取目标圆角 + 4px 并收口为胶囊 / 圆形；过大的目标（>460×200）不吸附；悬停时隐藏圆形光晕，滚动时重新判定吸附目标。
-- 独立关闭：关闭开关会立即移除圆环、光晕、粒子，撤掉 `html.wk-custom-cursor`，系统鼠标恢复；设置会持久化。触屏 / 粗指针或「减少动态效果」环境不启用，保留原生鼠标。
-- 相关修复：重写页的 `body > *` 隐藏规则放行 `.wk-pointer-fx / .wk-pointer-halo / .wk-pointer-ring / .wk-theme-fx` 与 `.wk-toast`；书架预览的旧隐藏定时器不再误关键盘预览。
-- 验证：`tools/verify-motion.mjs` 10 项覆盖挂载、系统鼠标隐藏、移动缩小提亮、静止态、粒子绘制、胶囊按钮吸附尺寸 / 圆角 / 中心、主题波环、关闭与重新开启、无报错。证据：`verification/verify-motion/pointer-snap.png`、`theme-fx.png`、`dark-after-fx.png`。
+- 主题切换性能：原实现用 `html.wk-theme-fallback *` 给全站元素加颜色 transition；切换时实测会产生数百个 CSSTransition，这正是卡顿来源。现在切换期间临时加 `.wk-theme-switching` 以 `transition: none !important` 关掉组件自身/原站过渡，主题色即时生效，只保留两圈没有阴影的波环与一个合成层柔光罩；`prefers-reduced-motion` 下仍直接切换。验证中主题切换瞬间 `document.getAnimations()` 从 364 个降到 4 个。
+- 鼠标光圆：弹窗与页内设置都提供「鼠标光圆 · 试验」独立开关，默认开启，存入 `wk8.settings.pointer`。开启且有精细指针时，页面隐藏系统鼠标，仅保留无光晕的圆环与粒子拖尾；移动时圆环 26px → 14px 且提亮，停止 140ms 后恢复，静止时圆环持续可见。
+- 磁吸与过渡：进入按钮 / 链接 / 下拉 / 复选框等控件后，圆环的位置与尺寸按缓动曲线向目标靠拢，宽高取目标外接矩形 + 8px，圆角取目标圆角 + 4px 并收口为胶囊 / 圆形；过大的目标（>460×200）不吸附。离开时保留 16px 磁吸边距与 90ms 停留，再按逐渐加速的回弹曲线慢慢回拉，而不是一离开按钮就瞬移。相邻按钮之间的间隙只要在吸附窗口内，就直接从 A 过渡到 B，不会掉回指针造成抖动。
+- 独立关闭：关闭开关会立即移除圆环与粒子，撤掉 `html.wk-custom-cursor`，系统鼠标恢复；设置会持久化。触屏 / 粗指针或「减少动态效果」环境不启用，保留原生鼠标。
+- 页内设置：顶栏深浅模式切换右侧新增滑杆按钮，打开「纸间设置」面板（`#wk-settings-layer`，`role="dialog"`）。面板含界面主题、鼠标光圆、阅读器字号 / 行高 / 字体、全站美化；Escape 关闭并归还焦点，设置即时保存；登录页的主题按钮右侧也提供同一入口。
+- 相关修复：重写页的 `body > *` 隐藏规则放行 `.wk-settings-layer / .wk-pointer-fx / .wk-pointer-ring / .wk-theme-fx` 与 `.wk-toast`；书架预览的旧隐藏定时器不再误关键盘预览。
+- 验证：`tools/verify-motion.mjs` 20 项覆盖主题轻量化（4 个动画）、无光晕、移动缩小提亮、吸附过渡、相邻按钮直接过渡、离开回弹、页内设置面板打开 / 关闭 / 焦点归还、面板内开关与系统鼠标恢复、无报错。证据：`verification/verify-motion/theme-fx.png`、`settings-panel.png`。
 
 ## 3. 关键证据截图
 
@@ -172,7 +173,7 @@
 - 链接按钮化：`verification/verify-links/login-link-buttons.png`、`book-author-button.png`、`toc-side-buttons.png`、`generic-help-hover.png`
 - 我的书架：`verification/verify-shelf/shelf-light.png`、`shelf-hover.png`、`shelf-pinned.png`、`shelf-tilt.png`、`shelf-appearance.png`、`shelf-manage.png`、`shelf-empty.png`、`shelf-dark.png`、`shelf-mobile.png`
 - 搜索 / 全站 3D / 随机推荐：`verification/verify-polish/home-explore.png`、`search-generic.png`
-- 主题动效 / 鼠标光圆：`verification/verify-motion/pointer-snap.png`、`theme-fx.png`、`dark-after-fx.png`
+- 主题动效 / 页内设置：`verification/verify-motion/theme-fx.png`、`settings-panel.png`
 
 ### 本地回归（登录页、弹窗等）
 
@@ -219,7 +220,7 @@ node tools/verify.mjs                 # 86 项
 node tools/verify-pages.mjs           # 47 项
 node tools/verify-shelf.mjs           # 19 项，书架 / 本地预览 / 固定 / 外观自定义 / 整理 / 导航
 node tools/verify-polish.mjs          # 8 项，旧搜索修复 / 全站封面 3D / 随机推荐瀑布流
-node tools/verify-motion.mjs          # 10 项，主题波环 / 鼠标光圆 / 独立开关
+node tools/verify-motion.mjs          # 20 项，轻量主题波环 / 磁吸鼠标光圆 / 页内设置
 node tools/verify-update.mjs          # 16 项，更新检查单元 + Chrome UI
 node tools/verify-reader.mjs          # 22 项，阅读器自定义 / 本地进度 / 翻页 / 阅读足迹写入
 node tools/verify-links.mjs           # 6 项，悬停无下划线 + 按钮态

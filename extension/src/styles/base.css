@@ -101,7 +101,7 @@ html[data-wk-enabled="1"] .wk-app {
 }
 
 /* 重写页：只显示纸间自己的 #wk-app */
-html[data-wk-enabled="1"] body.wk-rebuilt > *:not(#wk-app):not(.wk-toast):not(.wk-pointer-fx):not(.wk-pointer-halo):not(.wk-pointer-ring):not(.wk-theme-fx):not(script):not(style):not(link):not(noscript):not(template) {
+html[data-wk-enabled="1"] body.wk-rebuilt > *:not(#wk-app):not(.wk-toast):not(.wk-settings-layer):not(.wk-pointer-fx):not(.wk-pointer-ring):not(.wk-theme-fx):not(script):not(style):not(link):not(noscript):not(template) {
   display: none !important;
 }
 html[data-wk-enabled="1"] body.wk-rebuilt {

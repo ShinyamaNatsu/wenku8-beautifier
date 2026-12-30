@@ -97,7 +97,8 @@
     const panelTop = el('div', { class: 'wk-auth-panel-top' });
     panelTop.append(
       el('a', { class: 'wk-auth-back', href: WK.shell.homeUrl() }, el('span', { class: 'wk-icon', html: WK.icon('arrowLeft', 17) }), el('span', {}, '返回首页')),
-      el('button', { class: 'wk-icon-btn', type: 'button', 'data-wk-theme-toggle': '', 'aria-label': '切换深色模式' }, el('span', { class: 'wk-icon', html: WK.icon('moon', 18) }))
+      el('button', { class: 'wk-icon-btn', type: 'button', 'data-wk-theme-toggle': '', 'aria-label': '切换深色模式' }, el('span', { class: 'wk-icon', html: WK.icon('moon', 18) })),
+      WK.shell.settingsButton()
     );
 
     const card = el('div', { class: 'wk-auth-card' });

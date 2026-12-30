@@ -31,7 +31,7 @@
   let lastAppliedTheme = null;
   let lastPointer = null;
   let themeFxTimer = 0;
-  let themeFallbackTimer = 0;
+  let themeSwitchTimer = 0;
   const listeners = new Set();
 
   if (!window.__wkThemePointerBound) {
@@ -82,19 +82,19 @@
     fx.setAttribute('aria-hidden', 'true');
     fx.style.setProperty('--wk-theme-fx-x', `${Math.round(origin.x)}px`);
     fx.style.setProperty('--wk-theme-fx-y', `${Math.round(origin.y)}px`);
-    const glow = document.createElement('span');
-    glow.className = 'wk-theme-glow';
-    const waves = ['wk-theme-wave', 'wk-theme-wave wk-theme-wave-gold', 'wk-theme-wave wk-theme-wave-late'].map((className) => {
+    const wash = document.createElement('span');
+    wash.className = 'wk-theme-wash';
+    const waves = ['wk-theme-wave', 'wk-theme-wave wk-theme-wave-gold'].map((className) => {
       const wave = document.createElement('span');
       wave.className = className;
       return wave;
     });
-    fx.append(glow, ...waves);
+    fx.append(wash, ...waves);
     document.body.append(fx);
     themeFxTimer = window.setTimeout(() => {
       fx.remove();
       themeFxTimer = 0;
-    }, 1100);
+    }, 760);
   }
 
   const clampNumber = (value, fallback, min, max, decimals = 0) => {
@@ -221,7 +221,8 @@
     if (s.enabled === false) return;
     const theme = resolveTheme(s.theme);
     const previousTheme = lastAppliedTheme;
-    const animate = previousTheme !== null && previousTheme !== theme && !prefersReducedMotion();
+    const themeChanged = previousTheme !== null && previousTheme !== theme;
+    const animate = themeChanged && !prefersReducedMotion();
     lastAppliedTheme = theme;
 
     const applyNow = () => {
@@ -239,21 +240,25 @@
       document.dispatchEvent(new CustomEvent('wk:appearance', { detail: s }));
     };
 
+    if (themeChanged) {
+      // 暂时关闭组件自身过渡，避免整页几百个颜色 transition 同时重排；波环与罩层只用动画。
+      root.classList.add('wk-theme-switching');
+      if (themeSwitchTimer) window.clearTimeout(themeSwitchTimer);
+      themeSwitchTimer = window.setTimeout(() => {
+        root.classList.remove('wk-theme-switching');
+        themeSwitchTimer = 0;
+      }, 180);
+    }
+
     if (!animate) {
       applyNow();
       return;
     }
 
     const origin = themeOrigin();
-    root.classList.add('wk-theme-fallback');
-    if (themeFallbackTimer) window.clearTimeout(themeFallbackTimer);
-    themeFallbackTimer = window.setTimeout(() => {
-      root.classList.remove('wk-theme-fallback');
-      themeFallbackTimer = 0;
-    }, 640);
     applyNow();
     launchThemeFx(origin);
-    window.setTimeout(spinThemeIcon, 80);
+    window.setTimeout(spinThemeIcon, 70);
   }
 
   async function load() {

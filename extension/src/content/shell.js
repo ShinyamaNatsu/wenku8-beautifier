@@ -81,6 +81,24 @@
     );
   }
 
+  function settingsButton() {
+    const { el } = WK.dom;
+    return el(
+      'button',
+      {
+        class: 'wk-icon-btn wk-settings-trigger',
+        type: 'button',
+        'data-wk-settings-toggle': '',
+        'aria-label': '纸间设置',
+        title: '纸间设置',
+        'aria-haspopup': 'dialog',
+        'aria-expanded': 'false',
+        'aria-controls': 'wk-settings-layer',
+      },
+      el('span', { class: 'wk-icon', html: WK.icon('sliders', 18) })
+    );
+  }
+
   function publicLinks() {
     const list = [];
     const here = location.pathname + location.search;
@@ -309,7 +327,7 @@
       },
       el('span', { class: 'wk-icon', html: WK.icon('search', 19) })
     );
-    actions.append(searchBtn, themeButton());
+    actions.append(searchBtn, themeButton(), settingsButton());
 
     if (user.loggedIn && user.name) {
       actions.append(el('span', { class: 'wk-user-name', title: user.name }, user.name));
@@ -481,6 +499,7 @@
     init,
     brand,
     themeButton,
+    settingsButton,
     createHeader,
     createFooter,
     createAppElement,

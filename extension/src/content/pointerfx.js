@@ -1,4 +1,4 @@
-/* 纸间 · 鼠标光圆：隐藏系统鼠标，用随动的圆环作为指针；悬停可交互元素时吸附成对应形状 */
+/* 纸间 · 鼠标光圆：用无光晕的圆环替代系统鼠标；移动缩小提亮，悬停可交互控件时磁吸变形，离开时带吸附地缓慢释放 */
 (() => {
   'use strict';
   const WK = (window.WK = window.WK || {});
@@ -11,11 +11,16 @@
   const REST_SIZE = 26;
   const MOVE_SIZE = 14;
   const MOVE_HOLD = 140;
+  const RELEASE_MARGIN = 16;
+  const RELEASE_HOLD = 90;
+  const SNAP_POS_RATE = 15;
+  const SNAP_SHAPE_RATE = 14;
+  const FREE_SHAPE_RATE = 24;
+  const RELEASE_RAMP = 320;
 
   let started = false;
   let canvas = null;
   let ctx = null;
-  let halo = null;
   let ring = null;
   let dpr = 1;
   let raf = 0;
@@ -24,7 +29,7 @@
   let lastEmit = 0;
   let target = { x: 0, y: 0 };
   let ringPos = { x: 0, y: 0 };
-  let haloPos = { x: 0, y: 0 };
+  let offset = { x: 0, y: 0 };
   let hasPointer = false;
   let particles = [];
   let colors = { accent: '#0f5f59', gold: '#a47b3c' };
@@ -34,7 +39,11 @@
   let hoverNode = null;
   let snapNode = null;
   let snapRadius = 0;
-  let ringShape = { w: 0, h: 0, r: 0 };
+  let ringShape = { w: REST_SIZE, h: REST_SIZE, r: REST_SIZE / 2 };
+  let shapeCache = { w: 0, h: 0, r: 0 };
+  let mode = 'free';
+  let releaseAt = 0;
+  let releaseStarted = 0;
 
   function currentColors() {
     const style = getComputedStyle(document.documentElement);
@@ -99,80 +108,16 @@
     ctx.globalAlpha = 1;
   }
 
-  function setRingShape(w, h, r) {
+  function applyShapeCache() {
     if (!ring) return;
-    const next = { w: Math.max(8, Math.round(w * 10) / 10), h: Math.max(8, Math.round(h * 10) / 10), r: Math.max(0, Math.round(r * 10) / 10) };
-    if (next.w === ringShape.w && next.h === ringShape.h && next.r === ringShape.r) return;
-    ringShape = next;
-    ring.style.setProperty('--wk-pointer-w', `${next.w}px`);
-    ring.style.setProperty('--wk-pointer-h', `${next.h}px`);
-    ring.style.setProperty('--wk-pointer-r', `${next.r}px`);
-  }
-
-  function tick(now) {
-    if (!halo || !ring) return;
-    const dt = Math.min(34, lastFrame ? now - lastFrame : 16);
-    lastFrame = now;
-    const idle = now - lastMove;
-    const moving = hasPointer && idle < MOVE_HOLD;
-    ring.classList.toggle('is-moving', moving);
-
-    let x = target.x;
-    let y = target.y;
-    let w = REST_SIZE;
-    let h = REST_SIZE;
-    let r = REST_SIZE / 2;
-    if (snapNode) {
-      if (!snapNode.isConnected) {
-        snapNode = null;
-        snapRadius = 0;
-        ring.classList.remove('is-snap');
-      } else {
-        const rect = snapNode.getBoundingClientRect();
-        if (rect.width < 8 || rect.height < 8) {
-          snapNode = null;
-          snapRadius = 0;
-          ring.classList.remove('is-snap');
-        } else {
-          w = rect.width + SNAP_PAD * 2;
-          h = rect.height + SNAP_PAD * 2;
-          r = Math.min(w / 2, h / 2, snapRadius + SNAP_PAD);
-          x = rect.left + rect.width / 2;
-          y = rect.top + rect.height / 2;
-        }
-      }
-    }
-    if (!snapNode && moving) {
-      w = MOVE_SIZE;
-      h = MOVE_SIZE;
-      r = MOVE_SIZE / 2;
-    }
-    setRingShape(w, h, r);
-
-    ringPos.x = x;
-    ringPos.y = y;
-    const easeHalo = 1 - Math.pow(0.08, dt / 1000);
-    haloPos.x += (x - haloPos.x) * easeHalo;
-    haloPos.y += (y - haloPos.y) * easeHalo;
-    ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) translate(-50%, -50%)`;
-    halo.style.transform = `translate3d(${haloPos.x}px, ${haloPos.y}px, 0) translate(-50%, -50%)`;
-    ring.style.opacity = hasPointer ? '1' : '0';
-    halo.style.opacity = hasPointer && !snapNode ? (moving ? '0.32' : '0.16') : '0';
-
-    draw(now, dt);
-    const keepGoing = (hasPointer && idle < 1600) || particles.length > 0;
-    if (keepGoing) {
-      raf = requestAnimationFrame(tick);
-    } else {
-      raf = 0;
-      ring.classList.remove('is-moving');
-      if (hasPointer) {
-        ring.style.opacity = '1';
-        halo.style.opacity = snapNode ? '0' : '0.16';
-        if (!snapNode) setRingShape(REST_SIZE, REST_SIZE, REST_SIZE / 2);
-      }
-      if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    }
+    const w = Math.max(8, Math.round(ringShape.w * 10) / 10);
+    const h = Math.max(8, Math.round(ringShape.h * 10) / 10);
+    const r = Math.max(0, Math.round(ringShape.r * 10) / 10);
+    if (w === shapeCache.w && h === shapeCache.h && r === shapeCache.r) return;
+    shapeCache = { w, h, r };
+    ring.style.setProperty('--wk-pointer-w', `${w}px`);
+    ring.style.setProperty('--wk-pointer-h', `${h}px`);
+    ring.style.setProperty('--wk-pointer-r', `${r}px`);
   }
 
   function wake() {
@@ -210,24 +155,168 @@
     return el;
   }
 
-  function syncTarget(event) {
+  function withinMagnet(node) {
+    if (!node || !node.isConnected) return false;
+    const rect = node.getBoundingClientRect();
+    return (
+      target.x >= rect.left - RELEASE_MARGIN &&
+      target.x <= rect.right + RELEASE_MARGIN &&
+      target.y >= rect.top - RELEASE_MARGIN &&
+      target.y <= rect.bottom + RELEASE_MARGIN
+    );
+  }
+
+  function enterSnap(node, now) {
+    if (!ring) return;
+    const rect = node.getBoundingClientRect();
+    const anchorX = rect.left + rect.width / 2;
+    const anchorY = rect.top + rect.height / 2;
+    offset.x = ringPos.x - anchorX;
+    offset.y = ringPos.y - anchorY;
+    snapNode = node;
+    snapRadius = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0;
+    mode = 'snap';
+    releaseAt = 0;
+    releaseStarted = 0;
+    ring.classList.add('is-snap');
+  }
+
+  function beginRelease(now) {
+    if (!ring) return;
+    offset.x = ringPos.x - target.x;
+    offset.y = ringPos.y - target.y;
+    mode = 'release';
+    releaseStarted = now;
+    releaseAt = 0;
+    snapNode = null;
+    snapRadius = 0;
+    ring.classList.remove('is-snap');
+  }
+
+  function updateSnapFromNode(node, now) {
+    const next = snapCandidate(node);
+    if (next) {
+      releaseAt = 0;
+      if (next !== snapNode || mode !== 'snap') enterSnap(next, now);
+      return;
+    }
+    if (snapNode) {
+      if (withinMagnet(snapNode)) releaseAt = 0;
+      else if (!releaseAt) releaseAt = now + RELEASE_HOLD;
+    }
+  }
+
+  function syncTarget(event, now = performance.now()) {
     target.x = event.clientX;
     target.y = event.clientY;
     if (!hasPointer) {
       hasPointer = true;
-      ringPos.x = haloPos.x = target.x;
-      ringPos.y = haloPos.y = target.y;
+      ringPos.x = target.x;
+      ringPos.y = target.y;
+      offset.x = 0;
+      offset.y = 0;
     }
     const node = event.target instanceof Element ? event.target : null;
     hoverNode = interactive(node);
-    const nextSnap = snapCandidate(node);
-    if (nextSnap !== snapNode) {
-      snapNode = nextSnap;
-      snapRadius = snapNode ? parseFloat(getComputedStyle(snapNode).borderTopLeftRadius) || 0 : 0;
+    if (ring) {
+      ring.classList.toggle('is-hover', Boolean(hoverNode));
     }
-    ring.classList.toggle('is-hover', Boolean(hoverNode));
-    ring.classList.toggle('is-snap', Boolean(snapNode));
+    updateSnapFromNode(node, now);
     activateCursor();
+  }
+
+  function releaseRate(now) {
+    const ramp = Math.min(1, Math.max(0, (now - releaseStarted) / RELEASE_RAMP));
+    return 3.5 + 8.5 * ramp;
+  }
+
+  function releaseShapeRate(now) {
+    const ramp = Math.min(1, Math.max(0, (now - releaseStarted) / RELEASE_RAMP));
+    return 4 + 8 * ramp;
+  }
+
+  function tick(now) {
+    if (!ring) return;
+    const dt = Math.min(34, lastFrame ? now - lastFrame : 16);
+    lastFrame = now;
+    const idle = now - lastMove;
+    const moving = hasPointer && idle < MOVE_HOLD;
+    ring.classList.toggle('is-moving', moving);
+
+    if (mode === 'snap' && snapNode) {
+      if (!snapNode.isConnected) {
+        beginRelease(now);
+      } else if (releaseAt && now >= releaseAt) {
+        if (withinMagnet(snapNode)) releaseAt = 0;
+        else beginRelease(now);
+      }
+    }
+
+    let anchorX = target.x;
+    let anchorY = target.y;
+    let desiredW = moving ? MOVE_SIZE : REST_SIZE;
+    let desiredH = moving ? MOVE_SIZE : REST_SIZE;
+    let desiredR = (moving ? MOVE_SIZE : REST_SIZE) / 2;
+
+    if (mode === 'snap' && snapNode) {
+      const rect = snapNode.getBoundingClientRect();
+      if (rect.width >= 8 && rect.height >= 8) {
+        desiredW = rect.width + SNAP_PAD * 2;
+        desiredH = rect.height + SNAP_PAD * 2;
+        desiredR = Math.min(desiredW / 2, desiredH / 2, snapRadius + SNAP_PAD);
+        anchorX = rect.left + rect.width / 2;
+        anchorY = rect.top + rect.height / 2;
+      } else {
+        beginRelease(now);
+      }
+    }
+
+    if (mode === 'free') {
+      offset.x = 0;
+      offset.y = 0;
+      ringPos.x = anchorX;
+      ringPos.y = anchorY;
+    } else {
+      const posRate = mode === 'snap' ? SNAP_POS_RATE : releaseRate(now);
+      const posDecay = Math.exp((-posRate * dt) / 1000);
+      offset.x *= posDecay;
+      offset.y *= posDecay;
+      ringPos.x = anchorX + offset.x;
+      ringPos.y = anchorY + offset.y;
+    }
+
+    const shapeRate = mode === 'snap' ? SNAP_SHAPE_RATE : mode === 'release' ? releaseShapeRate(now) : FREE_SHAPE_RATE;
+    const shapeEase = 1 - Math.exp((-shapeRate * dt) / 1000);
+    ringShape.w += (desiredW - ringShape.w) * shapeEase;
+    ringShape.h += (desiredH - ringShape.h) * shapeEase;
+    ringShape.r += (desiredR - ringShape.r) * shapeEase;
+    applyShapeCache();
+
+    ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) translate(-50%, -50%)`;
+    ring.style.opacity = hasPointer ? '1' : '0';
+
+    draw(now, dt);
+
+    if (mode === 'release' && Math.hypot(offset.x, offset.y) < 0.5) {
+      mode = 'free';
+      offset.x = 0;
+      offset.y = 0;
+      ringPos.x = target.x;
+      ringPos.y = target.y;
+    }
+
+    const offsetDist = Math.hypot(offset.x, offset.y);
+    const shapeDiff = Math.abs(desiredW - ringShape.w) + Math.abs(desiredH - ringShape.h) + Math.abs(desiredR - ringShape.r);
+    const stillAnimating = mode === 'release' || releaseAt > 0 || offsetDist > 0.5 || shapeDiff > 0.5;
+    const keepGoing = (hasPointer && (idle < 1600 || stillAnimating)) || particles.length > 0;
+    if (keepGoing) {
+      raf = requestAnimationFrame(tick);
+    } else {
+      raf = 0;
+      ring.classList.remove('is-moving');
+      if (!hasPointer) ring.style.opacity = '0';
+      if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
   }
 
   function onMove(event) {
@@ -262,28 +351,26 @@
     hoverNode = null;
     snapNode = null;
     snapRadius = 0;
+    mode = 'free';
+    releaseAt = 0;
+    releaseStarted = 0;
+    offset.x = 0;
+    offset.y = 0;
     if (ring) {
       ring.classList.remove('is-hover', 'is-snap', 'is-pressed', 'is-moving');
       ring.style.opacity = '0';
     }
-    if (halo) halo.style.opacity = '0';
     releaseCursor();
   }
 
   function onScroll() {
     if (!started || !hasPointer) return;
+    const now = performance.now();
     const node = document.elementFromPoint(target.x, target.y);
     if (node) {
       hoverNode = interactive(node);
-      const nextSnap = snapCandidate(node);
-      if (nextSnap !== snapNode) {
-        snapNode = nextSnap;
-        snapRadius = snapNode ? parseFloat(getComputedStyle(snapNode).borderTopLeftRadius) || 0 : 0;
-      }
-      if (ring) {
-        ring.classList.toggle('is-hover', Boolean(hoverNode));
-        ring.classList.toggle('is-snap', Boolean(snapNode));
-      }
+      if (ring) ring.classList.toggle('is-hover', Boolean(hoverNode));
+      updateSnapFromNode(node, now);
     }
     if (!raf) {
       lastFrame = 0;
@@ -313,14 +400,18 @@
     canvas = document.createElement('canvas');
     canvas.className = 'wk-pointer-fx';
     canvas.setAttribute('aria-hidden', 'true');
-    halo = document.createElement('div');
-    halo.className = 'wk-pointer-halo';
-    halo.setAttribute('aria-hidden', 'true');
     ring = document.createElement('div');
     ring.className = 'wk-pointer-ring';
     ring.setAttribute('aria-hidden', 'true');
-    document.body.append(canvas, halo, ring);
+    document.body.append(canvas, ring);
     ctx = canvas.getContext('2d');
+    ringShape = { w: REST_SIZE, h: REST_SIZE, r: REST_SIZE / 2 };
+    shapeCache = { w: 0, h: 0, r: 0 };
+    mode = 'free';
+    releaseAt = 0;
+    releaseStarted = 0;
+    offset.x = 0;
+    offset.y = 0;
     currentColors();
     resize();
     bind();
@@ -337,12 +428,17 @@
     hoverNode = null;
     snapNode = null;
     snapRadius = 0;
+    mode = 'free';
+    releaseAt = 0;
+    releaseStarted = 0;
+    offset.x = 0;
+    offset.y = 0;
     releaseCursor();
     if (canvas) canvas.remove();
-    if (halo) halo.remove();
     if (ring) ring.remove();
-    canvas = ctx = halo = ring = null;
-    ringShape = { w: 0, h: 0, r: 0 };
+    canvas = ctx = ring = null;
+    ringShape = { w: REST_SIZE, h: REST_SIZE, r: REST_SIZE / 2 };
+    shapeCache = { w: 0, h: 0, r: 0 };
   }
 
   WK.pointerfx = { start, stop };

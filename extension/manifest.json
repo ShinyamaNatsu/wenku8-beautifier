@@ -57,6 +57,7 @@
         "src/styles/shelf.css",
         "src/styles/hover3d.css",
         "src/styles/pointerfx.css",
+        "src/styles/settings-panel.css",
         "src/styles/reader.css"
       ],
       "js": ["src/content/early.js"],
@@ -71,6 +72,7 @@
         "src/content/updates.js",
         "src/content/activity.js",
         "src/content/shell.js",
+        "src/content/settings-panel.js",
         "src/content/home.js",
         "src/content/catalog.js",
         "src/content/explore.js",

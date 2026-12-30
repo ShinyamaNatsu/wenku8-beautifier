@@ -54,8 +54,11 @@
       el('span', { class: 'wk-update-chip-text' }, label)
     );
     const theme = actions.querySelector('[data-wk-theme-toggle]');
-    if (theme && theme.parentElement === actions) theme.after(chip);
-    else actions.prepend(chip);
+    const settings = actions.querySelector('[data-wk-settings-toggle]');
+    if (theme && theme.parentElement === actions) {
+      if (settings && settings.parentElement === actions) settings.after(chip);
+      else theme.after(chip);
+    } else actions.prepend(chip);
   }
 
   function scheduleRender() {
